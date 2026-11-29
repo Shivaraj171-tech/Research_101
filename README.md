@@ -16,6 +16,8 @@ As of 29 November 2026. Owner: Shivaraj.
 | [docs/06-patent-prior-art.md](docs/06-patent-prior-art.md) | Preliminary prior-art scan (not legal advice) |
 | [docs/07-venues-and-roadmap.md](docs/07-venues-and-roadmap.md) | Verified venue dates and a 40-week plan |
 | [docs/08-risks.md](docs/08-risks.md) | Risks, mitigations and fallbacks |
+| [docs/09-core-contribution-safe-active-observability.md](docs/09-core-contribution-safe-active-observability.md) | Core contribution: Safe Active Observability (Props 1–2, Thms 3–4) |
+| [docs/10-verified-reading-list.md](docs/10-verified-reading-list.md) | Verified reading list (~100 links) and target journals/venues |
 | [docs/appendix/A-original-candidate-scoring.md](docs/appendix/A-original-candidate-scoring.md) | First-pass scoring of 22 Project A directions |
 
 The full narrative report is also kept as a Claude Doc: [PhD Research Investigation](https://claude.ai/artifact/3B3aB5WGT2664w5QmzFMAt).
