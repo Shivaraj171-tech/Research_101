@@ -29,3 +29,7 @@ Week 0 is the week after your RSS Stage 1 submission.
 | 21–30 | Journal extension; theory tightening | Decision layer; info-seeking; compression probe; baselines BB1–BB4 |
 | 31–38 | (support) | Vascular phantom main trials; neck phantom Tasks 2 and 4 |
 | 39–40 | n/a | Paper draft; benchmark release plan |
+
+---
+
+<p align="center"><a href="../README.md">← Back to overview</a></p>

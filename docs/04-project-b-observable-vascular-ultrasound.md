@@ -117,3 +117,7 @@ Each event is repeated across randomized start poses on both phantoms.
 ## 7. Translation pathway
 
 Same gates as Part VI.9 of the main report. The first human step, if approved, is non-invasive scanning of healthy volunteers under supervision.
+
+---
+
+<p align="center"><a href="../README.md">← Back to overview</a></p>

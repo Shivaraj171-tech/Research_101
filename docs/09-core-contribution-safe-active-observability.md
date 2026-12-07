@@ -305,3 +305,7 @@ All entries below are [R] unless noted. Verify each before citing.
 | The phantom vein does not collapse realistically | Characterize first; if needed, use the vascular phantom for P4 and treat the neck phantom as a qualitative demonstration |
 | Someone publishes "active compression for vessel identification" first | Search monthly; Theorem 3's safety–information coupling and sample-complexity analysis remain distinct even if the heuristic appears |
 | A reviewer says Proposition 1 is "obvious" | It is meant to be simple. Its value is in making encoder and world-model capacity claims testable. Keep it short, or put it in the RSS paper |
+
+---
+
+<p align="center"><a href="../README.md">← Back to overview</a></p>

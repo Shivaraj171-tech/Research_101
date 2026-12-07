@@ -43,3 +43,6 @@ The strongest candidate scores 73.6 of 100, and no direction scores above 7 on n
 **Top 5:** #1 uncertainty-scheduled safety filter for residual RL, #2 adaptive safety, #3 safe RL, #4 belief-triggered recovery, #5 adaptive manipulation.
 
 **Rejected outright:** hierarchical RL (#21) and sim-to-real as a topic (#22), because neither gives a contribution you can show on one robot in two semesters [I].
+---
+
+<p align="center"><a href="../../README.md">← Back to overview</a></p>

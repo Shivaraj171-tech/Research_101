@@ -47,3 +47,7 @@ These still need to be read. WO2023167830A1 may be close to Project B.
 4. Outcome-memory recovery selection with a no-repeat rule and belief-based verification.
 
 **Action.** File an invention disclosure with your technology-transfer office before any preprint, poster or talk. Rules on public disclosure and grace periods differ by jurisdiction [R].
+
+---
+
+<p align="center"><a href="../README.md">← Back to overview</a></p>

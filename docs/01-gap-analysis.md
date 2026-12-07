@@ -322,3 +322,7 @@ These come from reading your PDF. They are worth fixing before the RSS deadline 
 3. **Observable-by-design estimation of the probe-to-vessel state** (3.3, 3.4, 3.6). Project B's estimator.
 4. **Verified, belief-triggered recovery with a shared loss-of-view benchmark** (3.2, 5.1). Project B's decision layer and benchmark.
 5. **Compression as an information-seeking action for vein–artery discrimination** (3.6, 3.9). A distinct, physically grounded Project B paper.
+
+---
+
+<p align="center"><a href="../README.md">← Back to overview</a></p>

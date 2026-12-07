@@ -77,3 +77,7 @@ Tags:
 ## UR7e platform
 
 See `05-ur7e-platform.md`.
+
+---
+
+<p align="center"><a href="../README.md">← Back to overview</a></p>

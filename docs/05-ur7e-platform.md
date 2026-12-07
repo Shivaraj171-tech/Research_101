@@ -20,3 +20,7 @@ All facts were verified on official pages on 29 November 2026. Implications are 
 - B-mode at 18.4 Hz.
 - Median contact force 3.2–3.8 N.
 - Policy inference median 93.9 ms, maximum 812 ms.
+
+---
+
+<p align="center"><a href="../README.md">← Back to overview</a></p>

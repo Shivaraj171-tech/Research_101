@@ -167,3 +167,7 @@ These are real venue names. I have not linked them, to avoid giving you guessed 
 2. **C4 (dual-rate force-image control)** and **H8 (Guarding Force)** narrow Project A further. The defensible novelty is the delay- and chunk-aware conformal shield (Thm. 4) on top of a generative chunked policy, not force CBFs in general.
 3. **D3** already uses mutual information as a *reward*. Our difference is a *bound*: we derive the KL sample complexity and its monotonicity in the safety margin rather than learning a reward. This needs one sentence in related work.
 4. **I6** is the nearest conformal-CBF result. Read it in full before submission.
+
+---
+
+<p align="center"><a href="../README.md">← Back to overview</a></p>

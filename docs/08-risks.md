@@ -13,3 +13,7 @@ Probability and impact are estimates [I].
 | Phantom does not reproduce vein compressibility | Medium | Medium | Characterize first | Drop the compression-probe paper |
 | Clinical collaborator and ethics delays | High | High for human work | Start contact in Semester 1 | Phantom plus blinded expert ratings |
 | Too few trials to bound violation rates | Medium | Medium | Power planning; automate trials | Report upper bounds honestly |
+
+---
+
+<p align="center"><a href="../README.md">← Back to overview</a></p>

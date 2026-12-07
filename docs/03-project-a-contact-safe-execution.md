@@ -170,3 +170,7 @@ The proof needs care with sampled-data effects at 2 ms and with RTDE packet skip
 ## 8. Venues
 
 Targets: CoRL 2027 [?: dates not verified], ICRA 2028, or RA-L. Aim for RSS 2028 if the theorem is tight and the hardware results are strong.
+
+---
+
+<p align="center"><a href="../README.md">← Back to overview</a></p>
