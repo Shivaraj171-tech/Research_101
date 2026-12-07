@@ -400,4 +400,4 @@ if __name__ == "__main__":
     badge("access", "access", "private", RED)
     badge("robot", "robot", "UR7e", CYAN)
     badge("theory", "results", "2 props · 2 thms", TEAL)
-    badge("refs", "reading list", "92 papers", VIOLET)
+    badge("refs", "library", "131 papers", VIOLET)

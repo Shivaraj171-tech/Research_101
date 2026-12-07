@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="165" height="22" role="img" aria-label="reading list: 92 papers">
-  <clipPath id="r"><rect width="165" height="22" rx="5"/></clipPath>
-  <g clip-path="url(#r)"><rect width="92" height="22" fill="#1f2a44"/><rect x="92" width="73" height="22" fill="#a78bfa"/></g>
+<svg xmlns="http://www.w3.org/2000/svg" width="137" height="22" role="img" aria-label="library: 131 papers">
+  <clipPath id="r"><rect width="137" height="22" rx="5"/></clipPath>
+  <g clip-path="url(#r)"><rect width="57" height="22" fill="#1f2a44"/><rect x="57" width="80" height="22" fill="#a78bfa"/></g>
   <g fill="#fff" font-size="11.5" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" text-anchor="middle">
-    <text x="46.0" y="15">reading list</text><text x="128.5" y="15" fill="#0b1020" font-weight="700">92 papers</text>
+    <text x="28.5" y="15">library</text><text x="97.0" y="15" fill="#0b1020" font-weight="700">131 papers</text>
   </g>
 </svg>

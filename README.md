@@ -7,7 +7,7 @@
   <img src="assets/badge-access.svg" alt="access: private">
   <img src="assets/badge-robot.svg" alt="robot: UR7e">
   <img src="assets/badge-theory.svg" alt="results: 2 propositions, 2 theorems">
-  <img src="assets/badge-refs.svg" alt="reading list: 92 papers">
+  <a href="library/README.md"><img src="assets/badge-refs.svg" alt="library: 131 papers"></a>
 </p>
 
 <p align="center">
@@ -22,7 +22,8 @@
   <a href="#-two-projects-one-thesis">Projects</a> ·
   <a href="#-falsifiable-predictions">Predictions</a> ·
   <a href="#-roadmap">Roadmap</a> ·
-  <a href="#-repository-map">Docs</a>
+  <a href="#-repository-map">Docs</a> ·
+  <a href="library/README.md">Library</a>
 </p>
 
 > [!WARNING]
@@ -228,6 +229,7 @@ Venue targets and verified dates are in [docs/07](docs/07-venues-and-roadmap.md)
 
 | | Document | What's inside |
 | :-: | --- | --- |
+| 📚 | [**Library**](library/README.md) | 131 legit papers sorted into 11 topic folders, a 6-week reading path, a CSV and Zotero import lists |
 | ⭐ | [**09 · Core contribution**](docs/09-core-contribution-safe-active-observability.md) | Safe Active Observability: assumptions, Props 1–2, Thms 3–4, proofs, predictions |
 | 🔍 | [01 · Gap analysis](docs/01-gap-analysis.md) | Loopholes in 2024–2026 work across 7 areas, plus 11 fixes for the sonata-groot report |
 | 📖 | [10 · Verified reading list](docs/10-verified-reading-list.md) | 92 linked papers in 11 topics, plus target journals and venues |
