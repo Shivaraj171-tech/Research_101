@@ -229,7 +229,7 @@ Venue targets and verified dates are in [docs/07](docs/07-venues-and-roadmap.md)
 
 | | Document | What's inside |
 | :-: | --- | --- |
-| 📚 | [**Library**](library/README.md) | 131 legit papers sorted into 11 topic folders, a 6-week reading path, a CSV and Zotero import lists |
+| 📚 | [**Library**](library/README.md) | 131 papers in 11 topic folders, 20 textbooks, a 6-week reading path, a CSV, Zotero import lists and a PDF fetch script |
 | ⭐ | [**09 · Core contribution**](docs/09-core-contribution-safe-active-observability.md) | Safe Active Observability: assumptions, Props 1–2, Thms 3–4, proofs, predictions |
 | 🔍 | [01 · Gap analysis](docs/01-gap-analysis.md) | Loopholes in 2024–2026 work across 7 areas, plus 11 fixes for the sonata-groot report |
 | 📖 | [10 · Verified reading list](docs/10-verified-reading-list.md) | 92 linked papers in 11 topics, plus target journals and venues |

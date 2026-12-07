@@ -191,6 +191,33 @@ PAPERS = [
     ("11-vascular-access", P1, "ROPCA ARTHUR and DIANA FDA clearance (news)", "", "2026", "industry news", "https://dieurope.com/ultrasound/fda-clears-ropcas-automated-ultrasound-robot-and-ai-software.html", "V", "Regulatory context: supervised automated ultrasound."),
 ]
 
+
+# Textbooks: (area, title, authors, edition_or_year, access, url, direct_pdf, why)
+# access: "Open access (CC BY 4.0)" may be committed with attribution; "Free from author/publisher"
+# means free to read but NOT licensed for redistribution; "Buy / library" has no free copy.
+TEXTBOOKS = [
+    ("Robotics and manipulation", "A Mathematical Introduction to Robotic Manipulation", "Murray, Li, Sastry", "", "Open access (CC BY 4.0)", "https://library.oapen.org/handle/20.500.12657/112144", "", "Screw theory, grasp and contact models, hybrid force/position control. Rigorous, and the only CC BY book here."),
+    ("Robotics and manipulation", "Modern Robotics: Mechanics, Planning, and Control", "Lynch, Park", "free preprint v2", "Free from author/publisher", "https://hades.mech.northwestern.edu/index.php/Modern_Robotics", "https://hades.mech.northwestern.edu/images/2/25/MR-v2.pdf", "Kinematics, dynamics and force control in product-of-exponentials form."),
+    ("Robotics and manipulation", "Underactuated Robotics (online course notes)", "Tedrake", "living notes", "Free from author/publisher", "https://underactuated.mit.edu/", "", "Optimal control, Lyapunov analysis and trajectory optimization, with code."),
+    ("Robotics and manipulation", "Robotics: Modelling, Planning and Control", "Siciliano, Sciavicco, Villani, Oriolo", "", "Buy / library", "", "", "The standard force/impedance control chapters for manipulators."),
+    ("Control theory", "Feedback Systems: An Introduction for Scientists and Engineers", "Åström, Murray", "2nd ed.", "Free from author/publisher", "https://www.cds.caltech.edu/~murray/amwiki/Second_Edition.html", "http://www.cds.caltech.edu/~murray/books/AM08/pdf/fbs-public_24Jul2020.pdf", "Feedback, stability, robustness and delay; the control foundation. (Site now at fbsbook.org.)"),
+    ("Control theory", "Model Predictive Control: Theory, Computation, and Design", "Rawlings et al.", "2nd ed.", "Free from author/publisher", "https://engineering.ucsb.edu/~jbraw/mpc/MPC-book-2nd-edition-4th-printing.pdf", "https://engineering.ucsb.edu/~jbraw/mpc/MPC-book-2nd-edition-4th-printing.pdf", "Constrained control and invariant sets; the QP shield is a one-step MPC."),
+    ("Control theory", "Convex Optimization", "Boyd, Vandenberghe", "", "Free from author/publisher", "https://web.stanford.edu/~boyd/cvxbook/", "https://web.stanford.edu/~boyd/cvxbook/bv_cvxbook.pdf", "QPs, duality and feasibility: everything the CBF-QP shield needs."),
+    ("Control theory", "Nonlinear Systems", "Khalil", "", "Buy / library", "", "", "Lyapunov, invariance and comparison lemmas for the shield proofs."),
+    ("Estimation and information", "Bayesian Filtering and Smoothing", "Särkkä et al.", "2nd ed. (2023 online version)", "Free from author/publisher", "https://users.aalto.fi/~ssarkka/pub/bfs_book_2023_online.pdf", "https://users.aalto.fi/~ssarkka/pub/bfs_book_2023_online.pdf", "Kalman and particle filters for the probe-to-vessel belief (Project B)."),
+    ("Estimation and information", "Information Theory, Inference, and Learning Algorithms", "MacKay", "", "Buy / library", "https://www.cambridge.org/9780521642989", "", "KL divergence, Fisher information and sequential testing, explained intuitively. (A free online copy has long existed on the author's site; I did not verify the current link.)"),
+    ("Estimation and information", "Elements of Information Theory", "Cover, Thomas", "", "Buy / library", "", "", "KL divergence and the data processing inequality (Prop. 1, Thm. 3)."),
+    ("Estimation and information", "Fundamentals of Statistical Signal Processing, Vol. I: Estimation Theory", "Kay", "", "Buy / library", "", "", "Fisher information and the Cramér–Rao bound (Prop. 2)."),
+    ("Estimation and information", "Sequential Analysis", "Wald", "", "Buy / library", "", "", "The SPRT and its expected sample size (Thm. 3)."),
+    ("Learning and decision making", "Reinforcement Learning: An Introduction", "Sutton, Barto", "2nd ed.", "Buy / library", "https://mitpressbookstore.mit.edu/book/9780262039246", "", "The RL foundation. (The authors also host a free PDF on incompleteideas.net; I did not open it today.)"),
+    ("Learning and decision making", "Algorithms for Decision Making", "Kochenderfer, Wheeler, Wray", "", "Free from author/publisher", "https://algorithmsbook.com", "", "POMDPs, belief-space planning and information gathering; the decision layer of Project B."),
+    ("Learning and decision making", "Pattern Recognition and Machine Learning", "Bishop", "2006", "Free from author/publisher", "https://www.microsoft.com/en-us/research/people/cmbishop/prml-book/", "https://www.microsoft.com/en-us/research/wp-content/uploads/2006/01/Bishop-Pattern-Recognition-and-Machine-Learning-2006.pdf", "Probabilistic modelling and Gaussian processes."),
+    ("Learning and decision making", "Probabilistic Machine Learning: An Introduction (Book 1) and Advanced Topics (Book 2)", "Murphy", "2022 / 2023", "Free from author/publisher", "https://probml.github.io/pml-book/book1.html", "", "Modern probabilistic ML, including diffusion, flows and world models (Book 2: https://probml.github.io/pml-book/book2.html)."),
+    ("Learning and decision making", "Understanding Deep Learning", "Prince", "", "Free from author/publisher", "https://github.com/udlbook/udlbook", "", "Clear deep-learning foundations, including transformers and diffusion. Repo is CC BY-NC-ND 4.0."),
+    ("Ultrasound", "Ultrasound imaging lecture notes (DTU course, 2024)", "Jensen", "2024", "Free from author/publisher", "https://home.healthtech.dtu.dk/jaj/aui_2024/reading_material/notes_aui_2024.pdf", "https://home.healthtech.dtu.dk/jaj/aui_2024/reading_material/notes_aui_2024.pdf", "Pulse-echo physics, beam profiles and the Field II simulator, from Field II's author."),
+    ("Ultrasound", "Diagnostic Ultrasound Imaging: Inside Out", "Szabo", "", "Buy / library", "", "", "Beam point-spread function and speckle (Prop. 2)."),
+]
+
 READING_PATH = [
     ("Week 1 · The field", ["https://arxiv.org/abs/2307.05545", "https://www.nature.com/articles/s42256-020-0148-7", "https://arxiv.org/abs/2507.05979"]),
     ("Week 2 · Control foundations", ["https://scilit.com/publications/335aee0a2f3f59cf337fed2dd4afc238", "https://arxiv.org/abs/1903.11199", "https://arxiv.org/abs/2112.08445", "https://arxiv.org/abs/2411.17079"]),
@@ -252,6 +279,30 @@ def main():
         with open(os.path.join(ROOT, "zotero", f"{folder}.txt"), "w") as fh:
             fh.write("\n".join(ids) + "\n")
 
+    os.makedirs(os.path.join(ROOT, "00-textbooks"), exist_ok=True)
+    tl = ["# Textbooks", "",
+          "The books behind the math in docs/09. **Access** tells you what you may do with the file:", "",
+          "- **Open access (CC BY 4.0):** free, and you may store and share it with attribution.",
+          "- **Free from author/publisher:** free to read and download for yourself, but not licensed for redistribution. Keep it out of the repo.",
+          "- **Buy / library:** no free copy. Use your university library.", ""]
+    with open(os.path.join(ROOT, "textbooks.csv"), "w", newline="") as fh:
+        w = csv.writer(fh)
+        w.writerow(["area", "title", "authors", "edition", "access", "url", "direct_pdf", "why_it_matters"])
+        for t in TEXTBOOKS:
+            w.writerow(t)
+    for area in dict.fromkeys(t[0] for t in TEXTBOOKS):
+        tl += [f"## {area}", "", "| Book | Authors | Access | Why it matters to us |", "| --- | --- | --- | --- |"]
+        for t in [t for t in TEXTBOOKS if t[0] == area]:
+            name = f"[{esc(t[1])}]({t[5]})" if t[5] else esc(t[1])
+            if t[3]:
+                name += f" ({esc(t[3])})"
+            acc = t[4] + (f" · [PDF]({t[6]})" if t[6] and t[6] != t[5] else "")
+            tl.append(f"| {name} | {esc(t[2])} | {acc} | {esc(t[7])} |")
+        tl.append("")
+    tl += ['<p align="center"><a href="../README.md">← Library index</a> · <a href="../../README.md">Repository overview</a></p>', ""]
+    with open(os.path.join(ROOT, "00-textbooks", "README.md"), "w") as fh:
+        fh.write("\n".join(tl))
+
     total = len(PAPERS)
     n3 = sum(1 for p in PAPERS if p[1] == P3)
     nS = sum(1 for p in PAPERS if p[7] == "S")
@@ -262,6 +313,7 @@ def main():
         "> **Only legitimate sources.** Every link was seen in a live search result or opened. Authors appear only where they were read from the page, otherwise the cell shows a dash. Nothing is invented. Several 2026 arXiv entries are recent preprints and not yet peer-reviewed. Check whether a published version exists before citing.", "",
         "## Folders", "",
         "| Folder | Topic | Papers | ★★★ |", "| --- | --- | :-: | :-: |",
+        f"| [00-textbooks](00-textbooks/README.md) | Textbooks: free, open-access and library copies | {len(TEXTBOOKS)} books | — |",
     ]
     for folder, (name, blurb) in FOLDERS.items():
         idx.append(f"| [{folder}]({folder}/README.md) | {name} | {counts[folder][0]} | {counts[folder][1]} |")
@@ -281,13 +333,8 @@ def main():
         "4. **Do not commit PDFs.** They bloat the repo and many publisher PDFs cannot be redistributed. Links plus Zotero give you the same thing.", "",
         "Everything is also in one spreadsheet: [`library.csv`](library.csv). It opens in Excel or Google Sheets, and you can filter it by folder, priority or tag.", "",
         "Entries without an arXiv ID or DOI (technical reports, theses, HAL records, news) are not in the Zotero lists. Add those with Zotero's browser connector from the link.", "",
-        "## Textbooks (not linked, so check the editions yourself)", "",
-        "- Cover & Thomas, *Elements of Information Theory*: KL divergence and the data processing inequality (Prop. 1, Thm. 3).",
-        "- Kay, *Fundamentals of Statistical Signal Processing, Vol. I: Estimation Theory*: Fisher information and Cramér–Rao (Prop. 2).",
-        "- Wald, *Sequential Analysis*: the SPRT (Thm. 3).",
-        "- Szabo, *Diagnostic Ultrasound Imaging: Inside Out*: beam profile and speckle (Prop. 2).",
-        "- Khalil, *Nonlinear Systems*: Lyapunov and invariance tools for the shield proofs.",
-        "- Siciliano & Villani (with Sciavicco and Oriolo), *Robotics: Modelling, Planning and Control*: force and impedance control chapters.", "",
+        "## PDFs on your own machine", "",
+        "Run `python3 scripts/fetch_pdfs.py` on your computer. It downloads every arXiv paper and every free textbook PDF into `library/pdfs/<folder>/`, waiting a few seconds between requests so arXiv does not block you. `library/pdfs/` is in `.gitignore`, because most of these files are free to read but not licensed for redistribution, so they should not be pushed. The one exception is the CC BY 4.0 robotics book, which you may commit with attribution.", "",
         '<p align="center"><a href="../README.md">← Repository overview</a></p>', "",
     ]
     with open(os.path.join(ROOT, "README.md"), "w") as fh:

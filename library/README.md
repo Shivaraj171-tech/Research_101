@@ -9,6 +9,7 @@
 
 | Folder | Topic | Papers | ★★★ |
 | --- | --- | :-: | :-: |
+| [00-textbooks](00-textbooks/README.md) | Textbooks: free, open-access and library copies | 20 books | — |
 | [01-safety-critical-control](01-safety-critical-control/README.md) | Safety-critical control | 10 | 3 |
 | [02-uncertainty-and-conformal](02-uncertainty-and-conformal/README.md) | Uncertainty and conformal prediction | 15 | 5 |
 | [03-contact-force-and-compliance](03-contact-force-and-compliance/README.md) | Contact, force and compliance | 8 | 2 |
@@ -77,13 +78,8 @@ Everything is also in one spreadsheet: [`library.csv`](library.csv). It opens in
 
 Entries without an arXiv ID or DOI (technical reports, theses, HAL records, news) are not in the Zotero lists. Add those with Zotero's browser connector from the link.
 
-## Textbooks (not linked, so check the editions yourself)
+## PDFs on your own machine
 
-- Cover & Thomas, *Elements of Information Theory*: KL divergence and the data processing inequality (Prop. 1, Thm. 3).
-- Kay, *Fundamentals of Statistical Signal Processing, Vol. I: Estimation Theory*: Fisher information and Cramér–Rao (Prop. 2).
-- Wald, *Sequential Analysis*: the SPRT (Thm. 3).
-- Szabo, *Diagnostic Ultrasound Imaging: Inside Out*: beam profile and speckle (Prop. 2).
-- Khalil, *Nonlinear Systems*: Lyapunov and invariance tools for the shield proofs.
-- Siciliano & Villani (with Sciavicco and Oriolo), *Robotics: Modelling, Planning and Control*: force and impedance control chapters.
+Run `python3 scripts/fetch_pdfs.py` on your computer. It downloads every arXiv paper and every free textbook PDF into `library/pdfs/<folder>/`, waiting a few seconds between requests so arXiv does not block you. `library/pdfs/` is in `.gitignore`, because most of these files are free to read but not licensed for redistribution, so they should not be pushed. The one exception is the CC BY 4.0 robotics book, which you may commit with attribution.
 
 <p align="center"><a href="../README.md">← Repository overview</a></p>
