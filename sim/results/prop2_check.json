@@ -1,0 +1,11 @@
+{
+  "fisher_max_abs_error_rel": 8.062519373506523e-06,
+  "fisher_argmax_abs": 1.0,
+  "fisher_peak_value": 919.6979897963721,
+  "fisher_peak_closed_form": 919.6986029286057,
+  "dither_argmin_mc": 0.9999999999999999,
+  "dither_argmin_closed_form": 0.9999999999999999,
+  "dither_var_ratio_mc_over_cf_median": 0.9992807303473792,
+  "sign_acc_max_abs_diff": 0.0025197731126771483,
+  "one_sided_sign_info": 0.0
+}

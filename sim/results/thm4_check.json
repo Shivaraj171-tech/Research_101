@@ -1,0 +1,167 @@
+[
+  {
+    "alpha": 0.01,
+    "gamma": 0.3,
+    "K": 60000,
+    "miscoverage": 0.00995,
+    "violation": 0.00315,
+    "invariance_1_minus_gamma": 0.9999662276258021,
+    "invariance_gamma_as_written": 0.9999662276258021,
+    "feasible_when_condition_holds": 0.9982335827098919,
+    "condition_held_frac": 0.1604
+  },
+  {
+    "alpha": 0.01,
+    "gamma": 0.3,
+    "K": 60000,
+    "miscoverage": 0.010016666666666667,
+    "violation": 0.00285,
+    "invariance_1_minus_gamma": 1.0,
+    "invariance_gamma_as_written": 1.0,
+    "feasible_when_condition_holds": 0.9977962146746175,
+    "condition_held_frac": 0.12856666666666666
+  },
+  {
+    "alpha": 0.01,
+    "gamma": 0.3,
+    "K": 60000,
+    "miscoverage": 0.009983333333333334,
+    "violation": 0.0025,
+    "invariance_1_minus_gamma": 1.0,
+    "invariance_gamma_as_written": 1.0,
+    "feasible_when_condition_holds": 0.997398414271556,
+    "condition_held_frac": 0.13453333333333334
+  },
+  {
+    "alpha": 0.02,
+    "gamma": 0.3,
+    "K": 60000,
+    "miscoverage": 0.019966666666666667,
+    "violation": 0.005583333333333333,
+    "invariance_1_minus_gamma": 1.0,
+    "invariance_gamma_as_written": 1.0,
+    "feasible_when_condition_holds": 0.9994731296101159,
+    "condition_held_frac": 0.5377666666666666
+  },
+  {
+    "alpha": 0.02,
+    "gamma": 0.3,
+    "K": 60000,
+    "miscoverage": 0.02,
+    "violation": 0.0051333333333333335,
+    "invariance_1_minus_gamma": 1.0,
+    "invariance_gamma_as_written": 1.0,
+    "feasible_when_condition_holds": 0.9991429324894515,
+    "condition_held_frac": 0.5056
+  },
+  {
+    "alpha": 0.02,
+    "gamma": 0.3,
+    "K": 60000,
+    "miscoverage": 0.019983333333333332,
+    "violation": 0.005533333333333334,
+    "invariance_1_minus_gamma": 1.0,
+    "invariance_gamma_as_written": 1.0,
+    "feasible_when_condition_holds": 0.999123328845612,
+    "condition_held_frac": 0.5323166666666667
+  },
+  {
+    "alpha": 0.05,
+    "gamma": 0.3,
+    "K": 60000,
+    "miscoverage": 0.04998333333333333,
+    "violation": 0.008316666666666667,
+    "invariance_1_minus_gamma": 1.0,
+    "invariance_gamma_as_written": 1.0,
+    "feasible_when_condition_holds": 0.9997860085239938,
+    "condition_held_frac": 0.9346166666666667
+  },
+  {
+    "alpha": 0.05,
+    "gamma": 0.3,
+    "K": 60000,
+    "miscoverage": 0.049966666666666666,
+    "violation": 0.007783333333333333,
+    "invariance_1_minus_gamma": 1.0,
+    "invariance_gamma_as_written": 1.0,
+    "feasible_when_condition_holds": 0.9997477931904162,
+    "condition_held_frac": 0.9251666666666667
+  },
+  {
+    "alpha": 0.05,
+    "gamma": 0.3,
+    "K": 60000,
+    "miscoverage": 0.049966666666666666,
+    "violation": 0.007866666666666666,
+    "invariance_1_minus_gamma": 1.0,
+    "invariance_gamma_as_written": 1.0,
+    "feasible_when_condition_holds": 0.9996588623958632,
+    "condition_held_frac": 0.9282666666666667
+  },
+  {
+    "alpha": 0.1,
+    "gamma": 0.3,
+    "K": 60000,
+    "miscoverage": 0.0999,
+    "violation": 0.010333333333333333,
+    "invariance_1_minus_gamma": 1.0,
+    "invariance_gamma_as_written": 1.0,
+    "feasible_when_condition_holds": 0.9997938002611864,
+    "condition_held_frac": 0.9699333333333333
+  },
+  {
+    "alpha": 0.1,
+    "gamma": 0.3,
+    "K": 60000,
+    "miscoverage": 0.09996666666666666,
+    "violation": 0.009733333333333333,
+    "invariance_1_minus_gamma": 1.0,
+    "invariance_gamma_as_written": 1.0,
+    "feasible_when_condition_holds": 0.9997562843813105,
+    "condition_held_frac": 0.9574
+  },
+  {
+    "alpha": 0.1,
+    "gamma": 0.3,
+    "K": 60000,
+    "miscoverage": 0.09991666666666667,
+    "violation": 0.0094,
+    "invariance_1_minus_gamma": 1.0,
+    "invariance_gamma_as_written": 1.0,
+    "feasible_when_condition_holds": 0.9996710924922534,
+    "condition_held_frac": 0.9627833333333333
+  },
+  {
+    "alpha": 0.2,
+    "gamma": 0.3,
+    "K": 60000,
+    "miscoverage": 0.19976666666666668,
+    "violation": 0.013933333333333334,
+    "invariance_1_minus_gamma": 1.0,
+    "invariance_gamma_as_written": 1.0,
+    "feasible_when_condition_holds": 0.9997951169540721,
+    "condition_held_frac": 0.9761666666666666
+  },
+  {
+    "alpha": 0.2,
+    "gamma": 0.3,
+    "K": 60000,
+    "miscoverage": 0.1999,
+    "violation": 0.0127,
+    "invariance_1_minus_gamma": 1.0,
+    "invariance_gamma_as_written": 1.0,
+    "feasible_when_condition_holds": 0.9997582789460963,
+    "condition_held_frac": 0.9653
+  },
+  {
+    "alpha": 0.2,
+    "gamma": 0.3,
+    "K": 60000,
+    "miscoverage": 0.1999,
+    "violation": 0.0126,
+    "invariance_1_minus_gamma": 1.0,
+    "invariance_gamma_as_written": 1.0,
+    "feasible_when_condition_holds": 0.9996734553579101,
+    "condition_held_frac": 0.96975
+  }
+]

@@ -102,7 +102,7 @@ $$
 \;\Rightarrow\;
 \Delta^\star=f_{\max}-m-f_0,
 \qquad
-\mathbb E[n]\approx\frac{\ln(1/\epsilon)}{\mathrm{KL}(\Delta^\star)},
+\mathbb E[n]\ \ge\ \frac{(1-2\epsilon)\ln\frac{1-\epsilon}{\epsilon}}{\mathrm{KL}(\Delta^\star)}\approx\frac{\ln(1/\epsilon)}{\mathrm{KL}(\Delta^\star)},
 \qquad
 \frac{\partial\,\mathrm{KL}}{\partial m}<0 .
 $$
@@ -121,7 +121,7 @@ $$
 \hat f_{k+1\mid k}(u) + r_k + L\,T\,\mathbb 1[\tau_k>\tau_0] \;\le\; f_{\max}-(1-\gamma)\,h_k ,
 $$
 
-where $r_k$ is an adaptive-conformal residual quantile and $\tau_k$ is the measured inference delay. The long-run violation frequency is at most $R\,(\alpha + C/(\eta K))$. This is a frequency bound, not a per-step probability.
+where $r_k$ is an adaptive-conformal residual quantile and $\tau_k$ is the measured inference delay. When the conformal event holds, $h_{k+1}\ge(1-\gamma)h_k$. The long-run violation frequency is at most $R\,(\alpha + C/(\eta K))$. This is a frequency bound, not a per-step probability.
 
 <p align="center"><img src="assets/thm4-shield.svg" alt="Animated schematic: policy force spikes at chunk switches are clipped by the shield below a margin that shrinks over time" width="100%"></p>
 </details>

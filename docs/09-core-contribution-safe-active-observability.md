@@ -179,9 +179,9 @@ where $m$ is the margin from Theorem 4. The statistic is the paired area differe
 $$\mathrm{KL}(\Delta) = \frac{\mu_v(\Delta)^2}{4\sigma_A^2},$$
 which is strictly increasing in $\Delta$. The information-optimal excitation is therefore at the safety boundary:
 $$\Delta^\star = f_{\max} - m - f_0 .$$
-3. **Sample complexity.** A sequential probability ratio test reaching error probabilities at most $\epsilon$ for both error types needs, in expectation, about
-$$n \approx \frac{\ln(1/\epsilon)}{\mathrm{KL}(\Delta^\star)}$$
-pairs (Wald's approximation [R]).
+3. **Sample complexity.** *(Revised 7 Dec 2026 after the numerical check in [docs/11](11-numerical-validation.md).)* Any sequential test whose two error probabilities are both at most $\epsilon$ needs, in expectation under either hypothesis,
+$$\mathbb{E}[n] \ \ge\ \frac{(1-2\epsilon)\,\ln\frac{1-\epsilon}{\epsilon}}{\mathrm{KL}(\Delta^\star)} \ \approx\ \frac{\ln(1/\epsilon)}{\mathrm{KL}(\Delta^\star)}$$
+compression pairs. This is the Wald–Wolfowitz lower bound [R]; the KL is symmetric here because the variances are equal. Wald's SPRT attains it up to the overshoot of the last sample. In simulation, the SPRT used 1.07–1.39 times the bound, and the ratio was largest when KL is large and only 2–3 pairs are needed. State the result as a **lower bound plus an achievability gap of about one compression**, not as an equality.
 4. **Margin cost.** Write $\mathrm{KL}$ as a function of $m$. Then
 $$\frac{\partial\, \mathrm{KL}}{\partial m} = -\frac{\mu_v\,\mu_v'}{2\sigma_A^2} < 0,$$
 so every newton of safety margin costs identification information at the rate $\dfrac{\mu_v\, A_v^0 e^{-(f_0+\Delta^\star)/f_v}}{2\sigma_A^2 f_v}$. A *tighter but still valid* margin (Theorem 4) directly reduces the number of compressions needed.
@@ -221,8 +221,8 @@ $$u_k = \arg\min_u \|u - u_k^{\text{nom}}\|^2 \ \ \text{s.t.}\ \ \hat f_{k+1|k}(
 
 **Theorem 4.**
 
-1. **Feasibility.** The QP is feasible whenever $(1-\gamma)h_k \le \kappa T - r_k - LT$.
-2. **One-step invariance.** At every step where the conformal event holds, $h_{k+1} \ge \gamma h_k \ge 0$ given $h_k \ge 0$.
+1. **Feasibility.** *(Corrected 7 Dec 2026, see [docs/11](11-numerical-validation.md).)* The QP is feasible if and only if the retract input satisfies the constraint, which reduces to $\gamma h_k \ge r_k + LT\,\mathbb{1}[\tau_k>\tau_0] - \kappa T$. A sufficient condition that does not depend on $h_k$ is $\kappa T \ge r_k + LT$. The earlier statement "$(1-\gamma)h_k \le \kappa T - r_k - LT$" is sufficient only when $h_k \ge 0$. After a violation ($h_k<0$) you need the margin $\kappa T \ge r_k + LT + \gamma|h_k|$.
+2. **One-step invariance.** *(Corrected 7 Dec 2026.)* At every step where the conformal event holds, $h_{k+1} \ge (1-\gamma) h_k \ge 0$ given $h_k \ge 0$. This is the standard discrete-time CBF decay condition, $h(x_{k+1}) \ge (1-\gamma)h(x_k)$ with $\gamma\in(0,1]$. The earlier "$\ge \gamma h_k$" was a typo, and simulation shows it fails for $\gamma > 1/2$ (it held in only 69% of steps at $\gamma=0.8$).
 3. **Recovery.** If the event fails at step $k$, so that $h_{k+1} < 0$ is possible, then the retract input restores $h \ge 0$ within $R = \lceil |h_{\min}|/(\kappa T) \rceil$ steps, where $h_{\min}$ is bounded by the worst one-step prediction error $\bar r$.
 4. **Long-run violation frequency.** Over $K$ steps,
 $$\frac{1}{K}\#\{k : h_k < 0\} \ \le\ R\left(\alpha + \frac{C}{\eta K}\right).$$
@@ -230,15 +230,15 @@ $$\frac{1}{K}\#\{k : h_k < 0\} \ \le\ R\left(\alpha + \frac{C}{\eta K}\right).$$
 **Proof sketch.**
 
 1. Feasibility: substitute $u_{\text{ret}}$ into the constraint.
-2. One-step invariance: $f_{k+1} \le \hat f_{k+1|k} + r_k + (\text{staleness drift}) \le f_{\max} - (1-\gamma)h_k$, hence $h_{k+1} \ge \gamma h_k \cdot$ (rearranged) $\ge 0$.
+2. One-step invariance: $f_{k+1} \le \hat f_{k+1|k} + r_k + (\text{staleness drift}) \le f_{\max} - (1-\gamma)h_k$, hence $h_{k+1} = f_{\max} - f_{k+1} \ge (1-\gamma)h_k \ge 0$.
 3. Recovery: each retract step lowers $f$ by at least $\kappa T$.
 4. Long-run frequency: each miscoverage step causes at most $R$ violation steps, and ACI bounds the miscoverage frequency. ∎
 
 **What is new relative to prior work [I].**
 
 - **Guarding Force** needs a known bound on the second derivative of the uncertainty, which its authors call hard to determine; it has no delay analysis and no learned policy. Theorem 4 replaces that bound with online calibration and adds staleness.
-- **ACP-CBF and MCA-CQR** give time-averaged guarantees, in simulation, for non-contact systems.
-- **Lindemann et al.** are episodic, with a shift constant that grows exponentially with the horizon.
+- **ACP-CBF and MCA-CQR** give time-averaged guarantees, in simulation, for non-contact systems (single integrator, unicycle, quadrotor), with no delay, chunking or learned policy. Read in full on 7 Dec 2026; see [docs/12](12-novelty-check.md).
+- **Mirzaeedodangeh, Shekhtman, Matni and Lindemann** are episodic, with a shift constant that grows exponentially with the horizon (re-read before citing).
 - **Molnar et al.** use a known-model predictor for delay.
 - **PACS** stops the robot; **PaCo-VLA** bounds energy.
 
