@@ -231,6 +231,11 @@ Venue targets and verified dates are in [docs/07](docs/07-venues-and-roadmap.md)
 | :-: | --- | --- |
 | 📚 | [**Library**](library/README.md) | 131 papers in 11 topic folders, 20 textbooks, a 6-week reading path, a CSV, Zotero import lists and a PDF fetch script |
 | ⭐ | [**09 · Core contribution**](docs/09-core-contribution-safe-active-observability.md) | Safe Active Observability: assumptions, Props 1–2, Thms 3–4, proofs, predictions |
+| ✅ | [**11 · Numerical validation**](docs/11-numerical-validation.md) | Monte-Carlo checks: Prop 2 confirmed, Thm 3 sharpened, 2 errors in Thm 4 found and fixed ([`sim/`](sim/)) |
+| 🆚 | [**12 · Novelty check**](docs/12-novelty-check.md) | Full-text comparison with AURA-CVC, ACP-CBF, MCA-CQR, Guarding Force, dual-rate control, Geng et al. |
+| 🧪 | [**13 · Experiment protocol**](docs/13-experiment-protocol.md) | Stage-0 rig characterisation, logging schema, ROS 2 nodes, P1–P5 procedures and falsification criteria |
+| 📝 | [**Paper skeleton**](paper/main.pdf) | LaTeX draft of the four results with proofs ([`paper/`](paper/)) |
+| 🇮🇳 | [**IndiaAI proposal draft**](proposal/indiaai-research-section.md) | Research section with placeholders for the scheme's specifics |
 | 🔍 | [01 · Gap analysis](docs/01-gap-analysis.md) | Loopholes in 2024–2026 work across 7 areas, plus 11 fixes for the sonata-groot report |
 | 📖 | [10 · Verified reading list](docs/10-verified-reading-list.md) | 92 linked papers in 11 topics, plus target journals and venues |
 | 🧾 | [02 · Literature matrix](docs/02-literature-matrix.md) | Key numbers, limitations and verification status for each source |

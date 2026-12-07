@@ -1,0 +1,135 @@
+% Safe Active Observability -- paper skeleton (CONFIDENTIAL, unpublished).
+% Theorem statements follow docs/09 as corrected in docs/11 (7 Dec 2026).
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,bm}
+\usepackage{graphicx,booktabs,hyperref,xcolor}
+\usepackage[numbers,sort&compress]{natbib}
+\hypersetup{colorlinks,linkcolor=teal,citecolor=teal,urlcolor=teal}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{assumption}{Assumption}
+\newtheorem{definition}{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+\newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\KL}{\mathrm{KL}}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\Cov}{Cov}
+
+\title{Safe Active Observability for Contact-Imaging Robots:\\
+Excite What You Cannot See, Without Pressing Too Hard}
+\author{\todo{authors} \\ \small CONFIDENTIAL DRAFT --- do not distribute}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Robots that image through contact, such as robotic ultrasound, must make hidden physical states observable while keeping contact force safe.
+We show that (i) no encoder, however large, can recover a state that is conditionally independent of the current frame;
+(ii) under a Gaussian elevational beam model, speckle correlation is sign-blind and carries zero Fisher information at rest, and a two-sided dither of amplitude equal to the elevational beam width is optimal;
+(iii) for compression-based vein/artery identification, information per compression is monotone in excitation, so the optimum lies on the safety boundary, and every test with error at most $\epsilon$ needs at least $(1-2\epsilon)\ln\frac{1-\epsilon}{\epsilon}/\KL(\Delta^\star)$ compressions, which grows with the safety margin;
+(iv) a delay-aware conformal force shield keeps any chunked policy within force limits, with a long-run violation frequency bound.
+\todo{one sentence of hardware results on the UR7e once P1--P5 are run.}
+\end{abstract}
+
+\section{Introduction}
+\todo{Motivation: vascular access; why learned perception plateaus (cite sonata-groot results); the safety--information tension.}
+Contributions: Propositions~\ref{prop:encoder}--\ref{prop:speckle} and Theorems~\ref{thm:tradeoff}--\ref{thm:shield}.
+
+\section{Related work}
+Robotic ultrasound surveys~\citep{jiang2023rus}; autonomous vascular access~\citep{chen2020nmi,raina2025auracvc}.
+Compression-based vessel discrimination is used by AURA-CVC with a fixed 5--10\,N ramp and clustering~\citep{raina2025auracvc}, and force has been used passively as a segmentation cue~\citep{geng2024force}; neither provides error control, sample-complexity bounds or an optimal excitation.
+Control barrier functions~\citep{ames2019cbf}, sampled-data~\citep{tan2024zocbf} and delay CBFs~\citep{molnar2021delay};
+conformal CBFs~\citep{zhou2024acpcbf,zhou2026mcacqr,mirzaeedodangeh2026robust}, built on adaptive conformal inference~\citep{gibbs2021aci}, are simulated on non-contact systems without delay or chunked policies.
+Force barriers with unknown stiffness~\citep{wang2024guarding}; dual-rate force--image control~\citep{foster2026dualrate}; real-time chunk execution~\citep{black2025rtc}.
+Speckle decorrelation for elevational motion~\citep{gee_tr510,housden_tr553}; observability-aware planning~\citep{hermann1977nonlinear,grebe2021observability}.
+
+\section{Setting}
+Probe pose $T_t\in SE(3)$; hidden state $s_t$ (elevational offset $e_t$, vessel position, identity $\iota\in\{\text{vein},\text{artery}\}$, coupling $c_t$, stiffness $k_e$); normal force $f_t$ measured with noise; image $I_t=\mathcal H(T_t,s_t,f_t)+\text{noise}$.
+
+\section{Passive perception has an information floor}
+\begin{assumption}[Single-frame sufficiency]\label{as:a1}
+$I_t \perp (\dot T_t, a_t^\star) \mid z_t$ with $z_t=(T_t,s_t,f_t)$.
+\end{assumption}
+\begin{proposition}[Encoder invariance]\label{prop:encoder}
+Under Assumption~\ref{as:a1}, for every measurable encoder $\phi$ and predictor $g$:
+$I(\phi(I_t);\dot T_t\mid z_t)=0$ and
+$\E\|g(\phi(I_t))-a_t^\star\|^2\ \ge\ \E\tr\Cov(a_t^\star\mid I_t)\ \ge\ \E\tr\Cov(a_t^\star\mid z_t)$.
+\end{proposition}
+\begin{proof}
+By Assumption~\ref{as:a1}, $I(I_t;\dot T_t\mid z_t)=0$; the data-processing inequality for $\dot T_t\to(z_t,I_t)\to\phi(I_t)$ conditioned on $z_t$ gives the first claim.
+The conditional mean minimises squared error with error equal to the expected conditional variance; since $\sigma(I_t)\subseteq\sigma(z_t,I_t)$ and $I_t$ adds nothing about $a_t^\star$ beyond $z_t$, conditioning on less information cannot reduce it.
+\end{proof}
+
+\section{Speckle physics prescribes the excitation}
+\begin{assumption}[Fully developed speckle, Gaussian elevational profile]\label{as:a2}
+$\rho(\Delta)=\exp(-\Delta^2/2\sigma_e^2)$, measured as $\hat\rho=\rho(\Delta)+\varepsilon$, $\varepsilon\sim\mathcal N(0,s^2)$.
+\end{assumption}
+\begin{proposition}[Sign-blindness and optimal dither]\label{prop:speckle}
+Under Assumption~\ref{as:a2}:
+(i) $\rho(\Delta)=\rho(-\Delta)$;
+(ii) $\mathcal I(\Delta)=\frac{\Delta^2}{\sigma_e^4 s^2}e^{-\Delta^2/\sigma_e^2}$, so $\mathcal I(0)=0$;
+(iii) $\mathcal I$ is maximised at $|\Delta|=\sigma_e$ with $\mathcal I^\star=1/(e\,\sigma_e^2 s^2)$;
+(iv) with known offsets $\pm d$, $\rho(e+d)-\rho(e-d)=-2e^{-(e^2+d^2)/2\sigma_e^2}\sinh(ed/\sigma_e^2)$, whose sign is $-\mathrm{sign}(e)$ and whose slope at $e=0$ is maximised in magnitude at $d^\star=\sigma_e$.
+\end{proposition}
+\begin{proof}
+(i) Evenness. (ii) Gaussian Fisher information $\rho'(\Delta)^2/s^2$ with $\rho'=-(\Delta/\sigma_e^2)\rho$.
+(iii) $\frac{d}{d\Delta}\Delta^2e^{-\Delta^2/\sigma_e^2}=2\Delta e^{-\Delta^2/\sigma_e^2}(1-\Delta^2/\sigma_e^2)$.
+(iv) $\rho(e\pm d)=e^{-(e^2+d^2)/2\sigma_e^2}e^{\mp ed/\sigma_e^2}$; differentiate at $e=0$ and maximise $d\,e^{-d^2/2\sigma_e^2}$.
+\end{proof}
+
+\section{The safety--information trade-off}
+\begin{assumption}[Lumen area--force model]\label{as:a3}
+Artery area is constant; vein area is $A_v(f)=A_v^0e^{-f/f_v}$; measurements carry $\mathcal N(0,\sigma_A^2)$ noise.
+Pairs at $f_0$ and $f_0+\Delta$ obey the shield constraint $f_0+\Delta\le f_{\max}-m$.
+\end{assumption}
+\begin{theorem}[Safety--information trade-off]\label{thm:tradeoff}
+Let $\mu_v(\Delta)=A_v^0e^{-f_0/f_v}(1-e^{-\Delta/f_v})$. Under Assumption~\ref{as:a3}:
+(i) at $\Delta=0$ the hypotheses are indistinguishable;
+(ii) $\KL(\Delta)=\mu_v(\Delta)^2/4\sigma_A^2$ is strictly increasing, so $\Delta^\star=f_{\max}-m-f_0$;
+(iii) every sequential test with both error probabilities at most $\epsilon$ satisfies
+$\E[n]\ge(1-2\epsilon)\ln\frac{1-\epsilon}{\epsilon}\,/\,\KL(\Delta^\star)$ under either hypothesis, and the SPRT attains this up to overshoot;
+(iv) $\partial\KL/\partial m=-\mu_v\mu_v'/2\sigma_A^2<0$.
+\end{theorem}
+\begin{proof}
+(ii) Equal-variance Gaussians with mean gap $\mu_v$ and variance $2\sigma_A^2$; $\mu_v'>0$.
+(iii) Wald--Wolfowitz lower bound \todo{cite the textbook statement (Wald, Sequential Analysis) and check the symmetric-KL condition}.
+(iv) Chain rule with $\partial\Delta^\star/\partial m=-1$.
+\end{proof}
+\begin{remark}
+In simulation (docs/11), the SPRT used $1.07$--$1.39\times$ the bound; the gap is the overshoot of the final sample.
+\end{remark}
+
+\section{A delay-aware conformal force shield}
+Barrier $h_k=f_{\max}-f_k$; predictor $\hat f_{k+1|k}(u)$ affine in $u$; adaptive conformal radius $r_k$~\citep{gibbs2021aci}; staleness $\tau_k$; drift allowance $LT$; retract input with $\hat f_{k+1|k}(u_{\rm ret})\le f_k-\kappa T$.
+\[
+u_k=\arg\min_u\|u-u^{\rm nom}_k\|^2\ \text{s.t.}\ \hat f_{k+1|k}(u)+r_k+LT\,\mathbb 1[\tau_k>\tau_0]\le f_{\max}-(1-\gamma)h_k,\quad\gamma\in(0,1].
+\]
+\begin{theorem}[Shield guarantees]\label{thm:shield}
+(i) The QP is feasible iff $\gamma h_k\ge r_k+LT\,\mathbb 1[\tau_k>\tau_0]-\kappa T$.
+(ii) Whenever the conformal event $|f_{k+1}-\hat f_{k+1|k}|\le r_k$ (plus staleness drift) holds and $h_k\ge0$: $h_{k+1}\ge(1-\gamma)h_k\ge0$.
+(iii) After a miscoverage, the retract input restores $h\ge0$ within $R=\lceil|h_{\min}|/\kappa T\rceil$ steps.
+(iv) Over $K$ steps, $\frac1K\#\{k:h_k<0\}\le R(\alpha+C/(\eta K))$.
+\end{theorem}
+\begin{proof}
+(i) The constraint is affine in $u$ and is loosest at $u_{\rm ret}$; substitute and rearrange.
+(ii) $f_{k+1}\le\hat f_{k+1|k}+r_k+\text{drift}\le f_{\max}-(1-\gamma)h_k$.
+(iii) Each retract step lowers $f$ by at least $\kappa T$.
+(iv) Each miscoverage causes at most $R$ violating steps; ACI bounds the miscoverage frequency for arbitrary sequences \todo{state the exact constant from \citep{gibbs2021aci}}.
+\end{proof}
+
+\section{Experiments}
+\todo{UR7e, 500\,Hz RTDE, F/T channel; vascular and neck phantoms; predictions P1--P5 with pre-registered falsification criteria (docs/13).}
+
+\section{Conclusion}
+\todo{}
+
+\bibliographystyle{plainnat}
+\bibliography{refs}
+\end{document}
