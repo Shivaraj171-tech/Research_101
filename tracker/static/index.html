@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14161a">
+<title>PhD tracker</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icon.svg">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header>
+  <h1>PhD tracker</h1>
+  <nav>
+    <a href="#today">Today</a>
+    <a href="#milestones">Milestones</a>
+    <a href="#deadlines">Deadlines</a>
+    <a href="#theory">Theory</a>
+    <a href="#log">Log</a>
+    <a href="#reading">Reading</a>
+  </nav>
+</header>
+
+<main>
+  <section id="today">
+    <div class="stats" id="stats"></div>
+    <form id="log-form" class="card">
+      <h2>Log today</h2>
+      <textarea name="text" rows="3" placeholder="What did you do, learn or get stuck on?" required></textarea>
+      <div class="row">
+        <input name="day" type="date" aria-label="Day">
+        <input name="minutes" type="number" min="0" step="5" placeholder="Minutes" aria-label="Minutes">
+        <select name="tag" aria-label="Tag">
+          <option value="">Tag</option>
+          <option>reading</option><option>theory</option><option>coding</option>
+          <option>experiment</option><option>writing</option><option>meeting</option>
+        </select>
+        <button type="submit">Save</button>
+      </div>
+    </form>
+  </section>
+
+  <section id="milestones">
+    <div class="section-head">
+      <h2>Milestones</h2>
+      <button id="sync" class="ghost">Sync GitHub</button>
+    </div>
+    <p class="muted" id="sync-info"></p>
+    <div id="milestone-list"></div>
+  </section>
+
+  <section id="deadlines">
+    <h2>Deadlines</h2>
+    <div id="deadline-list"></div>
+    <form id="deadline-form" class="row">
+      <input name="title" placeholder="New deadline" required>
+      <input name="due" type="date" required>
+      <button type="submit">Add</button>
+    </form>
+  </section>
+
+  <section id="theory">
+    <h2>Theory status</h2>
+    <div id="theorem-list"></div>
+  </section>
+
+  <section id="log">
+    <h2>Daily log</h2>
+    <div id="log-list"></div>
+  </section>
+
+  <section id="reading">
+    <div class="section-head">
+      <h2>Reading</h2>
+      <span class="muted" id="reading-count"></span>
+    </div>
+    <div class="row filters">
+      <input id="paper-search" type="search" placeholder="Search title, author, why">
+      <select id="paper-status">
+        <option value="">All</option><option value="to-read">To read</option>
+        <option value="reading">Reading</option><option value="done">Done</option>
+      </select>
+      <select id="paper-folder"><option value="">All topics</option></select>
+    </div>
+    <div id="paper-list"></div>
+  </section>
+
+  <footer class="muted">
+    <a href="/api/export" download="phd-tracker-export.json">Export all data (JSON)</a>
+  </footer>
+</main>
+
+<div id="toast" role="status"></div>
+<script src="/app.js"></script>
+</body>
+</html>
