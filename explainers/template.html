@@ -43,16 +43,21 @@ abbr.g{text-decoration:underline dotted var(--blue);text-underline-offset:3px;cu
 .src{font-size:12px;color:var(--muted)}
 body.video nav,body.video .tabs,body.video .ctrl .btn,body.video .note,body.video #pop{display:none!important}
 body.video .layout{grid-template-columns:1fr;min-height:0}body.video main{max-width:none;padding:18px 40px}body.video .txt{font-size:22px}body.video .scene{min-height:420px}body.video .vis{min-height:400px}body.video .head{font-size:28px}body.video .head.long{font-size:23px}body.video .box{font-size:18px}
-@media (max-width:820px){.scene .txt{order:-1}.vis{min-height:0}.scene{min-height:0}.layout{grid-template-columns:1fr}nav{border-right:0;border-bottom:1px solid var(--line);max-height:180px}.scene,.sim{grid-template-columns:1fr}main{padding:14px}.head{font-size:21px}.txt{font-size:17px}.prog{width:70px}header{padding:10px 14px;gap:10px}header h1{font-size:16px;white-space:nowrap}#ptxt{white-space:nowrap}}
+@media (max-width:820px){.eq{font-size:15px;padding:4px 8px}.wex{font-size:14px}.scene .txt{order:-1}.vis{min-height:0}.scene{min-height:0}.layout{grid-template-columns:1fr}nav{border-right:0;border-bottom:1px solid var(--line);max-height:180px}.scene,.sim{grid-template-columns:1fr}main{padding:14px}.head{font-size:21px}.txt{font-size:17px}.prog{width:70px}header{padding:10px 14px;gap:10px}header h1{font-size:16px;white-space:nowrap}#ptxt{white-space:nowrap}}
 /*__KATEX_CSS__*/
-.mathvis{width:100%;display:flex;flex-direction:column;gap:12px;justify-content:center}
-.eq{background:#fff;border:2px solid #ddd6fe;border-radius:12px;padding:6px 14px;font-size:20px;overflow-x:auto;opacity:0;animation:fin .6s forwards}
-.eq .katex-display{margin:.4em 0}.ex{background:#faf5ff;border:2px dashed #a78bfa;border-radius:12px;padding:8px 14px;font-size:17px;overflow-x:auto;opacity:0;animation:fin .6s forwards}
-.ex b{display:block;font-size:12px;letter-spacing:1.5px;color:#7c3aed}.ex .katex-display{margin:.25em 0;text-align:left}.ex .katex-display>.katex{text-align:left}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chip{border:1.5px solid;border-radius:999px;padding:2px 10px;font-size:13px;background:#fff}
+.lesson .part{margin-top:18px}.lesson h3{margin:0 0 6px}.lesson .why{font-size:18px;color:#374151}
+.maprow{padding:8px 0;border-bottom:1px solid var(--line)}.maprow a{margin-left:8px;font-weight:600;color:var(--ink)}
+.bib{width:100%;min-height:180px;font:12px/1.4 ui-monospace,Menlo,monospace;margin-top:8px;border:1px solid var(--line);border-radius:8px;padding:8px}
+.flash{border:2px solid var(--line);border-radius:14px;padding:18px;margin-top:10px}.flash small{color:var(--muted)}.flash .front{font-size:20px;margin:6px 0}.flash .back{font-size:18px;border-top:1px dashed var(--line);padding-top:10px;margin-top:10px}
+main{min-width:0}.card{min-width:0;max-width:100%}.mathvis{min-width:0;max-width:100%;width:100%;display:flex;flex-direction:column;gap:12px;justify-content:center}
+.eq{max-width:100%;background:#fff;border:2px solid #ddd6fe;border-radius:12px;padding:6px 14px;font-size:20px;overflow-x:auto;opacity:0;animation:fin .6s forwards}
+.eq .katex-display{margin:.4em 0}.wex{background:#faf5ff;border:2px dashed #a78bfa;border-radius:12px;padding:8px 14px;font-size:17px;overflow-x:auto;opacity:0;animation:fin .6s forwards}
+.wex b{display:block;font-size:12px;letter-spacing:1.5px;color:#7c3aed}.wex .katex-display{margin:.25em 0;text-align:left}.wex .katex-display>.katex{text-align:left}
 .pipe{width:100%}.fig{width:100%}.fig svg{max-height:330px!important}.fig svg:not(:only-of-type){max-height:170px!important}.fig .cap{font-size:13px;color:var(--muted);text-align:center;margin-top:4px}
 .mathtab .step{margin-bottom:22px}.mathtab h3{margin:0 0 6px;color:#7c3aed}.mathtab p{margin:6px 0 0}
 .sev{display:flex;gap:6px;margin-bottom:10px}.sev span{flex:1;height:14px;border-radius:7px;background:#e5e7eb}
-body.video .eq{font-size:22px}body.video .ex{font-size:19px}
+body.video .eq{font-size:22px}body.video .wex{font-size:19px}
 </style>
 </head>
 <body>
@@ -68,7 +73,7 @@ const C={them:"#1d4ed8",base:"#9ca3af",warn:"#c0262d"};
 const store = JSON.parse(localStorage.getItem("explainers")||"{}");
 const save = () => { localStorage.setItem("explainers", JSON.stringify(store)); renderNav(); };
 const QS=new URLSearchParams(location.search), VIDEO=QS.has("video");
-let cur = QS.get("p")||DATA.papers[0].slug, tab="story", sceneIx=0, timer=null;
+let cur = QS.get("p")||"c:"+DATA.concepts[0].id, tab="story", sceneIx=0, timer=null;
 
 // ---------- glossary
 const terms = Object.keys(DATA.glossary).sort((a,b)=>b.length-a.length);
@@ -82,12 +87,16 @@ document.addEventListener("click",e=>{const p=$("#pop"); const a=e.target.closes
 // ---------- nav and progress
 function renderNav(){ const n=$("#nav"); n.innerHTML="";
   let done=0, total=DATA.papers.length*3;
+  n.appendChild(el("div",{class:"grp"},`Learn (${DATA.concepts.length} lessons)`));
+  for (const c of DATA.concepts){ const k="c:"+c.id, s=store[k]||{}; total++; done+=s.quiz!=null?1:0;
+    const b=el("button",{class:cur===k?"on":""},`<span class="badges">${s.quiz!=null?"✅":"·"}</span>${c.title}`); b.onclick=()=>{cur=k;render();}; n.appendChild(b); }
+  const due=reviewQueue().length;
+  for (const [k,l,sub] of [["__review",`🃏 Daily review${due?` <b style="color:#c0262d">(${due} due)</b>`:""}`,"Flashcards that come back just before you'd forget"],["__map","🎓 Thesis map","Which paper supports or challenges which of our results, plus BibTeX"],["__lab","📊 Stats lab","Confidence intervals, small n, comparing two rates"]]){
+    const b=el("button",{class:cur===k?"on":""},`${l}<small>${sub}</small>`); b.onclick=()=>{cur=k;render();}; n.appendChild(b); }
   let grp=null;
   for (const p of DATA.papers){ const s=store[p.slug]||{}; if(p.group!==grp){grp=p.group; n.appendChild(el("div",{class:"grp"},`${grp} (${DATA.papers.filter(x=>x.group===grp).length})`));} done+=(s.story?1:0)+(s.sim?1:0)+(s.quiz!=null?1:0);
     const b=el("button",{class:p.slug===cur?"on":""},`<span class="badges">${s.story?"📖":"·"}${s.sim?"🧪":"·"}${s.quiz!=null?"✅":"·"}</span>${p.title}<small>${p.cite}</small>`);
     b.onclick=()=>{cur=p.slug;sceneIx=0;render();}; n.appendChild(b); }
-  const lab=el("button",{class:cur==="__lab"?"on":""},"📊 Stats lab<small>Confidence intervals, small n, comparing two rates</small>");
-  lab.onclick=()=>{cur="__lab";render();}; n.appendChild(lab);
   $("#pbar").style.width=(100*done/total)+"%"; $("#ptxt").textContent=`${done}/${total} done`; }
 
 // ---------- small SVG helpers
@@ -158,7 +167,7 @@ function pipeline(p,idx,col){ const w=el("div",{class:"pipe"}); const s=svg(560,
 function figure(p,cap){ if(!SIMS[p.slug]) return null; const L=el("div"), Rr=el("div",{class:"fig"}); SILENT=true; try{SIMS[p.slug](L,Rr);}catch(e){SILENT=false;return null;} SILENT=false;
   Rr.appendChild(el("div",{class:"cap"},cap)); return Rr; }
 function mathVis(m){ const d=el("div",{class:"mathvis"}); (m.texh||[]).forEach((h,i)=>{const e=el("div",{class:"eq",style:`animation-delay:${.2+.5*i}s`},h); d.appendChild(e);});
-  if(m.exh&&m.exh.length){ const e=el("div",{class:"ex",style:`animation-delay:${.4+.5*(m.texh||[]).length}s`},"<b>WORKED EXAMPLE</b>"+m.exh.join("")); d.appendChild(e);} return d; }
+  if(m.exh&&m.exh.length){ const e=el("div",{class:"wex",style:`animation-delay:${.4+.5*(m.texh||[]).length}s`},"<b>WORKED EXAMPLE</b>"+m.exh.join("")); d.appendChild(e);} return d; }
 function sevVis(sv,tag){ const order=["🟡","🟠","🔴"], k=order.indexOf(sv), cols=["#a16207","#c2410c","#c0262d"]; const d=el("div",{style:"width:100%"});
   const bar=el("div",{class:"sev"}); order.forEach((_,i)=>bar.appendChild(el("span",{style:i<=k?`background:${cols[k]}`:""}))); d.appendChild(el("div",{style:"font-size:13px;color:#6b7280;margin-bottom:4px"},"How serious: minor → important → serious")); d.appendChild(bar); return d; }
 function renderStory(p,box){ const L=sceneList(p); const sc=L[sceneIx]; const col=sc.c||"#1d4ed8";
@@ -432,6 +441,46 @@ function renderSim(p,box){ const card=el("div",{class:"card"}); const g=el("div"
   if(SIMS[p.slug]) SIMS[p.slug](L,R); else L.textContent="Simulation coming soon for this paper."; }
 
 // ---------- quiz
+function quizBlock(qs,key,card){ let answered=0,score=0;
+  qs.forEach((q,qi)=>{ const d=el("div",{class:"q"},`<b>${qi+1}. ${gloss(q[0])}</b>`); q[1].forEach((o,oi)=>{ const b=el("button",{class:"opt"},gloss(o));
+      b.onclick=()=>{ if(d.dataset.done)return; d.dataset.done=1; answered++; if(oi===q[2]){b.classList.add("ok");score++;} else {b.classList.add("no"); d.querySelectorAll(".opt")[q[2]].classList.add("ok");}
+        d.appendChild(el("div",{class:"ex"},gloss(q[3]))); if(answered===qs.length){ store[key]=store[key]||{}; store[key].quiz=score; save(); card.appendChild(el("div",{class:"readout"},`Score: <b>${score}/${qs.length}</b>`)); } }; d.appendChild(b); }); card.appendChild(d); }); }
+function goPaper(slug){ cur=slug; tab="story"; sceneIx=0; render(); scrollTo(0,0); }
+const ROLE={"builds-on":["builds on","#1d4ed8"],"baseline":["our baseline","#6b7280"],"contrast":["we improve on","#c2410c"],"motivates":["motivates","#7c3aed"],"evidence":["evidence for","#15803d"],"method":["method we use","#0f766e"]};
+function chip(txt,col,onclick){ const c=el("span",{class:"chip",style:`border-color:${col};color:${col}`},txt); if(onclick){c.style.cursor="pointer"; c.onclick=onclick;} return c; }
+function renderLesson(c,box){ const card=el("div",{class:"card lesson"}); const i=DATA.concepts.indexOf(c);
+  card.innerHTML=`<div class="kicker" style="color:#7c3aed">LESSON ${i+1} OF ${DATA.concepts.length}</div><div class="head">${c.title.replace(/^\d+ · /,"")}</div><p class="why">${gloss(c.why)}</p>`;
+  c.parts.forEach((pt,j)=>{ const d=el("div",{class:"part"}); d.appendChild(el("h3",{},`${j+1}. ${pt.h}`)); d.appendChild(el("p",{},gloss(pt.text))); if(pt.texh.length) d.appendChild(mathVis({texh:pt.texh})); card.appendChild(d); });
+  const w=el("div",{class:"part"}); w.appendChild(el("h3",{},"Where it shows up")); const cw=el("div",{class:"chips"}); c.papers.forEach(sl=>{const p=DATA.papers.find(x=>x.slug===sl); cw.appendChild(chip(p.title.split(":")[0],"#1d4ed8",()=>goPaper(sl)));}); w.appendChild(cw);
+  w.appendChild(el("div",{class:"box",style:"border-color:#15803d;margin-top:12px"},`<b style="color:#15803d">IN OUR WORK</b>${gloss(c.ours)}`)); card.appendChild(w);
+  const q=el("div",{class:"part"}); q.appendChild(el("h3",{},"Check yourself")); card.appendChild(q); quizBlock(c.check,"c:"+c.id,q);
+  if(i<DATA.concepts.length-1){ const nb=el("button",{class:"btn pri",style:"margin-top:10px"},`Next lesson: ${DATA.concepts[i+1].title.replace(/^\d+ · /,"")} →`); nb.onclick=()=>{cur="c:"+DATA.concepts[i+1].id; render(); scrollTo(0,0);}; card.appendChild(nb); }
+  box.appendChild(card); }
+// ---------- spaced repetition (Leitner boxes)
+const IV=[0,1,3,7,16,35]; const today=()=>Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5);
+function allCards(){ const L=[]; DATA.flash.forEach((f,i)=>{const c=DATA.concepts.find(x=>x.id===f[0]); L.push({id:"f"+i,tag:c?c.title:"",front:gloss(f[1]),back:gloss(f[2])});});
+  for(const p of DATA.papers) (DATA.quiz[p.slug]||[]).forEach((q,i)=>L.push({id:`q:${p.slug}:${i}`,tag:p.title,front:gloss(q[0])+"<ul>"+q[1].map(o=>`<li>${gloss(o)}</li>`).join("")+"</ul>",back:`<b>${gloss(q[1][q[2]])}</b><br>${gloss(q[3])}`}));
+  for(const c of DATA.concepts) c.check.forEach((q,i)=>L.push({id:`k:${c.id}:${i}`,tag:c.title,front:gloss(q[0])+"<ul>"+q[1].map(o=>`<li>${gloss(o)}</li>`).join("")+"</ul>",back:`<b>${gloss(q[1][q[2]])}</b><br>${gloss(q[3])}`}));
+  return L; }
+function reviewQueue(){ const F=store.__flash||{}, t=today(); const due=allCards().filter(c=>F[c.id]&&F[c.id].due<=t); const fresh=allCards().filter(c=>!F[c.id]);
+  const newToday=Object.values(F).filter(r=>r.first===t).length; return due.concat(fresh.slice(0,Math.max(0,15-newToday))); }
+function renderReview(box){ const card=el("div",{class:"card"}); const Q=reviewQueue(); const F=store.__flash=store.__flash||{};
+  const total=allCards().length, learned=Object.values(F).filter(r=>r.b>=3).length;
+  card.innerHTML=`<div class="kicker" style="color:#c0262d">DAILY REVIEW</div><div class="head">${Q.length?`${Q.length} cards for today`:"All done for today 🎉"}</div><p class="note" style="margin-top:0">${learned} of ${total} cards well learned (box 3+). Cards you get right come back after 1, 3, 7, 16, then 35 days; cards you miss come back today. Up to 15 new cards a day. Saved on this device.</p>`;
+  if(Q.length){ const c=Q[0]; const fc=el("div",{class:"flash"}); fc.innerHTML=`<small>${c.tag}</small><div class="front">${c.front}</div>`; const back=el("div",{class:"back",style:"display:none"},c.back); fc.appendChild(back);
+    const ctrl=el("div",{class:"ctrl"}); const show=el("button",{class:"btn pri"},"Show answer"); ctrl.appendChild(show);
+    const grade=(g)=>{ const t=today(), r=F[c.id]||{b:0,first:t}; r.b = g==="again"?0 : g==="easy"?Math.min(5,r.b+2) : Math.min(5,r.b+1); r.due=t+(g==="again"?0:IV[r.b]); F[c.id]=r; save(); render(); };
+    show.onclick=()=>{ back.style.display="block"; ctrl.innerHTML=""; [["again","✗ Again","btn"],["good","✓ Good","btn pri"],["easy","★ Easy","btn"]].forEach(([g,l,cl])=>{const b=el("button",{class:cl},l); b.onclick=()=>grade(g); ctrl.appendChild(b);}); };
+    fc.appendChild(ctrl); card.appendChild(fc); }
+  box.appendChild(card); }
+// ---------- thesis map
+function renderMap(box){ const card=el("div",{class:"card"}); card.innerHTML=`<div class="kicker" style="color:#7c3aed">THESIS MAP</div><div class="head">How each paper relates to our results</div><p class="note" style="margin-top:0">Click a paper to open it. Roles: builds on · our baseline · we improve on · motivates · evidence for · method we use.</p>`;
+  const by={}; for(const p of DATA.papers) for(const [res,role,note] of p.thesis) (by[res]=by[res]||[]).push([p,role,note]);
+  const order=["Prop 1","Prop 2","Thm 3","Thm 4","P5","P-tests","RSS paper","Belief layer","Stage 0"];
+  Object.keys(by).sort((a,b)=>order.indexOf(a)-order.indexOf(b)).forEach(res=>{ const d=el("div",{class:"part"}); d.appendChild(el("h3",{},`${res} <span class="note">(${by[res].length} papers)</span>`));
+    by[res].forEach(([p,role,note])=>{ const r=el("div",{class:"maprow"}); r.appendChild(chip(ROLE[role][0],ROLE[role][1])); const a=el("a",{href:"#"},p.title); a.onclick=e=>{e.preventDefault();goPaper(p.slug);}; r.appendChild(a); r.appendChild(el("div",{class:"note",style:"margin:2px 0 0"},gloss(note))); d.appendChild(r); }); card.appendChild(d); });
+  const bb=el("button",{class:"btn",style:"margin-top:8px"},"📋 Show all BibTeX"); const pre=el("textarea",{class:"bib",readonly:"",style:"display:none"}); pre.value=DATA.papers.map(p=>p.bib).join("\n\n");
+  bb.onclick=()=>{pre.style.display="block"; pre.select(); try{navigator.clipboard.writeText(pre.value).catch(()=>{}); bb.textContent="📋 Copied (also shown below)";}catch(e){}}; card.append(bb,pre); box.appendChild(card); }
 function renderQuiz(p,box){ const card=el("div",{class:"card"}); const qs=DATA.quiz[p.slug]||[]; let answered=0,score=0;
   qs.forEach((q,qi)=>{ const d=el("div",{class:"q"},`<b>${qi+1}. ${gloss(q[0])}</b>`); q[1].forEach((o,oi)=>{ const b=el("button",{class:"opt"},gloss(o));
       b.onclick=()=>{ if(d.dataset.done)return; d.dataset.done=1; answered++; if(oi===q[2]){b.classList.add("ok");score++;} else {b.classList.add("no"); d.querySelectorAll(".opt")[q[2]].classList.add("ok");}
@@ -458,8 +507,10 @@ function renderMath(p,box){ const card=el("div",{class:"card mathtab"}); card.ap
   (p.math||[]).forEach((m,i)=>{ const d=el("div",{class:"step"}); d.appendChild(el("h3",{},`${i+1}. ${m.t}`)); d.appendChild(mathVis(m)); d.appendChild(el("p",{},gloss(m.say))); card.appendChild(d); });
   if(!(p.math||[]).length) card.appendChild(el("p",{},"Math coming soon.")); box.appendChild(card); mark("math"); }
 // ---------- main render
-function render(){ renderNav(); if(VIDEO){ const p=DATA.papers.find(x=>x.slug===cur); $("header h1").textContent="📚 Paper review"; $("#ptxt").textContent=`Scene ${sceneIx+1} of ${sceneList(p).length}`; $("#pbar").style.width=(100*(sceneIx+1)/sceneList(p).length)+"%"; } const m=$("#main"); m.innerHTML=""; if(cur==="__lab"){ renderLab(m); return; }
+function render(){ renderNav(); if(VIDEO){ const p=DATA.papers.find(x=>x.slug===cur); $("header h1").textContent="📚 Paper review"; $("#ptxt").textContent=`Scene ${sceneIx+1} of ${sceneList(p).length}`; $("#pbar").style.width=(100*(sceneIx+1)/sceneList(p).length)+"%"; } const m=$("#main"); m.innerHTML=""; if(cur==="__lab"){ renderLab(m); return; } if(cur==="__review"){ renderReview(m); return; } if(cur==="__map"){ renderMap(m); return; } if(cur.startsWith("c:")){ renderLesson(DATA.concepts.find(c=>"c:"+c.id===cur),m); return; }
   const p=DATA.papers.find(x=>x.slug===cur); m.appendChild(el("div",{style:"color:#6b7280;font-size:14px"},p.cite)); m.appendChild(el("h2",{style:"margin:2px 0 4px"},p.title));
+  if(!VIDEO){ const cw=el("div",{class:"chips",style:"margin:4px 0 2px"}); p.thesis.forEach(([res,role,note])=>{const c=chip(`${ROLE[role][0]} ${res}`,ROLE[role][1]); c.title=note; cw.appendChild(c);});
+    const bt=chip("📋 BibTeX","#111827"); const pre=el("textarea",{class:"bib",readonly:"",style:"display:none"}); pre.value=p.bib; bt.style.cursor="pointer"; bt.onclick=()=>{pre.style.display=pre.style.display==="none"?"block":"none"; pre.select(); try{navigator.clipboard.writeText(p.bib).catch(()=>{});}catch(e){}}; cw.appendChild(bt); m.appendChild(cw); m.appendChild(pre); }
   const tabs=el("div",{class:"tabs"}); [["story","📖 Story"],["math","📐 Math"],["sim","🧪 Try it"],["quiz","✅ Quiz"]].forEach(([k,l])=>{const b=el("button",{class:tab===k?"on":""},l); b.onclick=()=>{tab=k;stop();render();}; tabs.appendChild(b);}); m.appendChild(tabs);
   if(tab==="story") renderStory(p,m); else if(tab==="math") renderMath(p,m); else if(tab==="sim") renderSim(p,m); else renderQuiz(p,m); }
 if(VIDEO){document.body.classList.add("video"); const p=DATA.papers.find(x=>x.slug===cur); const L=sceneList(p);
