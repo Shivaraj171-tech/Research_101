@@ -17,6 +17,7 @@ import textwrap
 from xml.sax.saxutils import escape
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import paper_results as PR  # noqa: E402
 import paper_reviews as P  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -178,7 +179,8 @@ def walkthrough_md(papers):
     out = ["# 17. Walkthrough scripts and whiteboard animations",
            "",
            "*8 December 2026.* For each paper, this gives a step-by-step script of what the authors did, then the main flaw and the fix. "
-           "Each script is also the narration for that paper's whiteboard animation. The animation draws six panels in order: four steps, the flaw (red) and the fix (green), and then loops (about 30 s).",
+           "Each script is also the narration for that paper's animation. The animation plays one scene at a time: the goal, four steps, a results chart, the flaw (the claim set against the evidence), and the fix (for the paper, and what it means for us). It runs about 50 s and loops, with a progress bar along the bottom. "
+           "The results charts are **redrawn from the numbers each paper reports**, with the source table named on screen. The papers' own figure images could not be downloaded here, and redrawing also avoids copying figures under restrictive licences.",
            "",
            "All facts come from reading each paper's full text on 8 December 2026. The full audits are in "
            "[docs/15](15-paper-post-mortems.md) (the 8 closest competitors) and [docs/16](16-post-mortems-must-read.md) (the other must-read papers).",
@@ -193,11 +195,21 @@ def walkthrough_md(papers):
         out += ["---", "", f'<a id="{p["slug"]}"></a>', f"## {p['title']}", "",
                 f"*{p['cite']}* · [paper]({p['url']}) · library folder `{p['folder']}`", "",
                 f'<p align="center"><img src="../assets/papers/{p["slug"]}.svg" alt="Whiteboard animation: {p["title"]}" width="100%"></p>', "",
-                "| Panel | On the board | Narration |", "| --- | --- | --- |"]
+                f"**Goal.** {PR.GOAL[p['slug']]}", "",
+                f"**Headline claim.** {PR.CLAIM8.get(p['slug']) or p['audit']['claims'][0]}", "",
+                "| Scene | On screen | Narration |", "| --- | --- | --- |"]
         for i, (_, cap, nar) in enumerate(p["scenes"]):
-            out.append(f"| {i + 1} | {cap} | {nar} |")
+            out.append(f"| Step {i + 1} | {cap} | {nar} |")
+        r = PR.RESULTS.get(p["slug"])
+        if r:
+            vals = "; ".join(f"{lab}: **{v:g}**" for lab, v, _ in r["bars"])
+            ref = f" Reference line: {r['ref'][1]}." if r.get("ref") else ""
+            out.append(f"| 📊 Results | {r['title']} ({r['unit']}) | {vals}.{ref} Source: {r['source']}. {r['takeaway']} |")
+        else:
+            out.append(f"| 📊 Results | No numbers plotted | {PR.NO_NUMBERS.get(p['slug'], '')} |")
         out.append(f"| ⚠️ Flaw | {p['flaw'][0]} | {p['flaw'][1]} |")
-        out.append(f"| 💡 Fix | {p['fix'][0]} | {p['fix'][1]} |")
+        fixp = PR.PAPERFIX8.get(p["slug"]) or "; ".join(p["audit"]["fixes"])
+        out.append(f"| 💡 Fix | {p['fix'][0]} | {p['fix'][1]} Fix for the paper itself: {fixp}. |")
         out.append("")
     out.append('<p align="center"><a href="../README.md">← Back to overview</a></p>')
     return "\n".join(out) + "\n"
@@ -249,9 +261,10 @@ def audits_md():
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
     papers = P.FIRST8 + P.REST
+    import make_explainers  # v2 scene-by-scene animations replace the v1 storyboards
     for p in papers:
         with open(os.path.join(OUT, p["slug"] + ".svg"), "w") as f:
-            f.write(svg_for(p))
+            f.write(make_explainers.svg_for(p)[0])
     with open(os.path.join(ROOT, "docs", "17-walkthrough-scripts.md"), "w") as f:
         f.write(walkthrough_md(papers))
     with open(os.path.join(ROOT, "docs", "16-post-mortems-must-read.md"), "w") as f:

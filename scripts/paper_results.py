@@ -1,0 +1,135 @@
+"""Goal statements and headline result numbers for the 33 reviewed papers, used to redraw their result charts.
+
+The papers' own figures could not be downloaded in this environment, so each chart is REDRAWN from numbers
+the paper reports (source table/section given). Numbers come from the full-text reads of 8 Dec 2026; check them
+against the PDF before reusing them anywhere public.
+
+RESULTS[slug] = dict(title, unit, bars=[(label, value, kind)], ref=(value, label) or None, source, takeaway)
+  kind: "them" (the paper's method), "base" (baseline), "warn" (the number behind the flaw)
+"""
+
+GOAL = {
+    "aura-cvc": "Automate central-line placement: find the neck vein with a robot and guide a needle into it, without CT or an expert.",
+    "guarding-force": "Stop a robot pressing too hard on soft or unknown surfaces, as an add-on to any compliant controller.",
+    "acp-cbf": "Keep robots safe when their motion noise is unknown, without assuming its distribution.",
+    "mca-cqr": "Make conformal safety margins tighter by letting them be lopsided (asymmetric).",
+    "geng-force-seg": "Tell arteries from veins in ultrasound better by using the probe force as an extra input.",
+    "dual-rate": "Let an image loop tilt the probe for better images without causing force spikes.",
+    "robust-conformal-cbf": "Keep conformal safety guarantees valid when the controller itself changes the data.",
+    "neck-world-model": "Guide a probe to standard neck views by learning how images change when the probe moves.",
+    "dt-cbf-compositions": "Make discrete-time barrier functions solvable as QPs and combine safe sets with logic.",
+    "soft-robot-contact-cbf": "Limit contact force anywhere along a soft robot's body, not only at the tip.",
+    "conformal-predictive-safety-filter": "Make a learned (RL) navigation policy safe around moving people using predicted paths.",
+    "conformal-decision-policies": "Keep a robot safe among pedestrians predicted by a black-box model, learning caution online.",
+    "conformal-risk-control-hri": "Plan robot motion around humans with a calibrated safety margin.",
+    "sparc": "Stay safe when another agent's motion depends on yours (a car and a pedestrian).",
+    "time-aware-cp-planning": "Plan through time among moving obstacles whose predictions are wrong.",
+    "vidp": "Learn when a robot should be soft or stiff from demonstrations, without a force sensor.",
+    "passive-vic-ultrasound": "Control probe force on a body with varying stiffness while staying passive (energy-safe).",
+    "ppt-contact-safe-rl": "Make reinforcement learning safe in contact by limiting the power it can inject.",
+    "fr-vla": "Teach a VLA when force matters, not just how much force there is.",
+    "route-guided-cbf-repair": "Fix VLA actions that would hit obstacles without derailing the task.",
+    "libero-pro": "Test whether VLA benchmark scores reflect real generalisation or memorisation.",
+    "libero-plus": "Measure how fragile VLAs are to camera, robot, language and scene changes.",
+    "r3m": "Build one reusable visual encoder for robot learning from human videos.",
+    "usf-mae": "Pretrain a general-purpose ultrasound image encoder without labels.",
+    "rayleigh-deviations": "Explain when ultrasound speckle stops following Rayleigh statistics.",
+    "defcor-net": "Undo the tissue squashing caused by probe pressure, in real time.",
+    "resus": "Create more vessel-segmentation training data by reslicing 3-D ultrasound volumes.",
+    "precise-repositioning": "Resume a robotic scan accurately after the patient's arm moves.",
+    "rusopt": "Find the probe angle perpendicular to the skin automatically.",
+    "spinal-dual-agent": "Navigate a probe to standard spine views with reinforcement learning.",
+    "hase-drl-navigation": "Navigate a probe to the sacrum using only ultrasound images.",
+    "auto-russ-thyroid": "Show that robotic thyroid scanning is more repeatable than human operators.",
+    "us-quality-fm": "Score ultrasound image quality the way clinicians judge it.",
+}
+
+T, B, X = "them", "base", "warn"
+
+RESULTS = {
+    "aura-cvc": dict(title="Needle tip to vein centre-point error", unit="mm", bars=[("Robot, Exp 1–5", 3.47, T), ("Expert, Exp 1–5", 2.49, B), ("Robot, Exp 6–10", 2.28, T), ("Expert, Exp 6–10", 2.06, B)],
+                     ref=None, source="Table 4 (n = 5 per block)", takeaway="Robot and expert are close, but n = 5 per block with no test, and vein-vs-artery accuracy is never scored."),
+    "mca-cqr": dict(title="Navigation success, quadrotor, Gaussian noise", unit="%", bars=[("MPC-CBF", 41, B), ("MCA (residual)", 100, B), ("MCA-CQR", 100, T)],
+                    ref=None, source="Table I (100 seeds)", takeaway="CQR ties the simpler residual version on success; its only advantage shown is a smaller worst-case margin."),
+    "geng-force-seg": dict(title="Segmentation mIoU, with and without force guidance", unit="mIoU %", bars=[("UNet", 69.23, B), ("FG-UNet", 72.02, T), ("Swin-UNet", 68.36, B), ("FG-Swin", 69.56, T), ("TransUNet", 74.38, B), ("FG-TransUNet", 75.63, T)],
+                           ref=None, source="Table 1 (validation split, single runs)", takeaway="Gains of 1.2–2.8 points, with no seeds or test set, so they may be within run-to-run noise.", ymin=60),
+    "dual-rate": dict(title="Force excursion on the volunteer (median)", unit="N", bars=[("Their method (P)", 2.02, T), ("Newest-frame (B2)", 3.09, B), ("Force-estimate error (RMS)", 0.41, X)],
+                      ref=(0.5, "0.5 N budget"), source="Sec. VI, volunteer n = 6 pairs; estimator 40 dwells", takeaway="Clear improvement, but the force estimate's error (0.41 N) is almost the whole 0.5 N budget."),
+    "robust-conformal-cbf": dict(title="Score coverage in the maze (target 0.9)", unit="coverage", bars=[("Calibrate once", 0.668, B), ("Naive update", 0.872, B), ("Robust (theirs)", 0.998, T)],
+                                 ref=(0.9, "target 0.9"), source="Maze experiment, 20 episodes", takeaway="Only the robust update reaches the target, and it over-covers (0.998), a sign of conservative margins."),
+    "neck-world-model": dict(title="Experts identify the action from predicted images", unit="%", bars=[("0.5 s", 30.0, X), ("1 s", 52.8, T), ("5 s", 60.0, T), ("10 s", 70.0, T), ("20 s", 91.7, T)],
+                             ref=None, source="Table II, carotid", takeaway="Prediction is weakest at short horizons (30% at 0.5 s), where the controller acts."),
+    "soft-robot-contact-cbf": dict(title="Distance-test solve time, N = 8", unit="ms", bars=[("Plain SAT", 0.007, B), ("DCSAT (theirs)", 0.023, T)],
+                                   ref=None, source="Table I (hardware and trial count not given)", takeaway="At N = 8 the plain test is faster than the new smooth one, despite the 'faster' headline."),
+    "conformal-predictive-safety-filter": dict(title="Collisions / failures out of 1,000 runs (4 agents)", unit="count", bars=[("GA3C collisions", 49, B), ("+ filter", 10, T), ("ORCA failures", 27, B), ("+ filter", 15, T)],
+                                               ref=None, source="Table I, N = 4", takeaway="Real reductions (−80% and −44%), but the abstract says −67% for ORCA, and there is one training run."),
+    "conformal-decision-policies": dict(title="Collisions in the SDD scenes", unit="count", bars=[("Prediction, no learning", 14, B), ("Ground truth, no learning", 13, B), ("Theirs, target −0.4", 0, T), ("Theirs, target +0.4", 18, X)],
+                                        ref=None, source="Table I (one run per setting)", takeaway="Safety depends strongly on the target setting, and goal time rises from 13.9 to 19.2 s."),
+    "conformal-risk-control-hri": dict(title="Multi-agent collision rate (500 runs)", unit="%", bars=[("CBF-QP", 38.8, B), ("MPPI", 34.4, B), ("Fixed CRC", 10.2, B), ("Online CRC (theirs)", 3.0, T)],
+                                       ref=(1.0, "claimed α = 1%"), source="Table I", takeaway="A big improvement, but still three times the 1% the guarantee promises; safety violations reach 53%."),
+    "time-aware-cp-planning": dict(title="Their horizon bound with 50 steps at 95% each", unit="probability", bars=[("Per-step coverage", 0.95, T), ("Bound: 1 − 50 × 0.05", -1.5, X)],
+                                   ref=(0, "0 (a probability can't go lower)"), source="Thm 1, our arithmetic", takeaway="The guarantee becomes negative, i.e. empty, for long horizons.", ymin=-1.6),
+    "vidp": dict(title="Success out of 20 rollouts", unit="%", bars=[("Pulley: VIDP", 70, T), ("Pulley: Compliant", 40, B), ("Cable: VIDP", 75, T), ("Cable: Compliant", 60, B), ("Peg: VIDP", 80, T), ("Peg: Stiff", 80, B)],
+                 ref=None, source="Sec. V, 20 rollouts each", takeaway="With 20 rollouts, 70% vs 40% has overlapping 95% CIs (48–85% vs 22–61%), and peg-in-hole is a tie."),
+    "ppt-contact-safe-rl": dict(title="Real maze: success rate", unit="%", bars=[("Step-wise baseline (ST)", 60, B), ("PPT (theirs)", 89, T)],
+                                ref=None, source="Real-world table (trial count not reported)", takeaway="Better (and P95 wrench 8.5 vs 11.2 N), but trial counts are missing and overload still happens 2.3% of the time."),
+    "fr-vla": dict(title="Mean success across six stages", unit="%", bars=[("Best baseline (implied)", 37.5, B), ("No admission gate", 35.0, B), ("No tokenizer", 40.0, B), ("FR-VLA", 58.3, T)],
+                   ref=None, source="Main results and ablations, 20 trials per cell", takeaway="A large gain, but with 20 trials per cell and no force limits checked."),
+    "route-guided-cbf-repair": dict(title="SafeSuccess on SafeLIBERO", unit="%", bars=[("AEGIS, average", 47.19, B), ("Theirs, average", 49.69, T), ("AEGIS, Goal suite", 73.75, B), ("Theirs, Goal suite", 67.50, X)],
+                                    ref=None, source="Table I (episode totals not stated)", takeaway="+2.5 points on average, but worse on the Goal suite, and no variance is given."),
+    "libero-pro": dict(title="Success under object-position change", unit="%", bars=[("OpenVLA", 0, B), ("pi0", 0, B), ("pi0.5", 38, T)],
+                       ref=(90, "LIBERO score (over 90%)"), source="Sec. 4, 50 episodes per task", takeaway="Models that score over 90% on standard LIBERO mostly collapse when objects move."),
+    "libero-plus": dict(title="OpenVLA success: original vs camera moved", unit="%", bars=[("Original LIBERO", 76.5, T), ("Camera perturbed", 1.1, X)],
+                        ref=None, source="Main table", takeaway="Moving the camera almost completely breaks the policy."),
+    "r3m": dict(title="Franka Kitchen success (frozen encoders)", unit="%", bars=[("MVP", 27.0, B), ("MoCo-Ego4D", 42.0, B), ("R3M", 53.1, T)],
+                ref=None, source="Sim results, 3 seeds", takeaway="R3M wins in simulation; best checkpoints were chosen on the evaluation score, which is optimistic."),
+    "usf-mae": dict(title="F1 on downstream classification", unit="F1", bars=[("BUS-BRA: UltraSam", 87.5, B), ("BUS-BRA: USF-MAE", 81.6, T), ("MMOTU-2D: USF-MAE", 79.6, T), ("GIST514: USF-MAE", 82.4, T)],
+                    ref=None, source="Results tables (single runs)", takeaway="Loses on one of three tasks, and the test datasets appear in its pretraining list."),
+    "defcor-net": dict(title="Dice after correction at 6 N", unit="Dice %", bars=[("Compressed image", 14.3, B), ("Corrected (theirs)", 82.6, T)],
+                       ref=None, source="Abstract/results (mean ± SD: 14.3 ± 20.9, 82.6 ± 12.1)", takeaway="A large improvement, but the 'truth' is itself an optical-flow estimate."),
+    "resus": dict(title="Leave-one-pig-out IoU (average)", unit="IoU", bars=[("Common augmentation", 0.408, B), ("U-Net", 0.557, B), ("ImageNet init", 0.592, B), ("RESUS (theirs)", 0.638, T)],
+                  ref=None, source="Table II", takeaway="Best on average, but not on every pig, and the table's counts do not add up."),
+    "precise-repositioning": dict(title="Repositioning error, 20 repeats each", unit="mm", bars=[("Case 1", 6.1, T), ("Case 2", 6.9, T)],
+                                  ref=(10, "1 cm acceptance limit"), source="Results, p = 0.14 between cases", takeaway="Within the limit, but at 60–70% of it; p = 0.14 does not show the cases are equal."),
+    "rusopt": dict(title="Out-of-plane angle error vs search range", unit="degrees", bars=[("±5°", 1.35, T), ("±15°", 3.49, X)],
+                   ref=None, source="Table I, 5 runs per cell", takeaway="Error grows with the search range; tested on geometric phantoms only."),
+    "spinal-dual-agent": dict(title="Navigation error to the target view", unit="mm", bars=[("Same subject", 5.18, T), ("New subject", 12.87, X)],
+                              ref=None, source="Abstract", takeaway="Error more than doubles on unseen people, and navigation is in replayed volumes."),
+    "hase-drl-navigation": dict(title="Reaching the sacrum (reachability)", unit="%", bars=[("V-DQN", 18.30, B), ("M-DQN", 36.97, B), ("Classifier", 59.64, B), ("MS-DQN (theirs)", 82.91, T)],
+                                ref=None, source="Table II, 5 test subjects", takeaway="Best result, but only MS-DQN gets the stop classifier, so the comparison is confounded."),
+    "auto-russ-thyroid": dict(title="Variability of the classifier output (COV, lower is better)", unit="COV", bars=[("Robot", 0.29, T), ("Physicians (lowest)", 0.74, B), ("Physicians (highest)", 2.01, B)],
+                              ref=None, source="Results", takeaway="The robot is far more repeatable, but on identical phantoms with one benign lesion."),
+    "us-quality-fm": dict(title="Agreement with clinicians' choices", unit="%", bars=[("VGG-LPIPS", 47.2, B), ("Theirs", 72.8, T)],
+                          ref=(50, "chance"), source="2AFC study, 540 pairs (95% CI 68.9–76.4%)", takeaway="Clear gain over a generic metric; the rater count is not stated."),
+}
+
+NO_NUMBERS = {
+    "guarding-force": "No quantitative results: the paper shows plots only, with no peak forces, trial counts or variance.",
+    "acp-cbf": "No numbers: results are figures only, and the realised violation rate is never compared with α.",
+    "dt-cbf-compositions": "Results section not visible in our read; no numbers were extracted.",
+    "sparc": "Results section not visible in our read; no numbers were extracted.",
+    "passive-vic-ultrasound": "No trial counts or controller-comparison numbers were visible; only tissue-model fit residuals.",
+    "rayleigh-deviations": "A modelling paper: its results are histogram shapes, not a single headline number.",
+}
+
+# Headline claim and the fix for the paper itself, for the 8 competitor papers (the other 25 use their audit fields).
+CLAIM8 = {
+    "aura-cvc": "First autonomous robotic central-line system; 10 of 10 first-attempt placements.",
+    "guarding-force": "A safety patch that provably keeps force below the limit, under mild assumptions.",
+    "acp-cbf": "High-probability, distribution-free safety for robots with unknown noise.",
+    "mca-cqr": "High-probability safety that is less conservative than earlier conformal CBFs.",
+    "geng-force-seg": "Force guidance improves artery-vein segmentation across backbones.",
+    "dual-rate": "A closed-form tilt-rate cap limits force excursion during image-guided tilting.",
+    "robust-conformal-cbf": "Conformal CBF/CLF guarantees that survive policy-induced distribution shift.",
+    "neck-world-model": "An action-conditioned world model guides the probe to standard neck views.",
+}
+PAPERFIX8 = {
+    "aura-cvc": "Score vein/artery labelling on its own over many sites; repeat runs; independent rater; CIs.",
+    "guarding-force": "Estimate beta from data; report peak forces, violations and trial counts; add delay.",
+    "acp-cbf": "Report realised miscoverage vs alpha with CIs; test under drift and heavy tails.",
+    "mca-cqr": "Report path length, time and effort; separate tuning seeds; release code.",
+    "geng-force-seg": "Causal key frames (running min/max); subject-level test split; per-class IoU; seeds.",
+    "dual-rate": "Measure force with a real sensor; verify the gain bound over the full tilt range.",
+    "robust-conformal-cbf": "Data-driven shift constants; within-episode adaptation; long-horizon tests.",
+    "neck-world-model": "Report trial counts and CIs for closed loop; add a force/safety layer.",
+}
