@@ -83,5 +83,5 @@
   <text x="958" y="142" fill="#93a4c3" font-size="12" text-anchor="end" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">d = 0.3σₑ</text>
   <text x="720" y="110" fill="#93a4c3" font-size="12" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif">odd in e ⇒</text><text x="720" y="126" fill="#93a4c3" font-size="12" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif">sign recovered</text>
 
-  <text x="32" y="382" fill="#93a4c3" font-size="12" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif">Slope at e = 0 is −(2d/σₑ²)·exp(−d²/2σₑ²): 0.57 at d = 0.3σₑ, 1.21 at d = σₑ, 0.54 at d = 2σₑ. Model assumption A2; check it on your probe (prediction P2).</text>
+  <text x="32" y="382" fill="#93a4c3" font-size="12" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif">Slope at e = 0 is −(2d/σₑ²)·exp(−d²/2σₑ²): 0.57 at d = 0.3σₑ, 1.21 at d = σₑ, 0.54 at d = 2σₑ. Constant-noise view; with ρ-dependent noise the optimum is smaller (docs/09 §4a).</text>
 </svg>

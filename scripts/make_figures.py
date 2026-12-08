@@ -253,7 +253,7 @@ def speckle():
   <text x="{P3.x0+pw-6}" y="{top+50}" fill="{MUTED}" font-size="12" text-anchor="end" {MONO}>d = 0.3σₑ</text>
   <text x="{P3.x0+6}" y="{top+18}" fill="{MUTED}" font-size="12" {FONT}>odd in e ⇒</text><text x="{P3.x0+6}" y="{top+34}" fill="{MUTED}" font-size="12" {FONT}>sign recovered</text>
 
-  <text x="32" y="{H-18}" fill="{MUTED}" font-size="12" {FONT}>Slope at e = 0 is −(2d/σₑ²)·exp(−d²/2σₑ²): 0.57 at d = 0.3σₑ, 1.21 at d = σₑ, 0.54 at d = 2σₑ. Model assumption A2; check it on your probe (prediction P2).</text>
+  <text x="32" y="{H-18}" fill="{MUTED}" font-size="12" {FONT}>Slope at e = 0 is −(2d/σₑ²)·exp(−d²/2σₑ²): 0.57 at d = 0.3σₑ, 1.21 at d = σₑ, 0.54 at d = 2σₑ. Constant-noise view; with ρ-dependent noise the optimum is smaller (docs/09 §4a).</text>
 </svg>
 """
     write("prop2-speckle.svg", body)

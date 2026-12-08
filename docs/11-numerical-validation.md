@@ -61,16 +61,67 @@ Script: [`sim/thm4_shield.py`](../sim/thm4_shield.py). Setup: 1-D contact at 500
 1. **The invariance claim had a typo.** The constraint $f_{k+1}\le f_{\max}-(1-\gamma)h_k$ gives $h_{k+1}\ge(1-\gamma)h_k$, which is the standard discrete-time CBF form. MCA-CQR (arXiv 2609.23280) uses the same form.
 2. **The feasibility condition is now exact.** The QP is feasible iff $\gamma h_k\ge r_k+LT\,\mathbb 1[\tau_k>\tau_0]-\kappa T$. Recovery after a violation needs $\kappa T\ge r_k+LT+\gamma\lvert h_k\rvert$, so the retract authority κ must be sized for the worst violation depth.
 
-The frequency bound (claim 4) and the recovery argument (claim 3) are unaffected.
+*(8 Dec: claims 3 and 4 did need changes. See the addendum below.)*
 
 ![Thm. 4 check](../sim/results/thm4_check.png)
 
 ---
 
+## Addendum, 8 December 2026
+
+### Thm. 4: recovery and the ACI constant
+
+**The 7 Dec proof of claim 3 had a gap.**
+
+- A retract step could still leave $h$ negative.
+- The unclipped constraint $f_{\max}-(1-\gamma)h_k$ *loosens* when $h_k<0$, so the controller pushed harder while already in violation.
+
+**Fix (docs/09 §6, paper §6).**
+
+- Clip the barrier: $\max(h_k,0)$.
+- Bound the input: $|u|\le u_{\max}$, with a retract fallback $u_{\rm ret}=-u_{\max}$.
+- Add two assumptions:
+  - **A4:** a one-sided upward error bound $\bar r$, with a contact-aware predictor $\hat f=\max(f_k+\hat k u,0)$.
+  - **A5:** retract authority $\delta=\kappa T-\bar r-LT>0$.
+- **Results:** depth $h_k\ge-\bar r$; recovery within $\lceil\bar r/\delta\rceil$ steps; $R=1+\lceil\bar r/\delta\rceil$.
+
+**ACI constant.** From Gibbs and Candès (2021), Prop. 4.1, checked against the paper:
+$$\Big|\frac1K\sum_k \mathrm{err}_k-\alpha\Big|\le\frac{\max\{\alpha_1,1-\alpha_1\}+\eta}{\eta K}\quad\text{with probability one.}$$
+
+**Check ([`sim/thm4_recovery.py`](../sim/thm4_recovery.py)).** The setup was 60,000 steps, with α ∈ {0.01, 0.05, 0.1} and γ ∈ {0.3, 1}.
+
+- All three bounds held in every cell. The frequency bound was loose by about 4–10× at γ = 1.
+- At γ = 0.3, no violations occurred.
+- Two problems in the first attempt are worth knowing, because they will occur on the rig too:
+  - an unsaturated $u$ and probe lift-off made $\bar r$ huge;
+  - a two-sided residual counted harmless over-prediction as error.
+
+### Prop. 2 on simulated B-mode speckle: claim 3 was wrong as stated
+
+**Simulation 1 ([`sim/prop2_speckle_sim.py`](../sim/prop2_speckle_sim.py)).**
+
+- Model: linear-convolution speckle with a 3-D complex scatterer field, a Gaussian lateral/axial PSF, and Gaussian or sinc elevational beams.
+- Scenarios: dense and sparse scatterers.
+- **Evenness (claim 1) held** to within 0.004.
+- **The variance-optimal dither sat at the smallest grid value** (0.2σₑ to 0.34σₑ), not at σₑ, in all three scenarios.
+
+**Diagnosis.** Prop. 2 assumed correlation noise that does not depend on $\rho$. A sample correlation's spread falls as $(1-\rho^2)$, so in noiseless speckle the optimum collapses toward zero.
+
+**Revised claim ([docs/09 §4a](09-core-contribution-safe-active-observability.md)).** $d^\star=\sigma_e\sqrt{u^\star(c)}$, where $u^\star$ solves $u=\tanh(u/2-\ln c)$ and $c$ is the frame-to-frame correlation at rest. The fixed-point equation was checked numerically to $10^{-7}$.
+
+**Simulation 2 ([`sim/prop2_noise_floor.py`](../sim/prop2_noise_floor.py)).**
+
+- Setup: 150 realisations per SNR, measured $c$, and a bootstrap 90% CI on the optimum.
+- **Confirmed:** $d^\star<\sigma_e$, and it grows as $c$ falls.
+- **Off by a factor:** the closed form overestimates by 1.2–1.5× for $0.4\le c\le0.98$ (at 10 dB, simulated 0.42 [0.36, 0.46] vs 0.62 predicted).
+- **Status:** the formula is an empirical upper guide, not a theorem about speckle envelopes.
+
+![Prop. 2 revised](../sim/results/prop2_noise_floor.png)
+
 ## What still needs proof, not simulation
 
-- **Thm. 4, claim 3.** The constant R depends on the worst one-step prediction error $\bar r$. A heavy-tailed burst can make $\bar r$ large. State R in terms of a bounded-disturbance assumption, or report its empirical distribution from the rig.
-- **ACI constant.** Check the exact constant in the Gibbs–Candès finite-K bound against the paper (arXiv 2106.00170) before writing $C/(\eta K)$ in a submission.
+- **Prop. 2 for Rayleigh envelopes.** Derive the correlation-estimator variance for envelope (not Gaussian) data, including the shared-reference covariance, and check whether it closes the 1.2–1.5× gap.
+- **Thm. 4, $\bar r$ on the rig.** A4 needs a worst-case upward error. Report its empirical distribution from Stage 0. If it is heavy-tailed, state the bound with a high-probability $\bar r$ instead.
 - **Thm. 3 with unequal variances.** If the vein-area noise differs from the artery-area noise on your phantoms, the two KL directions differ. Use the smaller one in the bound.
 
 <p align="center"><a href="../README.md">← Back to overview</a></p>

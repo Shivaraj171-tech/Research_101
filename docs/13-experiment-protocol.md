@@ -16,7 +16,7 @@ Draft, 7 December 2026. Platform facts come from [docs/05](05-ur7e-platform.md),
 | RTDE packet loss | Count missing sequence numbers at 500 Hz under load | Added to τ_k |
 | Phantom stiffness | Indentation ramps at 3 locations per phantom | k̂ for the shield predictor |
 | Image–pose sync | Tap test: a sharp probe tap, with the image event matched to the force spike | Timestamp offset for P1–P3 |
-| **σₑ of your probe** | See P2 | Dither amplitude d* |
+| **σₑ and c of your probe** | See P2; `stage0/analysis.py elevational` | Dither amplitude d* = σₑ√u*(c) |
 | Vein collapse curve | Compression ramp 0 → f_max at 5 sites; segment the lumen area | f_v, A_v⁰, σ_A for Thm. 3 |
 
 **Gate:** if σ_F from the built-in sensor exceeds 1 N at 500 Hz after filtering, switch to the external sensor before P4 and P5.
@@ -60,16 +60,25 @@ The UR robot's own safety configuration stays enabled as the final layer, with f
 - **Falsified if:** any encoder change beats the noise floor by more than 1× with the single-frame input.
 - **Analysis:** paired bootstrap over episodes (10,000 resamples), 95% CI.
 
-## P2: Fisher information peaks at d = σₑ
+## P2: the variance-optimal dither is d* = σₑ√u*(c), below σₑ, and grows as c falls
+
+*(Revised 8 Dec 2026. The first version predicted d* = σₑ. A speckle simulation showed that this holds only when noise dominates. See docs/09 §4a.)*
 
 - **Step 1, measure ρ(Δ):** On the vascular phantom, in a tissue-mimicking (non-lumen) region, command pure elevational translations Δ ∈ [−3, 3] mm in 0.1 mm steps under force control at a constant 3 N. Repeat 20 times per step. Correlate speckle patches against the Δ = 0 frame. Fit σₑ by nonlinear least squares, and check whether a Gaussian fits better than a generic even, unimodal curve.
-- **Step 2, estimator variance vs d:** For d ∈ {0.25, 0.5, 0.75, 1, 1.5, 2} σₑ, place the probe at random known offsets e ~ U(−0.3σₑ, 0.3σₑ) using robot kinematics as ground truth (±0.03 mm repeatability). Execute ±d, and estimate ê from the correlation difference. 50 trials per d.
-- **Prediction:** Var(ê) is minimised at d ∈ [0.75, 1.5] σₑ.
-- **Falsified if:** the minimum lies outside [0.5, 2] σₑ with a CI that excludes σₑ.
+- **Step 1b, measure c:** take 20 repeat frames at Δ = 0, without moving the probe. c is their mean correlation with the reference frame. Run `python3 stage0/analysis.py elevational frames.npz --patch r0 r1 c0 c1`, which returns σₑ, c and d*.
+- **Step 2, estimator variance vs d:** For d ∈ {0.1, 0.2, 0.3, 0.5, 0.75, 1, 1.5} σₑ, place the probe at random known offsets e ~ U(−0.3σₑ, 0.3σₑ) using robot kinematics as ground truth (±0.03 mm repeatability). Execute ±d, and estimate ê from the correlation difference. 50 trials per d.
+- **Step 3, vary c:** repeat Step 2 at a second gain or depth setting that lowers c by at least 0.1.
+- **Prediction:**
+  - Var(ê) is minimised below σₑ.
+  - The minimum lies within [0.5, 1.1] × σₑ√u*(c). The simulation ran 0.67–0.85× the formula.
+  - The minimum moves up when c falls.
+- **Falsified if:**
+  - the minimum is at or above σₑ when c > 0.9, or
+  - it does not move up when c falls, with CIs that exclude both.
 
 ## P3: a two-sided dither recovers sign(e) at the predicted rate
 
-- **Design:** reuse the P2 offsets, with d = σₑ; 200 trials at |e| ∈ {0.05, 0.1, 0.2} σₑ.
+- **Design:** reuse the P2 offsets, with d = the measured P2 optimum; 200 trials at |e| ∈ {0.05, 0.1, 0.2} σₑ.
 - **Prediction:** accuracy = Φ(|g(e)| / √2 ŝ), where ŝ is the measured correlation noise.
 - **Falsified if:** measured accuracy is more than 10 points below the prediction at any |e|.
 - **Control:** a one-sided measurement only, which should give 50%.
@@ -84,7 +93,7 @@ The UR robot's own safety configuration stays enabled as the final layer, with f
 - **Falsified if:** compressions do not increase with m, or exceed 2× the bound.
 - **Caveat:** phantoms have no venous pressure, respiration or posture effects. Results test the structure of Thm. 3, not clinical numbers.
 
-## P5: violation frequency ≤ R(α + C/(ηK)) under the measured delay trace
+## P5: violation frequency ≤ R(α + C/(ηK)), C = max(α₁, 1−α₁) + η, under the measured delay trace
 
 - **Design:** 3 tasks (surface following, wiping, ultrasound sweep) × 3 policies (GR00T-H, diffusion, scripted adversarial with 4.6% plunges) × delays {0, 50, 100, 200, 400, 800 ms, measured-trace replay} × 8 baselines (B0–B7 in docs/03).
 - **Repeats:** 5 seeds per cell. Each trial lasts 60 s (30,000 control steps).

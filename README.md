@@ -46,7 +46,7 @@ They become observable only when the robot **excites** them: it tilts, dithers o
 | Question | Answer from this program |
 | --- | --- |
 | Can a bigger vision encoder, VLA or world model recover the hidden state? | **No.** Not if the state is unobservable from the input (Prop. 1). |
-| How should the robot move to *make* it observable? | Speckle physics gives the optimal dither: **d\* = σₑ**, the elevational beam width (Prop. 2). |
+| How should the robot move to *make* it observable? | Speckle physics gives the optimal dither: **d\* = σₑ√u\*(c) ≤ σₑ**. It is set by the beam width σₑ and the frame-to-frame correlation at rest, c (Prop. 2, revised 8 Dec after a speckle simulation). |
 | How much does safety cost? | Information is monotone in excitation, so the optimum sits on the safety boundary. **Every newton of margin raises the number of compressions needed** (Thm. 3). |
 | How tight can the margin safely be? | A delay-aware conformal shield keeps chunked VLA or diffusion policies inside force limits, with a long-run violation bound (Thm. 4). |
 
@@ -73,7 +73,7 @@ Swapping DINOv2 for V-JEPA 2 or an ultrasound foundation model cannot beat this 
 </details>
 
 <details open>
-<summary><b>Proposition 2: Speckle is sign-blind; the optimal dither is the beam width.</b></summary>
+<summary><b>Proposition 2: Speckle is sign-blind; the optimal dither is set by the beam width and the noise.</b></summary>
 
 <br>
 
@@ -85,7 +85,7 @@ $$
 \rho(e{+}d)-\rho(e{-}d) = -2\,e^{-\frac{e^2+d^2}{2\sigma_e^2}}\sinh\!\Big(\frac{ed}{\sigma_e^2}\Big).
 $$
 
-The difference is odd in $e$, so the **sign is recovered**. Its slope at $e=0$ is largest at $d^\star=\sigma_e$.
+The difference is odd in $e$, so the **sign is recovered**. Its slope at $e=0$ is largest at $d=\sigma_e$. But the correlation noise shrinks as $\rho\to1$, so the *variance-optimal* dither is smaller: $d^\star=\sigma_e\sqrt{u^\star(c)}$, where $u^\star$ solves $u=\tanh(u/2-\ln c)$ and $c$ is the frame-to-frame correlation at rest. As $c\to1$, $d^\star\approx\sigma_e\sqrt{1-c^2}$. A speckle simulation confirmed the trend. The formula ran 1.2–1.5× high, so it seeds the P2 sweep rather than replacing it ([docs/09 §4a](docs/09-core-contribution-safe-active-observability.md)).
 
 <p align="center"><img src="assets/prop2-speckle.svg" alt="Animated plots of the speckle correlation, its Fisher information, and the two-sided dither response" width="100%"></p>
 </details>
@@ -121,7 +121,7 @@ $$
 \hat f_{k+1\mid k}(u) + r_k + L\,T\,\mathbb 1[\tau_k>\tau_0] \;\le\; f_{\max}-(1-\gamma)\,h_k ,
 $$
 
-where $r_k$ is an adaptive-conformal residual quantile and $\tau_k$ is the measured inference delay. When the conformal event holds, $h_{k+1}\ge(1-\gamma)h_k$. The long-run violation frequency is at most $R\,(\alpha + C/(\eta K))$. This is a frequency bound, not a per-step probability.
+where $r_k$ is an adaptive-conformal residual quantile and $\tau_k$ is the measured inference delay. When the conformal event holds, $h_{k+1}\ge(1-\gamma)h_k$. The long-run violation frequency is at most $R\,\big(\alpha + \frac{\max\{\alpha_1,1-\alpha_1\}+\eta}{\eta K}\big)$ with $R = 1+\lceil \bar r/\delta\rceil$ (ACI constant from Gibbs & Candès 2021, Prop. 4.1). This is a frequency bound, not a per-step probability.
 
 <p align="center"><img src="assets/thm4-shield.svg" alt="Animated schematic: policy force spikes at chunk switches are clipped by the shield below a margin that shrinks over time" width="100%"></p>
 </details>
@@ -140,7 +140,7 @@ flowchart LR
 
     subgraph Decide["Active observability (Prop. 2, Thm. 3)"]
         EST --> INFO{"Information<br/>sufficient?"}
-        INFO -- "no" --> EXC["Choose excitation<br/>dither d* = σₑ · compression Δ*"]
+        INFO -- "no" --> EXC["Choose excitation<br/>dither d* = σₑ√u*(c) · compression Δ*"]
         INFO -- "yes" --> TASK["Task action<br/>(VLA / diffusion / RL chunk)"]
     end
 
@@ -198,10 +198,10 @@ Each prediction is a number derived **before** the experiment.
 | ID | Prediction | Falsified if |
 | :-: | --- | --- |
 | **P1** | Encoder swaps do not reduce stationary-phase error; a second frame or a known dither does | An encoder change beats the 0.524 mm noise floor in the holding phase |
-| **P2** | Fisher information of out-of-plane displacement peaks at dither d = σₑ | The measured variance minimum is far from σₑ |
+| **P2** | The variance-optimal dither is d* = σₑ√u\*(c) < σₑ and grows as the at-rest correlation c falls | The minimum sits at or above σₑ at high SNR, or does not grow as c falls |
 | **P3** | A two-sided dither recovers sign(e) at the rate predicted by speckle noise | Accuracy is well below the prediction |
 | **P4** | Compressions to identify the vessel scale as ln(1/ε)/KL(Δ\*) | Cycles do not fall as the margin m tightens |
-| **P5** | Violation frequency ≤ R(α + C/(ηK)) under the measured delay trace | The realized frequency exceeds the bound |
+| **P5** | Violation frequency ≤ R(α + C/(ηK)), C = max(α₁, 1−α₁) + η under the measured delay trace | The realized frequency exceeds the bound |
 
 ---
 
@@ -231,9 +231,11 @@ Venue targets and verified dates are in [docs/07](docs/07-venues-and-roadmap.md)
 | :-: | --- | --- |
 | 📚 | [**Library**](library/README.md) | 131 papers in 11 topic folders, 20 textbooks, a 6-week reading path, a CSV, Zotero import lists and a PDF fetch script |
 | ⭐ | [**09 · Core contribution**](docs/09-core-contribution-safe-active-observability.md) | Safe Active Observability: assumptions, Props 1–2, Thms 3–4, proofs, predictions |
-| ✅ | [**11 · Numerical validation**](docs/11-numerical-validation.md) | Monte-Carlo checks: Prop 2 confirmed, Thm 3 sharpened, 2 errors in Thm 4 found and fixed ([`sim/`](sim/)) |
+| ✅ | [**11 · Numerical validation**](docs/11-numerical-validation.md) | Monte-Carlo checks: Thm 3 sharpened, Thm 4 errors fixed, Prop 2 revised after a speckle simulation ([`sim/`](sim/)) |
 | 🆚 | [**12 · Novelty check**](docs/12-novelty-check.md) | Full-text comparison with AURA-CVC, ACP-CBF, MCA-CQR, Guarding Force, dual-rate control, Geng et al. |
 | 🧪 | [**13 · Experiment protocol**](docs/13-experiment-protocol.md) | Stage-0 rig characterisation, logging schema, ROS 2 nodes, P1–P5 procedures and falsification criteria |
+| 🔧 | [**Stage 0 analysis**](stage0/) | Scripts that turn rig recordings into σ_F, the delay trace, k̂, sync offset, σₑ and c, and the collapse curve; synthetic self-test included |
+| 🩹 | [**14 · sonata-groot corrections**](docs/14-sonata-groot-corrections.md) | 14 fixes for the RSS report, with exact quotes and paste-in replacement text |
 | 📝 | [**Paper skeleton**](paper/main.pdf) | LaTeX draft of the four results with proofs ([`paper/`](paper/)) |
 | 🇮🇳 | [**IndiaAI proposal draft**](proposal/indiaai-research-section.md) | Research section with placeholders for the scheme's specifics |
 | 🔍 | [01 · Gap analysis](docs/01-gap-analysis.md) | Loopholes in 2024–2026 work across 7 areas, plus 11 fixes for the sonata-groot report |

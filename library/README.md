@@ -1,6 +1,6 @@
 # 📚 Research library
 
-**131 papers in 11 topic folders.** 34 are marked ★★★ must-read. 123 have titles verified against the paper page or a search result; 8 are tagged **S** and need a check before you cite them.
+**131 papers in 11 topic folders.** 34 are marked ★★★ must-read. 131 have titles verified against the paper page or a search result; 0 are tagged **S** and need a check before you cite them.
 
 > [!NOTE]
 > **Only legitimate sources.** Every link was seen in a live search result or opened. Authors appear only where they were read from the page, otherwise the cell shows a dash. Nothing is invented. Several 2026 arXiv entries are recent preprints and not yet peer-reviewed. Check whether a published version exists before citing.

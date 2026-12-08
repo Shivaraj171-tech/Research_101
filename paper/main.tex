@@ -68,21 +68,24 @@ The conditional mean minimises squared error with error equal to the expected co
 \end{proof}
 
 \section{Speckle physics prescribes the excitation}
-\begin{assumption}[Fully developed speckle, Gaussian elevational profile]\label{as:a2}
-$\rho(\Delta)=\exp(-\Delta^2/2\sigma_e^2)$, measured as $\hat\rho=\rho(\Delta)+\varepsilon$, $\varepsilon\sim\mathcal N(0,s^2)$.
+\begin{assumption}[Speckle decorrelation and correlation noise]\label{as:a2}
+$\rho(\Delta)=\exp(-\Delta^2/2\sigma_e^2)$. Two frames at the same pose correlate at $c\in(0,1)$; the measured correlation has mean $c\rho(\Delta)$ and standard deviation $(1-c^2\rho^2)/\sqrt{N_{\rm eff}}$ (large-sample correlation spread \todo{cite a statistics text; exact only for Gaussian pairs}).
 \end{assumption}
 \begin{proposition}[Sign-blindness and optimal dither]\label{prop:speckle}
-Under Assumption~\ref{as:a2}:
+Under Assumption~\ref{as:a2}, with $u=\Delta^2/\sigma_e^2$:
 (i) $\rho(\Delta)=\rho(-\Delta)$;
-(ii) $\mathcal I(\Delta)=\frac{\Delta^2}{\sigma_e^4 s^2}e^{-\Delta^2/\sigma_e^2}$, so $\mathcal I(0)=0$;
-(iii) $\mathcal I$ is maximised at $|\Delta|=\sigma_e$ with $\mathcal I^\star=1/(e\,\sigma_e^2 s^2)$;
-(iv) with known offsets $\pm d$, $\rho(e+d)-\rho(e-d)=-2e^{-(e^2+d^2)/2\sigma_e^2}\sinh(ed/\sigma_e^2)$, whose sign is $-\mathrm{sign}(e)$ and whose slope at $e=0$ is maximised in magnitude at $d^\star=\sigma_e$.
+(ii) $\mathcal I(\Delta)=N_{\rm eff}c^2\rho'(\Delta)^2/(1-c^2\rho^2)^2$, so $\mathcal I(0)=0$;
+(iii) $\mathcal I$ is maximised at $d^\star=\sigma_e\sqrt{u^\star}$, where $u^\star\in(0,1)$ is the unique solution of $u=\tanh(u/2-\ln c)$; $u^\star\to1$ as $c\to0$ and $u^\star\sim1-c^2$ as $c\to1$;
+(iv) with known offsets $\pm d$, $\rho(e+d)-\rho(e-d)=-2e^{-(e^2+d^2)/2\sigma_e^2}\sinh(ed/\sigma_e^2)$ has sign $-\mathrm{sign}(e)$, and, neglecting the covariance from the shared reference frame, the variance of $\hat e$ at $e=0$ is minimised at the same $d^\star$.
 \end{proposition}
 \begin{proof}
-(i) Evenness. (ii) Gaussian Fisher information $\rho'(\Delta)^2/s^2$ with $\rho'=-(\Delta/\sigma_e^2)\rho$.
-(iii) $\frac{d}{d\Delta}\Delta^2e^{-\Delta^2/\sigma_e^2}=2\Delta e^{-\Delta^2/\sigma_e^2}(1-\Delta^2/\sigma_e^2)$.
-(iv) $\rho(e\pm d)=e^{-(e^2+d^2)/2\sigma_e^2}e^{\mp ed/\sigma_e^2}$; differentiate at $e=0$ and maximise $d\,e^{-d^2/2\sigma_e^2}$.
+(i) Evenness. (ii) Gaussian Fisher information with mean $c\rho$ and the stated spread; $\rho'=-(\Delta/\sigma_e^2)\rho$, and $1-c^2>0$ at $\Delta=0$.
+(iii) $\mathcal I\propto1/\varphi_c(u)$ with $\varphi_c=(1-c^2e^{-u})^2e^u/u$. Setting $(\ln\varphi_c)'=0$ gives $u=(1-c^2e^{-u})/(1+c^2e^{-u})=\tanh(u/2-\ln c)$. The right side increases with slope at most $1/2$ and lies in $[0,1)$, so the fixed point is unique and lies in $[0,1)$.
+(iv) Algebra for the sign; $\operatorname{Var}(\hat e)\propto\varphi_c$ for the slope-normalised difference.
 \end{proof}
+\begin{remark}
+A first version assumed noise independent of $\rho$ and concluded $d^\star=\sigma_e$, the $c\to0$ limit. On simulated B-mode speckle with electronic noise, the optimum moved below $\sigma_e$ and grew as $c$ fell, as (iii) predicts. The formula overestimated the simulated optimum by $1.2$--$1.5\times$ for $0.4\le c\le0.98$, which we attribute to non-Gaussian envelope statistics. We therefore use $\sigma_e\sqrt{u^\star(c)}$ as the starting point of a measured variance sweep.
+\end{remark}
 
 \section{The safety--information trade-off}
 \begin{assumption}[Lumen area--force model]\label{as:a3}
@@ -107,22 +110,35 @@ In simulation (docs/11), the SPRT used $1.07$--$1.39\times$ the bound; the gap i
 \end{remark}
 
 \section{A delay-aware conformal force shield}
-Barrier $h_k=f_{\max}-f_k$; predictor $\hat f_{k+1|k}(u)$ affine in $u$; adaptive conformal radius $r_k$~\citep{gibbs2021aci}; staleness $\tau_k$; drift allowance $LT$; retract input with $\hat f_{k+1|k}(u_{\rm ret})\le f_k-\kappa T$.
+Barrier $h_k=f_{\max}-f_k$; contact-aware predictor $\hat f_{k+1|k}(u)=\max(f_k+\hat k u,0)$; adaptive conformal radius $r_k$ updated by ACI with step size $\eta$ and initial level $\alpha_1$~\citep{gibbs2021aci}; staleness $\tau_k$ with drift $d_k\le LT\,\mathbb 1[\tau_k>\tau_0]$; retract input $u_{\rm ret}=-u_{\max}$ with $\hat f_{k+1|k}(u_{\rm ret})\le f_k-\kappa T$.
 \[
-u_k=\arg\min_u\|u-u^{\rm nom}_k\|^2\ \text{s.t.}\ \hat f_{k+1|k}(u)+r_k+LT\,\mathbb 1[\tau_k>\tau_0]\le f_{\max}-(1-\gamma)h_k,\quad\gamma\in(0,1].
+u_k=\arg\min_{|u|\le u_{\max}}\|u-u^{\rm nom}_k\|^2\ \text{s.t.}\ \hat f_{k+1|k}(u)+r_k+LT\,\mathbb 1[\tau_k>\tau_0]\le f_{\max}-(1-\gamma)\max(h_k,0),\quad\gamma\in(0,1],
 \]
+and $u_k=u_{\rm ret}$ if the QP is infeasible or $r_k=\infty$.
+\begin{assumption}[Bounded upward error; retract authority]\label{as:a45}
+(A4) $f_{k+1}-\hat f_{k+1|k}(u_k)-d_k\le\bar r$ for all $k$.
+(A5) $\delta:=\kappa T-\bar r-LT>0$.
+\end{assumption}
 \begin{theorem}[Shield guarantees]\label{thm:shield}
-(i) The QP is feasible iff $\gamma h_k\ge r_k+LT\,\mathbb 1[\tau_k>\tau_0]-\kappa T$.
-(ii) Whenever the conformal event $|f_{k+1}-\hat f_{k+1|k}|\le r_k$ (plus staleness drift) holds and $h_k\ge0$: $h_{k+1}\ge(1-\gamma)h_k\ge0$.
-(iii) After a miscoverage, the retract input restores $h\ge0$ within $R=\lceil|h_{\min}|/\kappa T\rceil$ steps.
-(iv) Over $K$ steps, $\frac1K\#\{k:h_k<0\}\le R(\alpha+C/(\eta K))$.
+(i) The QP is feasible iff $\gamma\max(h_k,0)+\min(h_k,0)\ge r_k+LT\,\mathbb 1[\tau_k>\tau_0]-\kappa T$.
+(ii) If $h_k\ge0$, the step is feasible and the conformal event $f_{k+1}-\hat f_{k+1|k}-d_k\le r_k$ holds, then $h_{k+1}\ge(1-\gamma)h_k\ge0$.
+Under Assumption~\ref{as:a45} and $h_0\ge0$:
+(iii) $h_k\ge-\bar r$ for all $k$, and a violation ends within $\lceil\bar r/\delta\rceil$ steps unless another miscoverage occurs;
+(iv) for every $K$, with probability one,
+\[
+\frac1K\#\{k\le K:h_k<0\}\le R\Big(\alpha+\frac{\max\{\alpha_1,1-\alpha_1\}+\eta}{\eta K}\Big),\qquad R=1+\Big\lceil\frac{\bar r}{\delta}\Big\rceil.
+\]
 \end{theorem}
 \begin{proof}
-(i) The constraint is affine in $u$ and is loosest at $u_{\rm ret}$; substitute and rearrange.
-(ii) $f_{k+1}\le\hat f_{k+1|k}+r_k+\text{drift}\le f_{\max}-(1-\gamma)h_k$.
-(iii) Each retract step lowers $f$ by at least $\kappa T$.
-(iv) Each miscoverage causes at most $R$ violating steps; ACI bounds the miscoverage frequency for arbitrary sequences \todo{state the exact constant from \citep{gibbs2021aci}}.
+Let $V_k=\max(0,-h_k)$.
+(i) The constraint is affine in $u$ and loosest at $u_{\rm ret}$; substitute $\hat f(u_{\rm ret})\le f_k-\kappa T$, $f_k=f_{\max}-h_k$.
+(ii) $f_{k+1}\le\hat f_{k+1|k}(u_k)+r_k+d_k\le f_{\max}-(1-\gamma)h_k$.
+(iii) Feasible step: $f_{k+1}\le\hat f(u_k)+\bar r+d_k\le f_{\max}-(1-\gamma)\max(h_k,0)-r_k+\bar r\le f_{\max}+\bar r$, so $V_{k+1}\le\bar r$, and $V_{k+1}=0$ if the conformal event holds. Retract step: $f_{k+1}\le f_k-\kappa T+\bar r+LT=f_k-\delta$, so $V_{k+1}\le\max(0,V_k-\delta)$ and $h$ cannot cross from $\ge0$ to $<0$. Hence $V$ becomes positive only at a miscoverage step and then ends or shrinks by $\delta$ each step.
+(iv) Each violating step is a miscoverage step or one of at most $\lceil\bar r/\delta\rceil$ steps after one, so $\#\{h_k<0\}\le R\,\#\{\text{miscoverage}\}$. ACI gives $\big|\frac1K\sum_k\mathrm{err}_k-\alpha\big|\le\frac{\max\{\alpha_1,1-\alpha_1\}+\eta}{\eta K}$ with probability one for arbitrary data sequences~\citep[Prop.~4.1]{gibbs2021aci}.
 \end{proof}
+\begin{remark}
+The bound is on the long-run \emph{frequency} of violations, not a per-step probability. In simulation (60{,}000 steps; $\alpha\in\{0.01,0.05,0.1\}$, $\gamma\in\{0.3,1\}$), the depth, recovery and frequency bounds all held; the frequency bound was loose by about $4$--$10\times$ at $\gamma=1$, and no violations occurred at $\gamma=0.3$.
+\end{remark}
 
 \section{Experiments}
 \todo{UR7e, 500\,Hz RTDE, F/T channel; vascular and neck phantoms; predictions P1--P5 with pre-registered falsification criteria (docs/13).}

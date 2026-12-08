@@ -7,6 +7,9 @@ Monte-Carlo and simulation checks of Proposition 2, Theorem 3 and Theorem 4 from
 ```bash
 pip install numpy scipy matplotlib
 python3 sim/prop2_dither.py     # ~10 s
+python3 sim/prop2_speckle_sim.py   # simulated B-mode speckle, 3 scenarios (~3 min)
+python3 sim/prop2_noise_floor.py   # speckle + electronic noise, revised Prop. 2 (~15 min; --replot redraws from JSON)
+python3 sim/thm4_recovery.py       # Thm. 4 depth / recovery / frequency bounds
 python3 sim/thm3_sprt.py        # ~30 s
 python3 sim/thm4_shield.py      # ~2 min
 ```

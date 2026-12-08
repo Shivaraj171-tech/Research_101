@@ -119,7 +119,7 @@ $$\rho(\Delta) = \exp\!\left(-\frac{\Delta^2}{2\sigma_e^2}\right),$$
 
 where $\sigma_e$ is set by the elevational beam width at the depth of interest. Measured correlation: $\hat\rho = \rho(\Delta) + \varepsilon$, with $\varepsilon \sim \mathcal{N}(0, s^2)$. The value of $s$ depends on the patch size and the number of independent speckle cells.
 
-**Proposition 2.**
+**Proposition 2.** *(Claims 2–4 were revised on 8 Dec 2026 after a speckle simulation; see §4a. Claim 1 stands.)*
 
 1. **Sign-blindness.** $\rho(\Delta) = \rho(-\Delta)$. The map $\Delta \mapsto \rho$ is not injective, so the *direction* of out-of-plane displacement is unidentifiable from speckle correlation alone.
 2. **Local unobservability at rest.** The Fisher information about $\Delta$ carried by $\hat\rho$ is
@@ -137,11 +137,71 @@ whose sign is $-\operatorname{sign}(e)$. So $\operatorname{sign}(e)$ becomes ide
 3. Differentiate $\Delta^2 e^{-\Delta^2/\sigma_e^2}$: $2\Delta e^{-\Delta^2/\sigma_e^2}(1 - \Delta^2/\sigma_e^2) = 0$ gives $\Delta^2 = \sigma_e^2$.
 4. Algebra: $\rho(e \pm d) = e^{-(e^2+d^2)/2\sigma_e^2} e^{\mp ed/\sigma_e^2}$. Subtract, then differentiate the result in $e$ at $0$; maximizing $d\,e^{-d^2/2\sigma_e^2}$ gives $d = \sigma_e$. ∎
 
+### 4a. Revision, 8 Dec 2026: the optimal dither is smaller than σₑ
+
+**What went wrong.** Claims 2–4 above assume the correlation noise $s$ is the same at every $\rho$. A sample correlation does not behave that way: its spread shrinks as $\rho \to 1$. On simulated B-mode speckle ([`sim/prop2_speckle_sim.py`](../sim/prop2_speckle_sim.py)), the estimator variance was smallest at the *smallest* dither tested, not at $\sigma_e$. Claim 1 (sign-blindness) held: the correlation curve was even to within 0.004.
+
+**Revised noise model (A2′).**
+
+- Let $c \in (0,1]$ be the correlation between two frames taken at the *same* pose. Electronic noise, jitter and tissue motion all lower it, and it is measured directly in Stage 0.
+- The mean measured correlation is $c\,\rho(\Delta)$.
+- Its standard deviation is $\operatorname{sd}(\hat\rho) \approx (1 - c^2\rho^2)/\sqrt{N_{\text{eff}}}$.
+
+This is the standard large-sample spread of a sample correlation over $N_{\text{eff}}$ independent pairs. It is exact only for Gaussian pairs, and speckle envelopes are not Gaussian [R; verify in a statistics text before citing].
+
+**Proposition 2, revised claims 2–4.** Under A2 and A2′, write $u = \Delta^2/\sigma_e^2$.
+
+2′. **Unobservable at rest iff $c<1$.** $\mathcal I(\Delta) = N_{\text{eff}}\,c^2\rho'(\Delta)^2 / (1-c^2\rho^2)^2$, so $\mathcal I(0) = 0$ whenever $c<1$.
+
+   - With $c = 1$ (no noise at all), $\mathcal I \to N_{\text{eff}}/\Delta^2$ as $\Delta \to 0$: the noiseless case is degenerate.
+   - Every real system has $c<1$, so the claim stands, but it needs that condition.
+
+3′. **Optimal amplitude.** $\mathcal I$ is maximised at $u^\star(c)$, the unique solution of
+$$u = \tanh\!\left(\tfrac{u}{2} - \ln c\right), \qquad d^\star = \sigma_e\sqrt{u^\star(c)} .$$
+Three properties follow:
+
+   - $u^\star \in (0, 1]$, so $d^\star \le \sigma_e$, with equality only in the noise-dominated limit $c \to 0$. That limit is the original claim 3.
+   - As $c \to 1$, $u^\star \approx 1 - c^2$, so $d^\star \approx \sigma_e\sqrt{1-c^2}$. Numerically, $\sqrt{1-c^2}$ is never more than 5.2% below $\sqrt{u^\star}$ for any $c \in (0,1)$; the worst case is near $c = 0.77$.
+   - $N_{\text{eff}}$ cancels: the optimum depends on $c$, not on patch size.
+
+4′. **Two-sided dither.** Ignoring the covariance that the shared reference frame introduces, the estimator variance of $\hat e$ at $e=0$ is proportional to $\varphi_c(u) = (1-c^2e^{-u})^2e^{u}/u$, which is $1/\mathcal I$ up to constants. So the same $u^\star(c)$ applies.
+
+**Proof of 3′.**
+
+1. Up to constants, $\mathcal I \propto u e^{-u}/(1-c^2e^{-u})^2 = 1/\varphi_c(u)$.
+2. Then $\frac{d}{du}\ln\varphi_c = \frac{2c^2e^{-u}}{1-c^2e^{-u}} + 1 - \frac1u$. Setting it to zero gives $u = \frac{1-c^2e^{-u}}{1+c^2e^{-u}}$.
+3. With $y = c^2e^{-u} = e^{-(u-2\ln c)}$, we have $\frac{1-y}{1+y} = \tanh\frac{u-2\ln c}{2}$.
+4. The right-hand side is increasing in $u$ with slope at most $\tfrac12$. It lies in $[0,1)$ and equals $(1-c^2)/(1+c^2) \ge 0$ at $u=0$. So there is exactly one fixed point, and it lies in $[0,1)$; the limit $c\to0$ gives $u=1$.
+5. For $c \to 1$ and small $u$: $1-c^2e^{-u} \approx (1-c^2) + u$, so $\varphi_c \approx ((1-c^2)+u)^2/u$, which is minimised at $u = 1-c^2$. ∎
+
+**Simulation check ([`sim/prop2_noise_floor.py`](../sim/prop2_noise_floor.py)).**
+
+- Setup: 150 speckle realisations per condition, a dense-scatterer Gaussian beam, and independent complex electronic noise per frame.
+- The optimum was located on a 0.05σₑ grid, with a bootstrap 90% CI.
+
+| SNR | measured c | simulated d*/σₑ (90% CI) | revised theory √u*(c) | original claim |
+| --- | --- | --- | --- | --- |
+| no noise | 1.000 | 0.05 (grid edge) | → 0 | 1 |
+| 30 dB | 0.998 | 0.05 [0.05, 0.10] | 0.07 | 1 |
+| 20 dB | 0.977 | 0.17 [0.10, 0.26] | 0.22 | 1 |
+| 10 dB | 0.808 | 0.42 [0.36, 0.46] | 0.62 | 1 |
+| 3 dB | 0.419 | 0.62 [0.60, 0.90] | 0.93 | 1 |
+| 0 dB | 0.231 | 0.84 [0.60, 1.01] | 0.98 | 1 |
+
+**What this shows, honestly.**
+
+- **Confirmed:** $d^\star < \sigma_e$; $d^\star$ grows as the noise grows; $d^\star \to 0$ without noise; and $d^\star \to \sigma_e$ only when noise dominates.
+- **The formula overestimates.** It is 1.2–1.5× too large for $0.4 \le c \le 0.98$, and at 10 dB the CI excludes it.
+  - Adding the shared-reference covariance (Pearson–Filon formula for correlations sharing one variable [R: verify before citing]) narrows the gap only partly: 0.50 instead of 0.62 at c = 0.81.
+  - The rest is most likely the non-Gaussian envelope statistics.
+  - In all six conditions, the simulated point lay at or below the theory curve. Treat $\sigma_e\sqrt{u^\star(c)}$ as an **empirical upper guide, not a proven bound**.
+- **Practical rule:** measure $c$ and $\sigma_e$ in Stage 0 ([`stage0/analysis.py elevational`](../stage0/analysis.py)), start the P2 sweep at $\sigma_e\sqrt{u^\star(c)}$, and let the measured variance minimum decide.
+
 **Why this matters [I].**
 
 - It gives a *physics* reason for the "creep at rest" and "lift-off unpredictability" in your rig data. It also explains why optical-flow pose methods drift out of plane (UltrasODM: final drift rate 10.35% [V]).
-- It prescribes a control action: dither at amplitude $\sigma_e$, a quantity you can *measure* on your probe. That is a falsifiable prediction.
-- $\sigma_e$ is typically millimetric [R]. A dither of that size is safe and small.
+- It prescribes a control action: dither at an amplitude set by two quantities you can *measure* on your probe, $\sigma_e$ and $c$. That is a falsifiable prediction.
+- $\sigma_e$ is typically millimetric [R]. With a good SNR, $d^\star$ is a fraction of that, so the dither is smaller and safer than the first draft implied.
 
 **Caveats.**
 
@@ -211,28 +271,41 @@ so every newton of safety margin costs identification information at the rate $\
 - Barrier $h_k = f_{\max} - f_k$.
 - The policy's chunk arrives with staleness $\tau_k \le \tau_{\max}$.
 - A one-step force predictor $\hat f_{k+1|k}(u)$ is control-affine in the admittance correction $u$.
-- An adaptive conformal radius $r_k$ is updated online by adaptive conformal inference (ACI, Gibbs and Candès 2021 [R]). Over any $K$ steps, the empirical miscoverage frequency of the event $\{|f_{k+1} - \hat f_{k+1|k}| > r_k\}$ is within $\dfrac{C}{\eta K}$ of the target $\alpha$ [R: the ACI long-run coverage bound; check the constant]. This holds without exchangeability, which matters because the controller changes the data distribution (gap item 1.4).
+- An adaptive conformal radius $r_k$ is updated online by adaptive conformal inference (ACI, Gibbs and Candès 2021 [R]). Over any $K$ steps, the empirical miscoverage frequency of the event $\{|f_{k+1} - \hat f_{k+1|k}| > r_k\}$ is within $\dfrac{\max\{\alpha_1,1-\alpha_1\}+\eta}{\eta K}$ of the target $\alpha$, with probability one, where $\eta$ is the ACI step size and $\alpha_1$ its initial level [V: Gibbs and Candès 2021, Prop. 4.1, checked 8 Dec 2026]. This holds without exchangeability, which matters because the controller changes the data distribution (gap item 1.4).
 - **Staleness term.** While the newest command is $\tau_k$ old, the force can drift by at most $L\,T$ per step beyond the prediction. $L$ is estimated from the rig's measured latency trace.
 - **Retract feasibility.** There exists $u_{\text{ret}}$ such that $\hat f_{k+1|k}(u_{\text{ret}}) \le f_k - \kappa T$ for some $\kappa > 0$.
 
-**Shield (QP at each step).**
+**Shield (QP at each step).** *(Revised 8 Dec 2026: the barrier is clipped at zero, and there is an explicit retract fallback. Both are needed for the recovery proof.)*
 
-$$u_k = \arg\min_u \|u - u_k^{\text{nom}}\|^2 \ \ \text{s.t.}\ \ \hat f_{k+1|k}(u) + r_k + L\,T\,\mathbb{1}[\tau_k > \tau_0] \ \le\ f_{\max} - (1-\gamma)\,h_k,\quad \gamma \in (0, 1].$$
+$$u_k = \arg\min_{|u|\le u_{\max}} \|u - u_k^{\text{nom}}\|^2 \ \ \text{s.t.}\ \ \hat f_{k+1|k}(u) + r_k + L\,T\,\mathbb{1}[\tau_k > \tau_0] \ \le\ f_{\max} - (1-\gamma)\,\max(h_k,0),\quad \gamma \in (0, 1].$$
+
+If the QP is infeasible, or $r_k=\infty$ (ACI can push $\alpha_t<0$), apply $u_{\text{ret}}=-u_{\max}$.
+
+**Additional assumptions for claims 3–4.**
+
+- **A4 (bounded upward error).** $f_{k+1} - \hat f_{k+1|k}(u_k) - d_k \le \bar r$ for all $k$, where $d_k \le LT\,\mathbb 1[\tau_k>\tau_0]$ is the staleness drift. Only the *upward* error matters, so lift-off and over-prediction do not count. Use a contact-aware predictor, $\hat f = \max(f_k + \hat k u, 0)$.
+- **A5 (retract authority).** $\delta := \kappa T - \bar r - LT > 0$, where $\hat f_{k+1|k}(u_{\text{ret}}) \le f_k - \kappa T$. The retract must beat the worst one-step disturbance.
 
 **Theorem 4.**
 
-1. **Feasibility.** *(Corrected 7 Dec 2026, see [docs/11](11-numerical-validation.md).)* The QP is feasible if and only if the retract input satisfies the constraint, which reduces to $\gamma h_k \ge r_k + LT\,\mathbb{1}[\tau_k>\tau_0] - \kappa T$. A sufficient condition that does not depend on $h_k$ is $\kappa T \ge r_k + LT$. The earlier statement "$(1-\gamma)h_k \le \kappa T - r_k - LT$" is sufficient only when $h_k \ge 0$. After a violation ($h_k<0$) you need the margin $\kappa T \ge r_k + LT + \gamma|h_k|$.
-2. **One-step invariance.** *(Corrected 7 Dec 2026.)* At every step where the conformal event holds, $h_{k+1} \ge (1-\gamma) h_k \ge 0$ given $h_k \ge 0$. This is the standard discrete-time CBF decay condition, $h(x_{k+1}) \ge (1-\gamma)h(x_k)$ with $\gamma\in(0,1]$. The earlier "$\ge \gamma h_k$" was a typo, and simulation shows it fails for $\gamma > 1/2$ (it held in only 69% of steps at $\gamma=0.8$).
-3. **Recovery.** If the event fails at step $k$, so that $h_{k+1} < 0$ is possible, then the retract input restores $h \ge 0$ within $R = \lceil |h_{\min}|/(\kappa T) \rceil$ steps, where $h_{\min}$ is bounded by the worst one-step prediction error $\bar r$.
-4. **Long-run violation frequency.** Over $K$ steps,
-$$\frac{1}{K}\#\{k : h_k < 0\} \ \le\ R\left(\alpha + \frac{C}{\eta K}\right).$$
+1. **Feasibility.** The QP is feasible iff $\gamma \max(h_k,0) + \min(h_k,0) \ge r_k + LT\,\mathbb{1}[\tau_k>\tau_0] - \kappa T$ (after a violation, $\kappa T \ge r_k + LT + |h_k|$). In particular, if $h_k\ge0$ it is feasible iff $\gamma h_k \ge r_k + LT\,\mathbb 1[\cdot] - \kappa T$, and a sufficient condition is $\kappa T \ge r_k + LT$. *(Corrected 7 Dec; the first draft's condition was only sufficient, and only for $h_k\ge0$.)*
+2. **One-step invariance.** If $h_k \ge 0$ and the conformal event $f_{k+1}-\hat f_{k+1|k}-d_k \le r_k$ holds at a feasible step, then $h_{k+1} \ge (1-\gamma)h_k \ge 0$. *(Corrected 7 Dec: the first draft said $\gamma h_k$, which simulation showed fails for $\gamma>1/2$.)*
+3. **Bounded depth and recovery** (A4–A5). If $h_0\ge0$, then $h_k \ge -\bar r$ for all $k$: a violation is never deeper than $\bar r$. Once violated, $h$ returns to $\ge 0$ within $\lceil \bar r/\delta\rceil$ steps unless another miscoverage occurs.
+4. **Long-run violation frequency** (A4–A5). For every $K$, with probability one,
+$$\frac{1}{K}\#\{k : h_k < 0\} \ \le\ R\left(\alpha + \frac{\max\{\alpha_1, 1-\alpha_1\} + \eta}{\eta K}\right),\qquad R = 1 + \left\lceil \frac{\bar r}{\delta}\right\rceil .$$
+The ACI constant is from Gibbs and Candès (2021), Prop. 4.1, checked against the paper on 8 Dec 2026. That bound needs no distributional assumption on the data sequence.
 
-**Proof sketch.**
+**Proof.** Write $V_k=\max(0,-h_k)$ for the violation depth.
 
-1. Feasibility: substitute $u_{\text{ret}}$ into the constraint.
-2. One-step invariance: $f_{k+1} \le \hat f_{k+1|k} + r_k + (\text{staleness drift}) \le f_{\max} - (1-\gamma)h_k$, hence $h_{k+1} = f_{\max} - f_{k+1} \ge (1-\gamma)h_k \ge 0$.
-3. Recovery: each retract step lowers $f$ by at least $\kappa T$.
-4. Long-run frequency: each miscoverage step causes at most $R$ violation steps, and ACI bounds the miscoverage frequency. ∎
+1. The constraint is affine in $u$ and loosest at $u_{\text{ret}}$. Substitute $\hat f(u_{\text{ret}})\le f_k-\kappa T$ and $f_k = f_{\max}-h_k$, then rearrange.
+2. $f_{k+1} \le \hat f_{k+1|k}(u_k) + r_k + d_k \le f_{\max} - (1-\gamma)h_k$, so $h_{k+1} \ge (1-\gamma)h_k$.
+3. There are three cases.
+   - (a) Feasible step: $f_{k+1} \le \hat f(u_k) + \bar r + d_k \le f_{\max} - (1-\gamma)\max(h_k,0) - r_k + \bar r \le f_{\max} + \bar r$, so $V_{k+1}\le\bar r$. If the conformal event also holds, then $V_{k+1}=0$.
+   - (b) Retract step: $f_{k+1} \le f_k - \kappa T + \bar r + LT = f_k - \delta$, so $V_{k+1} \le \max(0, V_k-\delta)$, and $h$ cannot cross from $\ge0$ to $<0$.
+   - Hence $V$ never exceeds $\bar r$, and it can become positive only at a miscoverage step. After that, each step either ends the violation (a) or shrinks it by at least $\delta$ (b).
+4. Each violating step is either a miscoverage step or one of at most $\lceil\bar r/\delta\rceil$ steps following one. So $\#\{h_k<0\} \le R\cdot\#\{\text{miscoverage}\}$. Then apply Gibbs–Candès Prop. 4.1. ∎
+
+**Numerical check (8 Dec 2026, [`sim/thm4_recovery.py`](../sim/thm4_recovery.py)).** Over 60,000 steps at α ∈ {0.01, 0.05, 0.1} and γ ∈ {0.3, 1}, the depth bound, the recovery bound and the frequency bound all held. The frequency bound was loose by about 4–10× at γ = 1. With γ = 0.3, no violations occurred at all.
 
 **What is new relative to prior work [I].**
 
@@ -259,7 +332,7 @@ Theorem 4 is an online, contact-force, staleness-aware guarantee for *any* chunk
                   |
 [Chunk-to-control interface]  tangential: intended path; normal: force reference (never position)
                   |
-[Active-observability planner]  picks dither d* = sigma_e (Prop. 2) and compression Delta* (Thm. 3),
+[Active-observability planner]  picks dither d* = sigma_e*sqrt(u*(c)) (Prop. 2 rev.) and compression Delta* (Thm. 3),
                   |              only when the belief needs that information (expected KL > threshold)
 [Force shield, Thm. 4]  500 Hz QP; margin = conformal radius + staleness term
                   |
@@ -275,10 +348,10 @@ Learned components stay where Proposition 1 says they help: in-plane perception 
 | # | Prediction from the theory | How to test on your rig | What would falsify it |
 | --- | --- | --- | --- |
 | P1 | Encoder swaps do not reduce stationary-phase error; adding a second frame or a known dither does | Your existing GR00T-H setup plus a two-frame input | Encoder change gives an effect clearly above the 0.524 mm noise floor in the holding phase |
-| P2 | Fisher information of out-of-plane displacement peaks at a dither of σ_e | Measure ρ(Δ) on the phantom with robot-controlled Δ, fit σ_e, then measure estimator variance against d | Variance minimum is far from σ_e |
+| P2 | Estimator variance is minimised at d* = σ_e√u*(c) < σ_e, and d* grows as frame-to-frame correlation c falls | Measure ρ(Δ) and c on the phantom with robot-controlled Δ, fit σ_e, then measure estimator variance against d, at two gain/SNR settings | Minimum at or above σ_e at high SNR, or d* does not grow as c falls |
 | P3 | Two-sided dither recovers the sign of e with error rate predicted by the noise s | Random e offsets; sign classification accuracy against the prediction | Accuracy well below the predicted value |
 | P4 | Compression cycles to identify vein or artery scale as ln(1/ε)/KL(Δ*) | Neck and vascular phantoms; vary m; count SPRT cycles | Cycles do not decrease as predicted when m tightens |
-| P5 | Violation frequency is at most R(α + C/(ηK)) under the measured delay trace | Three tasks × three policies × delay sweep | Realized frequency exceeds the bound |
+| P5 | Violation frequency is at most R(α + C/(ηK)), C = max(α₁, 1−α₁) + η under the measured delay trace | Three tasks × three policies × delay sweep | Realized frequency exceeds the bound |
 
 Each prediction is a number derived before the experiment. This is the opposite of "try a bigger model and report the aggregate", and it uses the measurement discipline from your RSS report.
 
