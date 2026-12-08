@@ -2,6 +2,8 @@
 
 *8 December 2026. I read each paper's full arXiv HTML text. For each one, I list what it claims, what it actually shows, the assumptions it hides, its flaws, how those flaws could be fixed, and what that means for us. The last part runs the same audit on our own work.*
 
+> 🎬 **Animations and walkthrough scripts** for all 8 papers are in [docs/17](17-walkthrough-scripts.md). Each paper gets a whiteboard storyboard that draws itself: four steps, then the flaw and the fix.
+
 ## How to read this
 
 **Evidence labels.**

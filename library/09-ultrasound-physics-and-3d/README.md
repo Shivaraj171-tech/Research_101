@@ -14,7 +14,7 @@ Speckle statistics, speckle decorrelation, trackerless freehand 3D, tissue defor
 | ★★ | [Sensorless Freehand 3D Ultrasound Reconstruction via Deep Contextual Learning](https://arxiv.org/abs/2006.07694) | — | 2020 · arXiv | Deep-learning trackerless 3D. | V |
 | ★★ | [Deformation-Aware Robotic 3D Ultrasound](https://arxiv.org/abs/2107.08411) | Jiang et al. | 2021 · IEEE journal (Xplore 9495243) | Force-induced deformation correction. | V |
 | ★★ | [TUS-REC2024: A Challenge to Reconstruct 3D Freehand Ultrasound Without External Tracker](https://arxiv.org/abs/2506.21765) | — | 2025 · arXiv | Public benchmark and data. | V |
-| ★ | [Deviations from Rayleigh statistics in ultrasonic speckle](https://www.hajim.rochester.edu/ece/sites/parker/assets/pdf/20-deviations-from-rayleigh-statistics-in-ultrasonic-speckle.pdf) | — | — | When Prop. 2's assumption A2 breaks. | V |
+| ★ | [Deviations from Rayleigh statistics in ultrasonic speckle](https://www.hajim.rochester.edu/ece/sites/parker/assets/pdf/20-deviations-from-rayleigh-statistics-in-ultrasonic-speckle.pdf) | Tuthill, Sperry, Parker | 1988 · Ultrasonic Imaging 10:81-89 | When Prop. 2's assumption A2 breaks. | V |
 | ★ | [DefCor-Net: Physics-Aware Ultrasound Deformation Correction](https://arxiv.org/abs/2308.03865) | — | 2023 · arXiv | Physics prior on deformation. | V |
 | ★ | [Reslicing Ultrasound Images for Data Augmentation and Vessel Reconstruction](https://arxiv.org/abs/2301.07286) | — | 2023 · arXiv | Vessel reconstruction from slices. | V |
 
