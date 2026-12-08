@@ -9,6 +9,8 @@ import paper_quiz as Q  # noqa: E402
 import paper_results as PR  # noqa: E402
 import paper_reviews as P  # noqa: E402
 import paper_detail as PD  # noqa: E402
+import paper_math as PM  # noqa: E402
+import base64, re, subprocess  # noqa: E402
 from make_whiteboards import ICONS  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -23,8 +25,22 @@ for p in P.REST:
     papers.append(dict(slug=s, title=p["title"], cite=p["cite"], url=p["url"], goal=PR.GOAL[s], scenes=p["scenes"], flaw=p["flaw"], fix=p["fix"],
                        results=PR.RESULTS.get(s), nonum=PR.NO_NUMBERS.get(s, ""), claim=" · ".join(a["claims"]), paperfix="; ".join(a["fixes"]),
                        us=a["us"], audit=dict(a, why=PD.WHY[s]), group="Must-read papers", auditdoc="docs/16-post-mortems-must-read.md"))
+# ---- math: render TeX with KaTeX (offline) and attach HTML
+tex = [t for s_ in PM.MATH.values() for m in s_ for t in m["tex"] + m.get("ex", [])]
+html = json.loads(subprocess.run(["node", os.path.join(ROOT, "scripts", "render_math.js")], input=json.dumps(tex), capture_output=True, text=True, check=True).stdout)
+H = dict(zip(tex, html))
+for p in papers:
+    p["math"] = [dict(m, texh=[H[t] for t in m["tex"]], exh=[H[t] for t in m.get("ex", [])]) for m in PM.MATH.get(p["slug"], [])]
+kdir = os.environ.get("KATEX_DIR", os.path.join(ROOT, "..", "tools", "node_modules", "katex"))
+css = open(os.path.join(kdir, "dist", "katex.min.css")).read()
+def _font(m):
+    fn = m.group(1)
+    b64 = base64.b64encode(open(os.path.join(kdir, "dist", "fonts", fn + ".woff2"), "rb").read()).decode()
+    return f'src:url(data:font/woff2;base64,{b64}) format("woff2")'
+css = re.sub(r'src:url\(fonts/([A-Za-z0-9_-]+)\.woff2\) format\("woff2"\)[^;}]*', _font, css)
 data = dict(papers=papers, quiz={**Q.QUIZ, **PD.QUIZ25}, glossary=Q.GLOSSARY, icons=ICONS)
 tpl = open(os.path.join(ROOT, "explainers", "template.html")).read()
+tpl = tpl.replace("/*__KATEX_CSS__*/", css)
 out = tpl.replace("__DATA__", json.dumps(data, ensure_ascii=False).replace("</", "<\\/"))
 open(os.path.join(ROOT, "explainers", "index.html"), "w").write(out)
 print("explainers/index.html", len(out) // 1024, "KB,", len(papers), "papers")

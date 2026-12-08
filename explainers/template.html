@@ -44,6 +44,15 @@ abbr.g{text-decoration:underline dotted var(--blue);text-underline-offset:3px;cu
 body.video nav,body.video .tabs,body.video .ctrl .btn,body.video .note,body.video #pop{display:none!important}
 body.video .layout{grid-template-columns:1fr;min-height:0}body.video main{max-width:none;padding:18px 40px}body.video .txt{font-size:22px}body.video .scene{min-height:420px}body.video .vis{min-height:400px}body.video .head{font-size:28px}body.video .head.long{font-size:23px}body.video .box{font-size:18px}
 @media (max-width:820px){.scene .txt{order:-1}.vis{min-height:0}.scene{min-height:0}.layout{grid-template-columns:1fr}nav{border-right:0;border-bottom:1px solid var(--line);max-height:180px}.scene,.sim{grid-template-columns:1fr}main{padding:14px}.head{font-size:21px}.txt{font-size:17px}.prog{width:70px}header{padding:10px 14px;gap:10px}header h1{font-size:16px;white-space:nowrap}#ptxt{white-space:nowrap}}
+/*__KATEX_CSS__*/
+.mathvis{width:100%;display:flex;flex-direction:column;gap:12px;justify-content:center}
+.eq{background:#fff;border:2px solid #ddd6fe;border-radius:12px;padding:6px 14px;font-size:20px;overflow-x:auto;opacity:0;animation:fin .6s forwards}
+.eq .katex-display{margin:.4em 0}.ex{background:#faf5ff;border:2px dashed #a78bfa;border-radius:12px;padding:8px 14px;font-size:17px;overflow-x:auto;opacity:0;animation:fin .6s forwards}
+.ex b{display:block;font-size:12px;letter-spacing:1.5px;color:#7c3aed}.ex .katex-display{margin:.25em 0;text-align:left}.ex .katex-display>.katex{text-align:left}
+.pipe{width:100%}.fig{width:100%}.fig svg{max-height:330px!important}.fig svg:not(:only-of-type){max-height:170px!important}.fig .cap{font-size:13px;color:var(--muted);text-align:center;margin-top:4px}
+.mathtab .step{margin-bottom:22px}.mathtab h3{margin:0 0 6px;color:#7c3aed}.mathtab p{margin:6px 0 0}
+.sev{display:flex;gap:6px;margin-bottom:10px}.sev span{flex:1;height:14px;border-radius:7px;background:#e5e7eb}
+body.video .eq{font-size:22px}body.video .ex{font-size:19px}
 </style>
 </head>
 <body>
@@ -107,12 +116,13 @@ const gauss=()=>{let u=0,v=0;while(!u)u=rnd();while(!v)v=rnd();return Math.sqrt(
 const SEV={"🔴":["SERIOUS","It undermines a headline claim","#c0262d"],"🟠":["IMPORTANT","It weakens the evidence for a claim","#c2410c"],"🟡":["MINOR","Worth fixing, but the main result survives","#a16207"]};
 const TAG={C:"We recomputed this from the paper's own numbers [Checked]",E:"Read from the paper's text; verify against the PDF [Extracted]",G:"A gap in what we could read, not proof of an error [Gap]"};
 function sceneList(p){ const L=[{k:"GOAL",h:"What they want to do",t:[p.goal],icon:"target"}];
-  p.scenes.forEach((s,i)=>L.push({k:`STEP ${i+1} OF 4`,h:s[1],t:[s[2]],icon:s[0]}));
+  p.scenes.forEach((s,i)=>L.push({k:`STEP ${i+1} OF 4`,h:s[1],t:[s[2]],icon:s[0],step:i}));
   L.push({k:"RESULTS",h:"What they found",t:[p.results?p.results.takeaway:p.nonum],res:p.results});
+  (p.math||[]).forEach((m,i,arr)=>L.push({k:`THE MATH · STEP ${i+1} OF ${arr.length}`,h:m.t,t:[m.say],math:m,c:"#7c3aed"}));
   const a=p.audit;
   if(a){ L.push({k:"THEIR CLAIMS",h:`What the paper says it achieved`,t:["Read each claim, then ask: what evidence would I need to believe it? The next scenes check that evidence."],boxes:a.claims.map((c,i)=>[`Claim ${i+1}`,c,"#1d4ed8"])}); }
-  L.push({k:"MAIN FLAW",h:p.flaw[0],t:[p.flaw[1]],boxes:[["What they claim",p.claim,"#6b7280"],["What the evidence shows",p.flaw[0],"#c0262d"]],c:"#c0262d"});
-  if(a){ a.flaws.forEach((fl,i)=>{const sv=SEV[fl[0]]||SEV["🟡"]; L.push({k:`FLAW ${i+1} OF ${a.flaws.length} · ${sv[0]}`,h:fl[1],t:[(a.why||[])[i]||""],boxes:[[`${fl[0]} ${sv[0]}`,sv[1]+".",sv[2]],["How we know",TAG[fl[2]]||"","#6b7280"]],c:sv[2]});});
+  L.push({k:"MAIN FLAW",h:p.flaw[0],t:[p.flaw[1]],fig:true,boxes:[["What they claim",p.claim,"#6b7280"],["What the evidence shows",p.flaw[0],"#c0262d"]],c:"#c0262d"});
+  if(a){ a.flaws.forEach((fl,i)=>{const sv=SEV[fl[0]]||SEV["🟡"]; L.push({k:`FLAW ${i+1} OF ${a.flaws.length} · ${sv[0]}`,sev:fl[0],h:fl[1],t:[(a.why||[])[i]||""],boxes:[[`${fl[0]} ${sv[0]}`,sv[1]+".",sv[2]],["How we know",TAG[fl[2]]||"","#6b7280"]],c:sv[2]});});
     L.push({k:"HOW TO FIX THE PAPER",h:"What the authors should do",t:["Each fix answers one of the flaws: more trials and intervals for small samples, a matched baseline for a confounded comparison, a stated assumption for a missing condition."],boxes:a.fixes.map((x,i)=>[`Fix ${i+1}`,x,"#111827"]),c:"#15803d"}); }
   L.push({k:a?"WHAT IT MEANS FOR US":"FIX",h:p.fix[0],t:a?[p.fix[1],a.us]:[p.fix[1]],boxes:a?[["Our fix",p.fix[1],"#15803d"],["How we use this paper",a.us,"#1d4ed8"]]:[["Fix for the paper",p.paperfix,"#111827"],["Try it yourself","Open the 🧪 Try it tab to move the sliders and see the effect, then check yourself in ✅ Quiz.","#6b7280"]],c:"#15803d"});
   return L; }
@@ -136,14 +146,34 @@ function barchart(r){ const s=svg(560,360); const vals=r.bars.map(b=>b[1]).conca
   wrap.appendChild(lg); wrap.appendChild(el("div",{class:"src"},`Redrawn from the paper's reported numbers: ${r.source}. Hover a bar for its value.`)); return wrap; }
 function iconSvg(key,color){ const s=svg(100,70); s.style.maxWidth="320px"; s.classList.add("draw");
   const p=add(s,"path",{d:DATA.icons[key],fill:"none",stroke:color,"stroke-width":1.6,"stroke-linecap":"round","stroke-linejoin":"round",pathLength:1}); return s; }
+let SILENT=false;
+function wrapLines(t,n){ return (t.match(new RegExp(`.{1,${n}}(\\s|$)`,"g"))||[t]).map(x=>x.trim()); }
+function pipeline(p,idx,col){ const w=el("div",{class:"pipe"}); const s=svg(560,130); const bw=118,gap=22;
+  p.scenes.forEach((sc,i)=>{ const x=6+i*(bw+gap), on=i===idx, done=i<idx;
+    add(s,"rect",{x,y:10,width:bw,height:96,rx:12,fill:on?col:done?"#e0e7ff":"#fff",stroke:on?col:"#c7d2fe","stroke-width":2});
+    add(s,"text",{x:x+12,y:30,"font-size":12,"font-weight":700,fill:on?"#fff":"#6b7280"},`STEP ${i+1}`);
+    wrapLines(sc[1],18).slice(0,4).forEach((ln,j)=>add(s,"text",{x:x+12,y:50+j*15,"font-size":11.5,fill:on?"#fff":"#111827"},ln));
+    if(i<3) add(s,"path",{d:`M${x+bw+4} 58 h${gap-10} m-6 -5 l6 5 l-6 5`,stroke:"#94a3b8",fill:"none","stroke-width":2}); });
+  w.appendChild(s); const ic=iconSvg(p.scenes[idx][0],col); ic.style.maxWidth="300px"; ic.style.display="block"; ic.style.margin="6px auto 0"; w.appendChild(ic); return w; }
+function figure(p,cap){ if(!SIMS[p.slug]) return null; const L=el("div"), Rr=el("div",{class:"fig"}); SILENT=true; try{SIMS[p.slug](L,Rr);}catch(e){SILENT=false;return null;} SILENT=false;
+  Rr.appendChild(el("div",{class:"cap"},cap)); return Rr; }
+function mathVis(m){ const d=el("div",{class:"mathvis"}); (m.texh||[]).forEach((h,i)=>{const e=el("div",{class:"eq",style:`animation-delay:${.2+.5*i}s`},h); d.appendChild(e);});
+  if(m.exh&&m.exh.length){ const e=el("div",{class:"ex",style:`animation-delay:${.4+.5*(m.texh||[]).length}s`},"<b>WORKED EXAMPLE</b>"+m.exh.join("")); d.appendChild(e);} return d; }
+function sevVis(sv,tag){ const order=["🟡","🟠","🔴"], k=order.indexOf(sv), cols=["#a16207","#c2410c","#c0262d"]; const d=el("div",{style:"width:100%"});
+  const bar=el("div",{class:"sev"}); order.forEach((_,i)=>bar.appendChild(el("span",{style:i<=k?`background:${cols[k]}`:""}))); d.appendChild(el("div",{style:"font-size:13px;color:#6b7280;margin-bottom:4px"},"How serious: minor → important → serious")); d.appendChild(bar); return d; }
 function renderStory(p,box){ const L=sceneList(p); const sc=L[sceneIx]; const col=sc.c||"#1d4ed8";
   const card=el("div",{class:"card"}); card.innerHTML=`<div class="kicker" style="color:${col}">${sc.k}</div><div class="head${sc.h.length>90?" long":""}" style="color:${sc.c||"#111827"}">${gloss(sc.h)}</div>`;
   const g=el("div",{class:"scene"}); const vis=el("div",{class:"vis"});
-  if(sc.res) vis.appendChild(barchart(sc.res)); else if(sc.boxes){ const bx=el("div",{class:"boxes"});
+  let fig=null;
+  if(sc.math) vis.appendChild(mathVis(sc.math));
+  else if(sc.step!=null) vis.appendChild(pipeline(p,sc.step,col));
+  else if(sc.fig && (fig=figure(p,"Live figure from the 🧪 Try it tab, at default settings"))) vis.appendChild(fig);
+  else if(sc.res) vis.appendChild(barchart(sc.res)); else if(sc.boxes){ if(sc.sev) vis.appendChild(sevVis(sc.sev)); const bx=el("div",{class:"boxes"});
     sc.boxes.forEach((b,i)=>{const d=el("div",{class:"box",style:`border-color:${b[2]};opacity:0;animation:fin .5s ${.3+.6*i}s forwards`},`<b style="color:${b[2]}">${b[0].toUpperCase()}</b>${gloss(b[1])}`); bx.appendChild(d);}); vis.appendChild(bx);}
   else if(sc.k==="RESULTS") vis.appendChild(el("div",{style:"color:#6b7280;font-size:18px;text-align:center"},"📉<br>No headline numbers to plot"));
   else vis.appendChild(iconSvg(sc.icon,sc.k==="GOAL"?"#111827":col));
   const tx=el("div",{class:"txt",style:`border-color:${col}`}); sc.t.forEach((t,i)=>{ t.split(/(?<=[.;:])\s+(?=[A-Z0-9'"(])/).forEach((sen,j)=>tx.appendChild(el("p",{style:`animation-delay:${.2+.35*j}s`},gloss(sen.trim())))); });
+  if(fig&&sc.boxes){ const bx=el("div",{class:"boxes",style:"margin-top:8px"}); sc.boxes.forEach((b,i)=>bx.appendChild(el("div",{class:"box",style:`border-color:${b[2]};opacity:0;animation:fin .5s ${.6+.5*i}s forwards;font-size:15px`},`<b style="color:${b[2]}">${b[0].toUpperCase()}</b>${gloss(b[1])}`))); tx.appendChild(bx); }
   g.appendChild(vis); g.appendChild(tx); card.appendChild(g);
   const ctrl=el("div",{class:"ctrl"}); const prev=el("button",{class:"btn"},"← Back"), next=el("button",{class:"btn pri"},sceneIx===L.length-1?"Done ✓":"Next →"), auto=el("button",{class:"btn"},timer?"⏸ Pause":"▶ Autoplay");
   const dots=el("div",{class:"dots"}); L.forEach((s,i)=>{const d=el("span",{class:(i===sceneIx?"on ":"")+(/FLAW/.test(s.k)?"f":/FIX|MEANS/.test(s.k)?"x":""),title:s.k}); d.onclick=()=>{sceneIx=i;stop();render();}; dots.appendChild(d);});
@@ -153,7 +183,7 @@ function renderStory(p,box){ const L=sceneList(p); const sc=L[sceneIx]; const co
   box.appendChild(el("p",{class:"note"},`Read the full audit: ${p.auditdoc}. Paper: <a href="${p.url}" target="_blank" rel="noopener">${p.url}</a>`)); }
 function startAuto(L){ const tick=()=>{ timer=setTimeout(()=>{ if(sceneIx<L.length-1){sceneIx++;render();tick();} else {mark("story");stop();render();window.__videoDone=true;} },dwell(L[sceneIx])); }; timer=1; render(); clearTimeout(timer); tick(); }
 function stop(){ if(timer){clearTimeout(timer);timer=null;} }
-function mark(k,v=true){ store[cur]=store[cur]||{}; store[cur][k]=v; save(); }
+function mark(k,v=true){ if(SILENT) return; store[cur]=store[cur]||{}; store[cur][k]=v; save(); }
 
 // ---------- simulations (one per paper)
 const SIMS = {
@@ -423,11 +453,15 @@ function renderLab(box){ const card=el("div",{class:"card"}); card.innerHTML=`<d
     out.innerHTML=`${ov>0?"⚠️ The intervals overlap by <b>"+(100*ov).toFixed(0)+" points</b>: not clearly different.":"✓ The intervals don't overlap."}<br>If you saw <b>0 failures in ${N}</b>, the true failure rate could still be up to <b>${(100*up0).toFixed(1)}%</b> (95%).`; };
   [n,k1,k2].forEach(i=>i.addEventListener("input",draw)); draw(); box.appendChild(card); }
 
+// ---------- math tab
+function renderMath(p,box){ const card=el("div",{class:"card mathtab"}); card.appendChild(el("p",{class:"note",style:"margin-top:0"},"Each step: the equation, what every symbol means, and a worked example with the paper's numbers where they exist. 'Illustrative' marks made-up values that only show the idea."));
+  (p.math||[]).forEach((m,i)=>{ const d=el("div",{class:"step"}); d.appendChild(el("h3",{},`${i+1}. ${m.t}`)); d.appendChild(mathVis(m)); d.appendChild(el("p",{},gloss(m.say))); card.appendChild(d); });
+  if(!(p.math||[]).length) card.appendChild(el("p",{},"Math coming soon.")); box.appendChild(card); mark("math"); }
 // ---------- main render
 function render(){ renderNav(); if(VIDEO){ const p=DATA.papers.find(x=>x.slug===cur); $("header h1").textContent="📚 Paper review"; $("#ptxt").textContent=`Scene ${sceneIx+1} of ${sceneList(p).length}`; $("#pbar").style.width=(100*(sceneIx+1)/sceneList(p).length)+"%"; } const m=$("#main"); m.innerHTML=""; if(cur==="__lab"){ renderLab(m); return; }
   const p=DATA.papers.find(x=>x.slug===cur); m.appendChild(el("div",{style:"color:#6b7280;font-size:14px"},p.cite)); m.appendChild(el("h2",{style:"margin:2px 0 4px"},p.title));
-  const tabs=el("div",{class:"tabs"}); [["story","📖 Story"],["sim","🧪 Try it"],["quiz","✅ Quiz"]].forEach(([k,l])=>{const b=el("button",{class:tab===k?"on":""},l); b.onclick=()=>{tab=k;stop();render();}; tabs.appendChild(b);}); m.appendChild(tabs);
-  if(tab==="story") renderStory(p,m); else if(tab==="sim") renderSim(p,m); else renderQuiz(p,m); }
+  const tabs=el("div",{class:"tabs"}); [["story","📖 Story"],["math","📐 Math"],["sim","🧪 Try it"],["quiz","✅ Quiz"]].forEach(([k,l])=>{const b=el("button",{class:tab===k?"on":""},l); b.onclick=()=>{tab=k;stop();render();}; tabs.appendChild(b);}); m.appendChild(tabs);
+  if(tab==="story") renderStory(p,m); else if(tab==="math") renderMath(p,m); else if(tab==="sim") renderSim(p,m); else renderQuiz(p,m); }
 if(VIDEO){document.body.classList.add("video"); const p=DATA.papers.find(x=>x.slug===cur); const L=sceneList(p);
   window.__n=L.length; window.__dwell=L.map(dwell); window.__scene=i=>{sceneIx=i;render();};
   if(QS.has("frames")) render(); else startAuto(L);} else render();
