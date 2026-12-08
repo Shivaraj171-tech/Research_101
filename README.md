@@ -235,6 +235,7 @@ Venue targets and verified dates are in [docs/07](docs/07-venues-and-roadmap.md)
 | 🆚 | [**12 · Novelty check**](docs/12-novelty-check.md) | Full-text comparison with AURA-CVC, ACP-CBF, MCA-CQR, Guarding Force, dual-rate control, Geng et al. |
 | 🧪 | [**13 · Experiment protocol**](docs/13-experiment-protocol.md) | Stage-0 rig characterisation, logging schema, ROS 2 nodes, P1–P5 procedures and falsification criteria |
 | 🔧 | [**Stage 0 analysis**](stage0/) | Scripts that turn rig recordings into σ_F, the delay trace, k̂, sync offset, σₑ and c, and the collapse curve; synthetic self-test included |
+| 🔬 | [**15 · Paper post-mortems**](docs/15-paper-post-mortems.md) | Reviewer-grade teardown of the 8 closest competitors: claims vs evidence, hidden assumptions, flaws, fixes, and a self-audit of our own claims |
 | 🩹 | [**14 · sonata-groot corrections**](docs/14-sonata-groot-corrections.md) | 14 fixes for the RSS report, with exact quotes and paste-in replacement text |
 | 📝 | [**Paper skeleton**](paper/main.pdf) | LaTeX draft of the four results with proofs ([`paper/`](paper/)) |
 | 🇮🇳 | [**IndiaAI proposal draft**](proposal/indiaai-research-section.md) | Research section with placeholders for the scheme's specifics |
