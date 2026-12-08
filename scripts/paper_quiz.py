@@ -1,0 +1,86 @@
+"""Quiz questions (3 per paper) and glossary for the interactive explainer page.
+Each question: (question, [options], index_of_correct, explanation)."""
+
+QUIZ = {
+    "aura-cvc": [
+        ("How does AURA-CVC decide which vessel is the vein?", ["Doppler flow direction", "Which vessel's area shrinks more when the probe presses from 5 to 10 N", "A CNN trained on labelled veins", "The vessel closer to the skin"], 1,
+         "They ramp the force and label the cluster with the larger area change as the vein."),
+        ("They report 0 failures in 10 runs. What failure rate can they rule out at 95% confidence?", ["Anything above 0%", "Anything above about 10%", "Anything above about 26%", "Anything above 50%"], 2,
+         "With 0/10, the one-sided 95% upper bound is 1 − 0.05^(1/10) ≈ 25.9%. Try it in the stats lab."),
+        ("What would you measure to trust the vein/artery step on its own?", ["Needle insertion time", "Labelling accuracy over many sites and phantoms, with a confusion matrix", "Depth-camera resolution", "Robot joint speed"], 1,
+         "The labelling step is never scored separately; our Thm 3 also says how many presses that needs."),
+    ],
+    "guarding-force": [
+        ("What does the guarantee need that the paper never gives a value for?", ["The robot's mass", "A bound β on the second derivative of the stiffness mismatch", "The camera frame rate", "The QP solver tolerance"], 1,
+         "Without β the margin σ(t) cannot be computed as the theory requires."),
+        ("What do the experiments report?", ["Peak forces with CIs over 20 trials", "Plots only: no peak-force numbers, trial counts or variance", "A clinical study", "A comparison with five baselines"], 1,
+         "A guarantee paper should show the guaranteed quantity numerically."),
+        ("How does our Thm 4 differ?", ["It ignores uncertainty", "It calibrates the margin online with ACI and includes command staleness (delay)", "It needs a known β too, and nothing else", "It works only in simulation"], 1,
+         "We still assume a bound r̄ (A4), but on a one-step error we can measure in Stage 0."),
+    ],
+    "acp-cbf": [
+        ("What kind of guarantee does ACP-CBF actually prove?", ["Every step is safe with probability 1 − α", "The average over a window of H steps of the safety probability is at least 1 − α − p", "No collision ever", "Safety only for Gaussian noise"], 1,
+         "It is time-averaged; with small H the slack p is large."),
+        ("Which number would test the theory directly?", ["Run time", "Realised violation frequency compared with α", "Path length", "Number of robots"], 1,
+         "The paper never reports it. Our P5 does."),
+        ("Why use adaptive conformal prediction at all?", ["It is faster", "Its long-run coverage holds without exchangeable (i.i.d.) data", "It needs no data", "It removes all noise"], 1,
+         "Closed-loop control changes the data distribution, so exchangeability fails."),
+    ],
+    "mca-cqr": [
+        ("What is new in MCA-CQR compared with MCA?", ["A quadrotor", "Asymmetric (quantile-regression) error bands", "A real robot", "A neural policy"], 1,
+         "CQR allows a lopsided band."),
+        ("On success rate, how does MCA-CQR compare with plain MCA?", ["Much better", "Both 100%", "Worse", "Not reported"], 1,
+         "Both reach 100%, so success does not show CQR's added value."),
+        ("What evidence supports 'less conservative'?", ["Shorter paths", "Lower control effort", "Only a smaller worst-case min h", "Faster solve times"], 2,
+         "A smaller margin is not the same as better task performance."),
+    ],
+    "geng-force-seg": [
+        ("How are key frames chosen?", ["The first and last frames", "Frames of minimum and maximum force over the whole video", "Random frames", "Frames chosen by a clinician"], 1,
+         "That uses future frames."),
+        ("Why does that matter for a robot?", ["It is too slow", "It is not causal: live control cannot see the future", "It needs a GPU", "It changes the force"], 1,
+         "A causal version would use the running min and max so far."),
+        ("What split problem might inflate their numbers?", ["Too much test data", "Frames from the same video in training and validation", "Wrong loss function", "Too many backbones"], 1,
+         "The split is not stated as per subject or per video."),
+    ],
+    "dual-rate": [
+        ("How do they get the contact force?", ["A 6-axis F/T sensor", "Estimated from joint torques (about 0.41 N RMS error)", "From the image", "They don't use force"], 1,
+         "No F/T sensor on the Kinova."),
+        ("Why is 0.41 N a problem?", ["It is too small to matter", "The force budget is 0.5 N, so the error is almost the whole budget", "It is larger than 30 N", "It breaks the image loop"], 1,
+         "Results live in 'estimate space'."),
+        ("What should we copy from this paper?", ["The Kinova arm", "The paired ABBA design with paired-difference CIs and one ablation per component", "The gelatin phantom", "The 30 Hz image loop"], 1,
+         "It is the best-run statistics of the 8."),
+    ],
+    "robust-conformal-cbf": [
+        ("What problem do they identify?", ["Slow solvers", "Calibrating a conformal CBF policy changes the data it was calibrated on", "Sensor noise", "Too few robots"], 1,
+         "Policy-induced distribution shift."),
+        ("How does their shift constant grow with horizon T?", ["Linearly", "Not at all", "Exponentially, like e^(ΛT)", "Logarithmically"], 2,
+         "Try the slider: long contact tasks make it vacuous."),
+        ("Where does our ACI shield differ?", ["It adapts within the episode at every step, giving a frequency bound", "It recalibrates once per episode", "It needs i.i.d. data", "It ignores shift"], 0,
+         "Complementary: theirs is episodic and probabilistic, ours online and long-run."),
+    ],
+    "neck-world-model": [
+        ("At which horizon is their world model's prediction weakest?", ["20 s", "10 s", "0.5 s", "5 s"], 2,
+         "30% at 0.5 s, where control acts."),
+        ("Why might one frame be unable to tell which way the probe moved out of plane?", ["Speckle decorrelation is even in Δ: +Δ and −Δ look the same", "The frame rate is too low", "The image is too small", "The probe is curved"], 0,
+         "Our Prop 2: sign-blindness. Try the slider."),
+        ("What is missing for a neck application?", ["A world model", "A force / safety layer", "Goal planes", "A policy"], 1,
+         "Thm 4 is the natural safety layer."),
+    ],
+}
+
+GLOSSARY = {
+    "CBF": "Control barrier function: a function h(x) that is ≥ 0 in the safe set; the controller keeps it from going negative.",
+    "QP": "Quadratic program: the small optimisation solved every control step to pick the safe action closest to the nominal one.",
+    "conformal": "Conformal prediction: turns past prediction errors into an error radius with a coverage guarantee, without assuming a distribution.",
+    "ACI": "Adaptive conformal inference: updates the coverage level online so long-run miscoverage stays near α, even for non-i.i.d. data.",
+    "α": "Target miss (miscoverage) rate, e.g. α = 0.05 means the radius may be exceeded 5% of the time.",
+    "CI": "Confidence interval: the range of values consistent with the data at a stated confidence, e.g. 95%.",
+    "SPRT": "Sequential probability ratio test: keep sampling until the evidence crosses a threshold; optimal number of samples on average.",
+    "KL": "Kullback–Leibler divergence: how distinguishable two hypotheses are per sample; more KL means fewer samples needed.",
+    "mIoU": "Mean intersection over union: overlap between predicted and true segmentation, averaged over classes.",
+    "VLA": "Vision-language-action model: a policy that maps images and an instruction to robot actions.",
+    "speckle": "The grainy ultrasound texture produced by interference from many tiny scatterers.",
+    "ABBA": "A paired design: run A, B, B, A, ... so drift affects both conditions equally.",
+    "F/T sensor": "Force/torque sensor: measures the 6-axis wrench at the robot's wrist.",
+    "Wilson interval": "A confidence interval for a success rate that behaves well for small n and rates near 0% or 100%.",
+}

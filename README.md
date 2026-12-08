@@ -238,6 +238,7 @@ Venue targets and verified dates are in [docs/07](docs/07-venues-and-roadmap.md)
 | 🔬 | [**15 · Paper post-mortems**](docs/15-paper-post-mortems.md) | Reviewer-grade teardown of the 8 closest competitors: claims vs evidence, hidden assumptions, flaws, fixes, and a self-audit of our own claims |
 | 🔬 | [**16 · More post-mortems**](docs/16-post-mortems-must-read.md) | 25 more must-read papers audited the same way, plus 10 survey/news cards |
 | 🎬 | [**17 · Walkthrough scripts + animations**](docs/17-walkthrough-scripts.md) | Whiteboard animations and step-by-step scripts for 33 papers: what they did, the flaw, the fix |
+| 🧪 | [**Interactive explainers**](explainers/index.html) | Offline page: step-through story, sliders to try each idea, stats lab, quiz, glossary, progress (pilot: 8 competitor papers). Download and open in a browser; rebuild with `python3 scripts/build_explainer_page.py` |
 | 🩹 | [**14 · sonata-groot corrections**](docs/14-sonata-groot-corrections.md) | 14 fixes for the RSS report, with exact quotes and paste-in replacement text |
 | 📝 | [**Paper skeleton**](paper/main.pdf) | LaTeX draft of the four results with proofs ([`paper/`](paper/)) |
 | 🇮🇳 | [**IndiaAI proposal draft**](proposal/indiaai-research-section.md) | Research section with placeholders for the scheme's specifics |

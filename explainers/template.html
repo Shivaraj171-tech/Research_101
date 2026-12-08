@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paper explainers · PhD hub</title>
+<style>
+:root{--ink:#111827;--muted:#6b7280;--line:#e5e7eb;--bg:#f8fafc;--card:#fff;--blue:#1d4ed8;--red:#c0262d;--green:#15803d;--amber:#b45309;--grey:#9ca3af}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+header{background:#0f172a;color:#f8fafc;padding:12px 20px;display:flex;align-items:center;gap:16px;position:sticky;top:0;z-index:5}
+header h1{font-size:18px;margin:0;font-weight:700}header .sp{flex:1}
+.prog{width:180px;height:8px;background:#334155;border-radius:4px;overflow:hidden}.prog i{display:block;height:100%;background:#60a5fa;width:0}
+.layout{display:grid;grid-template-columns:290px 1fr;min-height:calc(100vh - 52px)}
+nav{border-right:1px solid var(--line);background:#fff;padding:12px;overflow:auto}
+nav button{display:block;width:100%;text-align:left;border:0;background:none;padding:10px 12px;border-radius:10px;cursor:pointer;font:inherit;color:inherit}
+nav button:hover{background:#f1f5f9}nav button.on{background:#e0e7ff}nav small{display:block;color:var(--muted);font-size:12px}
+.badges{float:right;font-size:12px;letter-spacing:2px}
+main{padding:20px 28px;max-width:1150px}
+.tabs{display:flex;gap:6px;margin:6px 0 16px;flex-wrap:wrap}.tabs button{border:1px solid var(--line);background:#fff;padding:8px 14px;border-radius:999px;cursor:pointer;font:inherit}
+.tabs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
+.scene{display:grid;grid-template-columns:1.1fr 1fr;gap:22px;min-height:380px}
+.kicker{font-size:13px;letter-spacing:3px;font-weight:700}.head{font-size:26px;font-weight:700;line-height:1.25;margin:4px 0 14px}
+.vis{background:var(--bg);border:1px solid var(--line);border-radius:14px;display:flex;align-items:center;justify-content:center;padding:12px;min-height:320px}
+.txt{border-left:4px solid var(--blue);padding-left:18px;font-size:19px}
+.txt p{margin:0 0 12px;opacity:0;transform:translateX(-8px);animation:fin .5s ease-out forwards}
+@keyframes fin{to{opacity:1;transform:none}}
+.draw path{stroke-dasharray:1;stroke-dashoffset:1;animation:dr 1.6s ease-out forwards}@keyframes dr{to{stroke-dashoffset:0}}
+.ctrl{display:flex;align-items:center;gap:10px;margin-top:16px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 14px;cursor:pointer;font:inherit}.btn.pri{background:var(--blue);color:#fff;border-color:var(--blue)}
+.dots{display:flex;gap:6px;flex:1;justify-content:center;flex-wrap:wrap}.dots span{width:11px;height:11px;border-radius:50%;border:2px solid var(--blue);cursor:pointer}
+.dots span.on{background:var(--blue)}.dots span.f{border-color:var(--red)}.dots span.f.on{background:var(--red)}.dots span.x{border-color:var(--green)}.dots span.x.on{background:var(--green)}
+.boxes{display:grid;gap:14px;width:100%}.box{background:#fff;border:2px solid var(--grey);border-radius:12px;padding:12px 16px}.box b{display:block;font-size:12px;letter-spacing:1.5px;margin-bottom:4px}
+.sim{display:grid;grid-template-columns:300px 1fr;gap:20px}.sl{margin-bottom:14px}.sl label{display:flex;justify-content:space-between;font-size:14px}.sl input{width:100%}
+.readout{background:var(--bg);border-radius:12px;padding:12px 14px;font-size:15px;margin-top:8px}.readout b{font-size:20px}
+.note{color:var(--muted);font-size:13px;margin-top:10px}
+svg text{font-family:inherit}
+.q{margin-bottom:18px}.q .opt{display:block;width:100%;text-align:left;margin:6px 0;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;cursor:pointer;font:inherit}
+.q .opt.ok{border-color:var(--green);background:#ecfdf5}.q .opt.no{border-color:var(--red);background:#fef2f2}.q .ex{font-size:14px;color:var(--muted);margin-top:4px}
+abbr.g{text-decoration:underline dotted var(--blue);text-underline-offset:3px;cursor:help;position:relative}
+#pop{position:fixed;max-width:320px;background:#0f172a;color:#f8fafc;font-size:14px;padding:10px 12px;border-radius:10px;display:none;z-index:20;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.legend{display:flex;gap:14px;font-size:13px;margin-top:6px;flex-wrap:wrap}.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.src{font-size:12px;color:var(--muted)}
+@media (max-width:820px){.layout{grid-template-columns:1fr}nav{border-right:0;border-bottom:1px solid var(--line);max-height:180px}.scene,.sim{grid-template-columns:1fr}main{padding:14px}.head{font-size:21px}.txt{font-size:17px}.prog{width:70px}header{padding:10px 14px;gap:10px}header h1{font-size:16px;white-space:nowrap}#ptxt{white-space:nowrap}}
+</style>
+</head>
+<body>
+<header><h1>📚 Paper explainers</h1><span class="sp"></span><span id="ptxt" style="font-size:13px;color:#cbd5e1"></span><div class="prog"><i id="pbar"></i></div></header>
+<div class="layout"><nav id="nav"></nav><main id="main"></main></div>
+<div id="pop"></div>
+<script>
+const DATA = __DATA__;
+const $ = (s, r=document) => r.querySelector(s);
+const el = (t, a={}, h="") => { const e=document.createElement(t); for (const k in a) e.setAttribute(k,a[k]); e.innerHTML=h; return e; };
+const NS="http://www.w3.org/2000/svg";
+const C={them:"#1d4ed8",base:"#9ca3af",warn:"#c0262d"};
+const store = JSON.parse(localStorage.getItem("explainers")||"{}");
+const save = () => { localStorage.setItem("explainers", JSON.stringify(store)); renderNav(); };
+let cur = DATA.papers[0].slug, tab="story", sceneIx=0, timer=null;
+
+// ---------- glossary
+const terms = Object.keys(DATA.glossary).sort((a,b)=>b.length-a.length);
+function gloss(s){ let out=s.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+  for (const t of terms){ const re=new RegExp("(^|[^\\w>])("+t.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+")(?=[^\\w<]|$)");
+    out=out.replace(re,(m,a,b)=>a+'<abbr class="g" data-t="'+t+'">'+b+'</abbr>'); } return out; }
+document.addEventListener("click",e=>{const p=$("#pop"); const a=e.target.closest("abbr.g");
+  if(a){p.textContent=DATA.glossary[a.dataset.t]; const r=a.getBoundingClientRect(); p.style.display="block";
+    p.style.left=Math.min(r.left, innerWidth-340)+"px"; p.style.top=(r.bottom+8)+"px"; e.stopPropagation();} else p.style.display="none";});
+
+// ---------- nav and progress
+function renderNav(){ const n=$("#nav"); n.innerHTML="";
+  let done=0, total=DATA.papers.length*3;
+  for (const p of DATA.papers){ const s=store[p.slug]||{}; done+=(s.story?1:0)+(s.sim?1:0)+(s.quiz!=null?1:0);
+    const b=el("button",{class:p.slug===cur?"on":""},`<span class="badges">${s.story?"📖":"·"}${s.sim?"🧪":"·"}${s.quiz!=null?"✅":"·"}</span>${p.title}<small>${p.cite}</small>`);
+    b.onclick=()=>{cur=p.slug;sceneIx=0;render();}; n.appendChild(b); }
+  const lab=el("button",{class:cur==="__lab"?"on":""},"📊 Stats lab<small>Confidence intervals, small n, comparing two rates</small>");
+  lab.onclick=()=>{cur="__lab";render();}; n.appendChild(lab);
+  $("#pbar").style.width=(100*done/total)+"%"; $("#ptxt").textContent=`${done}/${total} done`; }
+
+// ---------- small SVG helpers
+function svg(w,h){const s=document.createElementNS(NS,"svg"); s.setAttribute("viewBox",`0 0 ${w} ${h}`); s.style.width="100%"; s.style.maxHeight="420px"; return s;}
+function add(s,t,a,txt){const e=document.createElementNS(NS,t); for(const k in a) e.setAttribute(k,a[k]); if(txt!=null) e.textContent=txt; s.appendChild(e); return e;}
+function lineplot(s,{x0=60,y0=20,w=420,h=230,xs,series,xl="",yl="",xmin,xmax,ymin,ymax,refs=[],marks=[],logy=false}){
+  const tf=v=>logy?Math.log10(Math.max(v,1e-9)):v;
+  const X=v=>x0+(v-xmin)/(xmax-xmin)*w, Y=v=>y0+h-(tf(v)-tf(ymin))/(tf(ymax)-tf(ymin))*h;
+  add(s,"path",{d:`M${x0} ${y0} V${y0+h} H${x0+w}`,stroke:"#111827",fill:"none","stroke-width":1.5});
+  for(let i=0;i<=4;i++){const v=xmin+(xmax-xmin)*i/4; add(s,"text",{x:X(v),y:y0+h+18,"font-size":12,"text-anchor":"middle",fill:"#6b7280"},+v.toPrecision(3));}
+  for(let i=0;i<=4;i++){const v=logy?10**(tf(ymin)+(tf(ymax)-tf(ymin))*i/4):ymin+(ymax-ymin)*i/4; add(s,"text",{x:x0-6,y:Y(v)+4,"font-size":12,"text-anchor":"end",fill:"#6b7280"},+v.toPrecision(2));}
+  add(s,"text",{x:x0+w/2,y:y0+h+38,"font-size":13,"text-anchor":"middle"},xl); add(s,"text",{x:14,y:y0+h/2,"font-size":13,"text-anchor":"middle",transform:`rotate(-90 14 ${y0+h/2})`},yl);
+  for(const r of refs){ if(r.y!=null){add(s,"line",{x1:x0,x2:x0+w,y1:Y(r.y),y2:Y(r.y),stroke:r.c||"#b45309","stroke-dasharray":"6 4","stroke-width":2}); add(s,"text",{x:x0+w-4,y:Y(r.y)-6,"font-size":12,"text-anchor":"end",fill:r.c||"#b45309"},r.label);}
+    if(r.band){add(s,"rect",{x:x0,width:w,y:Y(r.band[1]),height:Math.max(0,Y(r.band[0])-Y(r.band[1])),fill:r.c||"#fde68a",opacity:.45});}
+    if(r.x!=null){add(s,"line",{y1:y0,y2:y0+h,x1:X(r.x),x2:X(r.x),stroke:r.c||"#b45309","stroke-dasharray":"6 4","stroke-width":2}); add(s,"text",{x:X(r.x)+4,y:y0+14,"font-size":12,fill:r.c||"#b45309"},r.label);} }
+  for(const se of series){ const d=se.xs.map((v,i)=>`${i?"L":"M"}${X(v).toFixed(1)} ${Y(Math.min(Math.max(se.ys[i],ymin),ymax)).toFixed(1)}`).join(" ");
+    add(s,"path",{d,stroke:se.c,fill:"none","stroke-width":se.w||2.5,"stroke-dasharray":se.dash||""}); }
+  for(const m of marks) add(s,"circle",{cx:X(m.x),cy:Y(Math.min(Math.max(m.y,ymin),ymax)),r:6,fill:m.c||"#1d4ed8"});
+  return {X,Y}; }
+function slider(box,id,label,min,max,step,val,fmt=v=>v){ const d=el("div",{class:"sl"},`<label><span>${label}</span><b id="${id}v"></b></label><input type="range" id="${id}" min="${min}" max="${max}" step="${step}" value="${val}">`);
+  box.appendChild(d); const i=$("#"+id,d), o=$("#"+id+"v",d); const upd=()=>o.textContent=fmt(+i.value); upd(); i.addEventListener("input",upd); return i; }
+const rnd=(seed=>()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646;})(7);
+const gauss=()=>{let u=0,v=0;while(!u)u=rnd();while(!v)v=rnd();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);};
+
+// ---------- story
+function sceneList(p){ const L=[{k:"GOAL",h:"What they want to do",t:[p.goal],icon:"target"}];
+  p.scenes.forEach((s,i)=>L.push({k:`STEP ${i+1} OF 4`,h:s[1],t:[s[2]],icon:s[0]}));
+  L.push({k:"RESULTS",h:"What they found",t:[p.results?p.results.takeaway:p.nonum],res:p.results});
+  L.push({k:"FLAW",h:p.flaw[0],t:[p.flaw[1]],boxes:[["What they claim",p.claim,"#6b7280"],["What the evidence shows",p.flaw[0],"#c0262d"]],c:"#c0262d"});
+  L.push({k:"FIX",h:p.fix[0],t:[p.fix[1]],boxes:[["Fix for the paper",p.paperfix,"#111827"],["Try it yourself","Open the 🧪 Try it tab to move the sliders and see the effect, then check yourself in ✅ Quiz.","#6b7280"]],c:"#15803d"});
+  return L; }
+function barchart(r){ const s=svg(560,360); const vals=r.bars.map(b=>b[1]).concat(r.ref?[r.ref[0]]:[]);
+  const vmax=Math.max(...vals,0)*1.15||1, vmin=Math.min(r.ymin??0,...vals,0); const x0=50,y0=40,w=480,h=230;
+  const Y=v=>y0+h-(v-vmin)/(vmax-vmin)*h; add(s,"text",{x:x0,y:22,"font-size":15,"font-weight":600},r.title+(r.unit?` (${r.unit})`:""));
+  add(s,"path",{d:`M${x0} ${y0} V${y0+h} M${x0} ${Y(0)} H${x0+w}`,stroke:"#111827",fill:"none","stroke-width":1.5});
+  const slot=w/r.bars.length, bw=Math.min(70,slot*.6);
+  r.bars.forEach((b,i)=>{const cx=x0+slot*(i+.5), v=b[1], top=v>=0?Y(v):Y(0), hh=Math.abs(Y(v)-Y(0));
+    const rect=add(s,"rect",{x:cx-bw/2,y:top,width:bw,height:Math.max(hh,1.5),rx:4,fill:C[b[2]]}); rect.style.transformBox="fill-box"; rect.style.transformOrigin=v>=0?"bottom":"top";
+    rect.animate([{transform:"scaleY(0)"},{transform:"scaleY(1)"}],{duration:700,delay:150*i,easing:"cubic-bezier(.2,.8,.2,1)",fill:"backwards"});
+    add(s,"title",{},`${b[0]}: ${b[1]}`).parentNode; rect.appendChild(add(s,"title",{},`${b[0]}: ${b[1]} ${r.unit}`));
+    add(s,"text",{x:cx,y:v>=0?top-6:top+hh+16,"font-size":14,"font-weight":700,"text-anchor":"middle",fill:b[2]==="base"?"#6b7280":C[b[2]]},b[1]);
+    b[0].match(/.{1,14}(\s|$)/g).slice(0,3).forEach((ln,j)=>add(s,"text",{x:cx,y:y0+h+18+j*15,"font-size":12,"text-anchor":"middle"},ln.trim())); });
+  if(r.ref){add(s,"line",{x1:x0,x2:x0+w,y1:Y(r.ref[0]),y2:Y(r.ref[0]),stroke:"#b45309","stroke-dasharray":"6 4","stroke-width":2});}
+  const wrap=el("div"); wrap.appendChild(s);
+  const kinds=[...new Set(r.bars.map(b=>b[2]))]; const lg=el("div",{class:"legend"});
+  kinds.forEach(k=>lg.appendChild(el("span",{},`<i style="background:${C[k]}"></i>${{them:"their method",base:"baseline / comparison",warn:"the problem number"}[k]}`)));
+  if(r.ref) lg.appendChild(el("span",{style:"color:#b45309"},`- - ${r.ref[1]}`));
+  wrap.appendChild(lg); wrap.appendChild(el("div",{class:"src"},`Redrawn from the paper's reported numbers: ${r.source}. Hover a bar for its value.`)); return wrap; }
+function iconSvg(key,color){ const s=svg(100,70); s.style.maxWidth="320px"; s.classList.add("draw");
+  const p=add(s,"path",{d:DATA.icons[key],fill:"none",stroke:color,"stroke-width":1.6,"stroke-linecap":"round","stroke-linejoin":"round",pathLength:1}); return s; }
+function renderStory(p,box){ const L=sceneList(p); const sc=L[sceneIx]; const col=sc.c||"#1d4ed8";
+  const card=el("div",{class:"card"}); card.innerHTML=`<div class="kicker" style="color:${col}">${sc.k}</div><div class="head" style="color:${sc.c||"#111827"}">${gloss(sc.h)}</div>`;
+  const g=el("div",{class:"scene"}); const vis=el("div",{class:"vis"});
+  if(sc.res) vis.appendChild(barchart(sc.res)); else if(sc.boxes){ const bx=el("div",{class:"boxes"});
+    sc.boxes.forEach((b,i)=>{const d=el("div",{class:"box",style:`border-color:${b[2]};opacity:0;animation:fin .5s ${.3+.6*i}s forwards`},`<b style="color:${b[2]}">${b[0].toUpperCase()}</b>${gloss(b[1])}`); bx.appendChild(d);}); vis.appendChild(bx);}
+  else if(sc.k==="RESULTS") vis.appendChild(el("div",{style:"color:#6b7280;font-size:18px;text-align:center"},"📉<br>No headline numbers to plot"));
+  else vis.appendChild(iconSvg(sc.icon,sc.k==="GOAL"?"#111827":col));
+  const tx=el("div",{class:"txt",style:`border-color:${col}`}); sc.t.forEach((t,i)=>{ (t.match(/[^.;]+[.;]?/g)||[t]).forEach((sen,j)=>tx.appendChild(el("p",{style:`animation-delay:${.2+.35*j}s`},gloss(sen.trim())))); });
+  g.appendChild(vis); g.appendChild(tx); card.appendChild(g);
+  const ctrl=el("div",{class:"ctrl"}); const prev=el("button",{class:"btn"},"← Back"), next=el("button",{class:"btn pri"},sceneIx===L.length-1?"Done ✓":"Next →"), auto=el("button",{class:"btn"},timer?"⏸ Pause":"▶ Autoplay");
+  const dots=el("div",{class:"dots"}); L.forEach((s,i)=>{const d=el("span",{class:(i===sceneIx?"on ":"")+(s.k==="FLAW"?"f":s.k==="FIX"?"x":""),title:s.k}); d.onclick=()=>{sceneIx=i;stop();render();}; dots.appendChild(d);});
+  prev.onclick=()=>{if(sceneIx>0){sceneIx--;stop();render();}}; next.onclick=()=>{ if(sceneIx<L.length-1){sceneIx++;render();} else {mark("story");stop();tab="sim";render();} };
+  auto.onclick=()=>{ if(timer){stop();render();} else {timer=setInterval(()=>{ if(sceneIx<L.length-1){sceneIx++;render();} else {mark("story");stop();render();}},7000); render();} };
+  ctrl.append(prev,dots,auto,next); card.appendChild(ctrl); box.appendChild(card);
+  box.appendChild(el("p",{class:"note"},`Read the full audit: ${p.auditdoc}. Paper: <a href="${p.url}" target="_blank" rel="noopener">${p.url}</a>`)); }
+function stop(){ if(timer){clearInterval(timer);timer=null;} }
+function mark(k,v=true){ store[cur]=store[cur]||{}; store[cur][k]=v; save(); }
+
+// ---------- simulations (one per paper)
+const SIMS = {
+ "aura-cvc": (L,R)=>{ L.innerHTML="<p>Press harder and watch the vein collapse while the artery stays round. The readout uses <b>our Thm 3</b> to say how many presses you'd need to tell them apart.</p>";
+   const f=slider(L,"f","Peak force f₀+Δ (N)",5,15,.5,10), fv=slider(L,"fv","Vein collapse scale f_v (N)",1,6,.5,2.5), sa=slider(L,"sa","Area noise σ_A (mm²)",.2,3,.1,1), ep=slider(L,"ep","Allowed error ε",.01,.2,.01,.05);
+   const out=el("div",{class:"readout"}); L.appendChild(out); L.appendChild(el("div",{class:"note"},"Illustrative values: A_v⁰ = 12 mm², A_∞ = 1 mm², artery 10 mm², f₀ = 5 N. The 5→10 N ramp is AURA-CVC's; the bound is ours (docs/09, Thm 3)."));
+   const draw=()=>{ R.innerHTML=""; const A0=12,Ai=1,Aa=10, F=+f.value, FV=+fv.value, s=+sa.value, e=+ep.value;
+     const Av=x=>Ai+(A0-Ai)*Math.exp(-x/FV); const s1=svg(560,200); const rA=Math.sqrt(Aa/Math.PI)*14, a=Math.sqrt(Av(F)/Math.PI)*14;
+     add(s1,"text",{x:10,y:20,"font-size":14,"font-weight":600},`Cross-section at ${F} N`); add(s1,"path",{d:"M10 60 Q280 40 550 60",stroke:"#111827",fill:"none","stroke-width":2});
+     add(s1,"circle",{cx:180,cy:125,r:rA,fill:"#fecaca",stroke:"#c0262d","stroke-width":2}); add(s1,"text",{x:180,y:195,"text-anchor":"middle","font-size":13},"artery (stays round)");
+     const sq=Math.max(.12,Av(F)/A0); add(s1,"ellipse",{cx:380,cy:125,rx:Math.sqrt(A0/Math.PI)*14/Math.sqrt(sq),ry:Math.sqrt(A0/Math.PI)*14*sq,fill:"#bfdbfe",stroke:"#1d4ed8","stroke-width":2});
+     add(s1,"text",{x:380,y:195,"text-anchor":"middle","font-size":13},`vein: ${Av(F).toFixed(1)} mm²`); R.appendChild(s1);
+     const s2=svg(560,300); const xs=[...Array(61).keys()].map(i=>i/4);
+     lineplot(s2,{xs,series:[{xs,ys:xs.map(Av),c:"#1d4ed8"},{xs,ys:xs.map(()=>Aa),c:"#c0262d",dash:"5 4"}],xl:"probe force (N)",yl:"lumen area (mm²)",xmin:0,xmax:15,ymin:0,ymax:13,refs:[{x:5,label:"f₀ = 5 N"}],marks:[{x:F,y:Av(F)}]}); R.appendChild(s2);
+     const mu=Av(5)-Av(F), KL=mu*mu/(4*s*s), n=KL>0?(1-2*e)*Math.log((1-e)/e)/KL:Infinity;
+     out.innerHTML=`Area change from 5 N: <b>${mu.toFixed(2)} mm²</b><br>Information per press KL = μ²/4σ² = <b>${KL.toFixed(2)}</b><br>Presses needed (lower bound): <b>${isFinite(n)?Math.max(n,0).toFixed(2):"∞"}</b>`; mark("sim"); };
+   [f,fv,sa,ep].forEach(i=>i.addEventListener("input",draw)); draw(); },
+ "guarding-force": (L,R)=>{ L.innerHTML="<p>A robot pushes into a spring. The barrier uses a <b>prior stiffness of 200 N/m</b>; the true stiffness may differ. The margin depends on the bound β the paper never quantifies.</p>";
+   const k=slider(L,"k","True stiffness k (N/m)",100,1200,50,600), beta=slider(L,"b","Assumed bound β (margin)",0,3,.1,.3), l=slider(L,"l","Barrier gain l",1,20,1,8);
+   const out=el("div",{class:"readout"}); L.appendChild(out); L.appendChild(el("div",{class:"note"},"Simplified 1-D model for intuition (not the paper's exact equations): observer with a lag, margin σ = β, limit 5 N."));
+   const draw=()=>{ R.innerHTML=""; const K=+k.value,B=+beta.value,Lg=+l.value, kp=200, Fm=5, dt=.002, vn=.03; let x=0,dh=0,ts=[],Fs=[],viol=0,peak=0;
+     for(let i=0;i<1500;i++){ const F=Math.max(0,K*x), b=Fm-F; const dtrue=(K-kp)*vn; dh+=dt*15*(dtrue-dh);
+       let v=Math.min(vn,(Lg*b-dh-B)/kp); x+=v*dt; const Fn=Math.max(0,K*x); if(Fn>Fm+1e-6)viol++; peak=Math.max(peak,Fn); if(i%10==0){ts.push(i*dt);Fs.push(Fn);} }
+     const s=svg(560,320); lineplot(s,{xs:ts,series:[{xs:ts,ys:Fs,c:"#1d4ed8"}],xl:"time (s)",yl:"contact force (N)",xmin:0,xmax:3,ymin:0,ymax:Math.max(7,peak*1.1),refs:[{y:5,label:"force limit 5 N",c:"#c0262d"}]}); R.appendChild(s);
+     out.innerHTML=`Peak force: <b>${peak.toFixed(2)} N</b><br>Steps above the limit: <b>${viol}</b> of 1500<br>${viol?"⚠️ The margin was too small for this stiffness mismatch.":"✓ Safe here, but only because β happened to be large enough."}`; mark("sim"); };
+   [k,beta,l].forEach(i=>i.addEventListener("input",draw)); draw(); },
+ "acp-cbf": (L,R)=>{ L.innerHTML="<p>Adaptive conformal inference tracks a target miss rate α. The guarantee holds <b>on average over H steps</b>, with slack that shrinks only as H grows. The noise triples halfway through.</p>";
+   const a=slider(L,"a","Target α",.01,.2,.01,.05), eta=slider(L,"eta","Step size η",.001,.05,.001,.01), H=slider(L,"H","Window H (steps)",8,2000,8,200);
+   const out=el("div",{class:"readout"}); L.appendChild(out);
+   const draw=()=>{ R.innerHTML=""; const A=+a.value,E=+eta.value,Hh=+H.value, T=4000; let at=A, res=[], miss=[];
+     for(let t=0;t<T;t++){ const sc=t<T/2?1:3; const r=Math.abs(gauss()*sc); res.push(r); }
+     const q=(arr,p)=>{const s=[...arr].sort((x,y)=>x-y); return s[Math.min(s.length-1,Math.max(0,Math.floor(p*s.length)))];};
+     for(let t=50;t<T;t++){ const hist=res.slice(Math.max(0,t-200),t); const rad=at<=0?Infinity:at>=1?0:q(hist,1-at); const err=res[t]>rad?1:0; miss.push(err); at+=E*(A-err); }
+     const xs=[],ys=[]; for(let t=Hh;t<=miss.length;t+=Math.max(1,Math.floor(Hh/4))){ const w=miss.slice(t-Hh,t); xs.push(t); ys.push(w.reduce((p,c)=>p+c,0)/Hh); }
+     const slack=(Math.max(A,1-A)+E)/(E*Hh); const s=svg(560,320);
+     lineplot(s,{xs,series:[{xs,ys,c:"#1d4ed8"}],xl:"time step",yl:`miss rate over last H`,xmin:0,xmax:miss.length,ymin:0,ymax:Math.max(.3,A*3),refs:[{band:[Math.max(0,A-slack),A+slack]},{y:A,label:`target α = ${A}`},{x:T/2-50,label:"noise ×3"}]}); R.appendChild(s);
+     out.innerHTML=`Guaranteed band: α ± <b>${slack.toFixed(3)}</b> (shaded)<br>Realised overall miss rate: <b>${(miss.reduce((p,c)=>p+c,0)/miss.length).toFixed(3)}</b><br>${slack>A?"With this H the band is wider than α itself: the guarantee says little.":"Larger H: tighter band."}`; mark("sim"); };
+   [a,eta,H].forEach(i=>i.addEventListener("input",draw)); draw(); },
+ "mca-cqr": (L,R)=>{ L.innerHTML="<p>When prediction errors are skewed, a symmetric band wastes margin on the side that never happens. Quantile regression gives a lopsided band. For contact force only the <b>upper</b> edge matters (our A4).</p>";
+   const sk=slider(L,"sk","Skew of the error",0,2,.1,1), cov=slider(L,"cov","Coverage 1 − α",.8,.99,.01,.9);
+   const out=el("div",{class:"readout"}); L.appendChild(out);
+   const draw=()=>{ R.innerHTML=""; const S=+sk.value,Cv=+cov.value; const e=[]; for(let i=0;i<4000;i++){ const g=gauss(); e.push(S>0?(Math.exp(S*g)-Math.exp(S*S/2))/Math.max(S,.3):g);} e.sort((a,b)=>a-b);
+     const q=p=>e[Math.min(e.length-1,Math.floor(p*e.length))]; const lo=q((1-Cv)/2),hi=q((1+Cv)/2); const ab=[...e].map(Math.abs).sort((a,b)=>a-b); const sym=ab[Math.floor(Cv*ab.length)];
+     const bins=40,mn=q(.005),mx=q(.995),hs=Array(bins).fill(0); e.forEach(v=>{const b=Math.floor((v-mn)/(mx-mn)*bins); if(b>=0&&b<bins)hs[b]++;});
+     const xs=hs.map((_,i)=>mn+(i+.5)*(mx-mn)/bins); const s=svg(560,320);
+     lineplot(s,{xs,series:[{xs,ys:hs,c:"#111827"}],xl:"prediction error",yl:"count",xmin:mn,xmax:mx,ymin:0,ymax:Math.max(...hs)*1.15,refs:[{x:-sym,label:"sym",c:"#9ca3af"},{x:sym,label:"symmetric",c:"#9ca3af"},{x:lo,label:"CQR low",c:"#1d4ed8"},{x:hi,label:"CQR high",c:"#1d4ed8"}]}); R.appendChild(s);
+     out.innerHTML=`Symmetric band: ±<b>${sym.toFixed(2)}</b> (width ${(2*sym).toFixed(2)})<br>Asymmetric band: [<b>${lo.toFixed(2)}</b>, <b>${hi.toFixed(2)}</b>] (width ${(hi-lo).toFixed(2)})<br>Upper margin saved: <b>${(sym-hi).toFixed(2)}</b>`; mark("sim"); };
+   [sk,cov].forEach(i=>i.addEventListener("input",draw)); draw(); },
+ "geng-force-seg": (L,R)=>{ L.innerHTML="<p>Slide through the video. The paper's key frames are the min and max force over the <b>whole</b> video, so early on they point into the future. A causal rule uses only what has happened so far.</p>";
+   const t=slider(L,"t","Current frame",0,199,1,40); const out=el("div",{class:"readout"}); L.appendChild(out);
+   const Fv=[...Array(200).keys()].map(i=>3+2.5*Math.sin(i/22)+1.5*Math.sin(i/7+1)+ (i>120?2:0));
+   const draw=()=>{ R.innerHTML=""; const T=+t.value; const gmin=Fv.indexOf(Math.min(...Fv)), gmax=Fv.indexOf(Math.max(...Fv)); const past=Fv.slice(0,T+1); const cmin=past.indexOf(Math.min(...past)), cmax=past.indexOf(Math.max(...past));
+     const xs=[...Array(200).keys()]; const s=svg(560,320);
+     lineplot(s,{xs,series:[{xs,ys:Fv,c:"#9ca3af"},{xs:xs.slice(0,T+1),ys:past,c:"#111827"}],xl:"frame",yl:"probe force (N)",xmin:0,xmax:199,ymin:0,ymax:10,refs:[{x:T,label:"now",c:"#111827"}],
+       marks:[{x:gmin,y:Fv[gmin],c:gmin>T?"#c0262d":"#1d4ed8"},{x:gmax,y:Fv[gmax],c:gmax>T?"#c0262d":"#1d4ed8"},{x:cmin,y:Fv[cmin],c:"#15803d"},{x:cmax,y:Fv[cmax],c:"#15803d"}]}); R.appendChild(s);
+     const fut=(gmin>T)+(gmax>T); out.innerHTML=`Paper's key frames: ${gmin} and ${gmax} ${fut?`<br>⚠️ <b>${fut}</b> of them are in the future at frame ${T}`:"<br>✓ both in the past now"}<br><span style="color:#15803d">Causal key frames: ${cmin} and ${cmax}</span>`; mark("sim"); };
+   t.addEventListener("input",draw); draw(); },
+ "dual-rate": (L,R)=>{ L.innerHTML="<p>Tilting the probe changes the contact force. The paper caps the tilt rate so the force excursion over 100 ms stays inside a <b>0.5 N budget</b>. But their force <b>estimate</b> has 0.41 N error.</p>";
+   const w=slider(L,"w","Tilt rate ω (rad/s)",0,.4,.01,.15), g=slider(L,"g","Tilt-to-force gain (N/rad)",10,40,1,26), er=slider(L,"er","Force-estimate error (N, RMS)",0,.6,.01,.41);
+   const out=el("div",{class:"readout"}); L.appendChild(out); L.appendChild(el("div",{class:"note"},"Simplified: excursion ≈ gain × ω × 0.1 s, ignoring the force loop's rejection credit that the paper adds."));
+   const draw=()=>{ R.innerHTML=""; const W=+w.value,G=+g.value,E=+er.value, Th=.1; const ws=[...Array(41).keys()].map(i=>i/100); const s=svg(560,320);
+     lineplot(s,{xs:ws,series:[{xs:ws,ys:ws.map(x=>G*x*Th),c:"#1d4ed8"}],xl:"tilt rate ω (rad/s)",yl:"force excursion (N)",xmin:0,xmax:.4,ymin:0,ymax:1.6,refs:[{band:[Math.max(0,.5-E),.5+E],c:"#fecaca"},{y:.5,label:"0.5 N budget",c:"#c0262d"}],marks:[{x:W,y:G*W*Th}]}); R.appendChild(s);
+     const cap=.5/(G*Th); out.innerHTML=`Excursion at ω: <b>${(G*W*Th).toFixed(2)} N</b><br>Rate cap ω* = budget / (g·T): <b>${cap.toFixed(2)} rad/s</b><br>Shaded red: inside the estimator's error, you can't tell if you're within budget.`; mark("sim"); };
+   [w,g,er].forEach(i=>i.addEventListener("input",draw)); draw(); },
+ "robust-conformal-cbf": (L,R)=>{ L.innerHTML="<p>Their shift constant β_T contains <b>e^(ΛT) − 1</b>. Drag the horizon toward a 60-second contact task and watch it explode (log scale).</p>";
+   const lam=slider(L,"lam","Growth rate Λ (1/s)",.1,2,.1,.5), T=slider(L,"T","Horizon T (s)",1,60,1,5); const out=el("div",{class:"readout"}); L.appendChild(out);
+   L.appendChild(el("div",{class:"note"},"Lipschitz constants set to 1 for illustration; their maze used T = 12 s."));
+   const draw=()=>{ R.innerHTML=""; const Lm=+lam.value,TT=+T.value; const b=t=>1+2*(1/Lm)*(Math.exp(Lm*t)-1); const ts=[...Array(120).keys()].map(i=>.5+i*.5); const s=svg(560,320);
+     lineplot(s,{xs:ts,series:[{xs:ts,ys:ts.map(b),c:"#c0262d"}],xl:"horizon T (s)",yl:"β_T (log scale)",xmin:0,xmax:60,ymin:1,ymax:1e12,logy:true,refs:[{x:12,label:"their maze",c:"#6b7280"}],marks:[{x:TT,y:b(TT)}]}); R.appendChild(s);
+     out.innerHTML=`β_T at T = ${TT} s: <b>${b(TT).toExponential(2)}</b><br>Our ACI shield has no horizon constant: its slack shrinks like 1/K.`; mark("sim"); };
+   [lam,T].forEach(i=>i.addEventListener("input",draw)); draw(); },
+ "neck-world-model": (L,R)=>{ L.innerHTML="<p>Speckle correlation depends only on |Δ|, so moving the probe up or down by the same amount looks identical (<b>our Prop 2</b>). A known two-sided dither ±d breaks the tie.</p>";
+   const D=slider(L,"D","Out-of-plane offset Δ (σₑ units)",-3,3,.05,.8), d=slider(L,"d","Dither amplitude d (σₑ)",.1,2,.05,.6); const out=el("div",{class:"readout"}); L.appendChild(out);
+   const draw=()=>{ R.innerHTML=""; const x=+D.value,dd=+d.value, rho=v=>Math.exp(-v*v/2); const xs=[...Array(121).keys()].map(i=>-3+i*.05);
+     const s=svg(560,300); lineplot(s,{xs,series:[{xs,ys:xs.map(rho),c:"#111827"},{xs,ys:xs.map(v=>rho(v+dd)-rho(v-dd)),c:"#1d4ed8",dash:"6 4"}],xl:"offset Δ (or e)",yl:"correlation",xmin:-3,xmax:3,ymin:-1,ymax:1.05,marks:[{x:x,y:rho(x),c:"#c0262d"},{x:-x,y:rho(-x),c:"#c0262d"},{x:x,y:rho(x+dd)-rho(x-dd),c:"#1d4ed8"}]}); R.appendChild(s);
+     const diff=rho(x+dd)-rho(x-dd); out.innerHTML=`ρ(+Δ) = <b>${rho(x).toFixed(3)}</b>, ρ(−Δ) = <b>${rho(-x).toFixed(3)}</b> → identical: sign is invisible<br><span style="color:#1d4ed8">With dither: ρ(e+d) − ρ(e−d) = <b>${diff.toFixed(3)}</b> → sign(e) = ${diff<0?"+":diff>0?"−":"?"}</span>`; mark("sim"); };
+   [D,d].forEach(i=>i.addEventListener("input",draw)); draw(); },
+};
+function renderSim(p,box){ const card=el("div",{class:"card"}); const g=el("div",{class:"sim"}); const L=el("div"), R=el("div"); g.append(L,R); card.appendChild(g); box.appendChild(card);
+  if(SIMS[p.slug]) SIMS[p.slug](L,R); else L.textContent="Simulation coming soon for this paper."; }
+
+// ---------- quiz
+function renderQuiz(p,box){ const card=el("div",{class:"card"}); const qs=DATA.quiz[p.slug]||[]; let answered=0,score=0;
+  qs.forEach((q,qi)=>{ const d=el("div",{class:"q"},`<b>${qi+1}. ${gloss(q[0])}</b>`); q[1].forEach((o,oi)=>{ const b=el("button",{class:"opt"},gloss(o));
+      b.onclick=()=>{ if(d.dataset.done)return; d.dataset.done=1; answered++; if(oi===q[2]){b.classList.add("ok");score++;} else {b.classList.add("no"); d.querySelectorAll(".opt")[q[2]].classList.add("ok");}
+        d.appendChild(el("div",{class:"ex"},gloss(q[3]))); if(answered===qs.length){ mark("quiz",score); card.appendChild(el("div",{class:"readout"},`Score: <b>${score}/${qs.length}</b>`)); } }; d.appendChild(b); }); card.appendChild(d); });
+  if(!qs.length) card.textContent="Quiz coming soon."; box.appendChild(card); }
+
+// ---------- stats lab
+function wilson(k,n,z=1.96){ if(!n)return[0,1]; const p=k/n,d=1+z*z/n,c=(p+z*z/(2*n))/d,h=z*Math.sqrt(p*(1-p)/n+z*z/(4*n*n))/d; return[Math.max(0,c-h),Math.min(1,c+h)]; }
+function renderLab(box){ const card=el("div",{class:"card"}); card.innerHTML=`<div class="kicker" style="color:#1d4ed8">STATS LAB</div><div class="head">How sure can you be from n trials?</div>
+  <p>Drag the sliders. The bars show each success rate with its 95% <abbr class="g" data-t="Wilson interval">Wilson interval</abbr>. If two intervals overlap a lot, the data can't separate the methods.</p>`;
+  const g=el("div",{class:"sim"}); const L=el("div"),R=el("div"); g.append(L,R); card.appendChild(g);
+  const n=slider(L,"n","Trials per method (n)",5,300,1,20), k1=slider(L,"k1","Successes, method A",0,300,1,14), k2=slider(L,"k2","Successes, method B",0,300,1,8);
+  const pre=el("div",{class:"ctrl"}); [["VIDP pulley 14/20 vs 8/20",20,14,8],["AURA-CVC 10/10",10,10,10],["Same rates, n = 200",200,140,80]].forEach(([lab,N,a,b])=>{const bt=el("button",{class:"btn"},lab); bt.onclick=()=>{n.value=N;k1.value=a;k2.value=b;[n,k1,k2].forEach(i=>i.dispatchEvent(new Event("input")));}; pre.appendChild(bt);}); L.appendChild(pre);
+  const out=el("div",{class:"readout"}); L.appendChild(out);
+  const draw=()=>{ const N=+n.value; k1.max=N;k2.max=N; const a=Math.min(+k1.value,N),b=Math.min(+k2.value,N); const A=wilson(a,N),B=wilson(b,N); R.innerHTML=""; const s=svg(560,260);
+    [[`A: ${a}/${N}`,a/N,A,"#1d4ed8",70],[`B: ${b}/${N}`,b/N,B,"#9ca3af",160]].forEach(([lab,p,ci,c,y])=>{ const X=v=>60+v*460; add(s,"line",{x1:X(ci[0]),x2:X(ci[1]),y1:y,y2:y,stroke:c,"stroke-width":10,"stroke-linecap":"round",opacity:.45}); add(s,"circle",{cx:X(p),cy:y,r:9,fill:c}); add(s,"text",{x:60,y:y-16,"font-size":14,"font-weight":600},`${lab} = ${(100*p).toFixed(0)}%  (95% CI ${(100*ci[0]).toFixed(0)}–${(100*ci[1]).toFixed(0)}%)`); });
+    add(s,"path",{d:"M60 220 H520",stroke:"#111827"}); [0,.25,.5,.75,1].forEach(v=>add(s,"text",{x:60+v*460,y:240,"font-size":12,"text-anchor":"middle",fill:"#6b7280"},(v*100)+"%")); R.appendChild(s);
+    const ov=Math.max(0,Math.min(A[1],B[1])-Math.max(A[0],B[0])); const up0=1-Math.pow(.05,1/N);
+    out.innerHTML=`${ov>0?"⚠️ The intervals overlap by <b>"+(100*ov).toFixed(0)+" points</b>: not clearly different.":"✓ The intervals don't overlap."}<br>If you saw <b>0 failures in ${N}</b>, the true failure rate could still be up to <b>${(100*up0).toFixed(1)}%</b> (95%).`; };
+  [n,k1,k2].forEach(i=>i.addEventListener("input",draw)); draw(); box.appendChild(card); }
+
+// ---------- main render
+function render(){ renderNav(); const m=$("#main"); m.innerHTML=""; if(cur==="__lab"){ renderLab(m); return; }
+  const p=DATA.papers.find(x=>x.slug===cur); m.appendChild(el("div",{style:"color:#6b7280;font-size:14px"},p.cite)); m.appendChild(el("h2",{style:"margin:2px 0 4px"},p.title));
+  const tabs=el("div",{class:"tabs"}); [["story","📖 Story"],["sim","🧪 Try it"],["quiz","✅ Quiz"]].forEach(([k,l])=>{const b=el("button",{class:tab===k?"on":""},l); b.onclick=()=>{tab=k;stop();render();}; tabs.appendChild(b);}); m.appendChild(tabs);
+  if(tab==="story") renderStory(p,m); else if(tab==="sim") renderSim(p,m); else renderQuiz(p,m); }
+render();
+</script>
+</body>
+</html>
