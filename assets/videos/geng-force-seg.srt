@@ -1,0 +1,56 @@
+1
+00:00:00,000 --> 00:00:10,513
+Tell arteries from veins in ultrasound better by using the probe force as an extra input.
+
+2
+00:00:10,563 --> 00:00:11,212
+Mus-V:
+
+3
+00:00:11,262 --> 00:00:22,638
+3,114 images from 105 carotid and femoral videos, each frame paired with the probe's 6-axis force.
+
+4
+00:00:22,688 --> 00:00:35,700
+Key frames are the frames of minimum and maximum force over the whole video, so the vein looks most open and most squashed.
+
+5
+00:00:35,750 --> 00:00:48,138
+A force-guided attention block weights the two key frames by the current force and feeds them to a UNet-type network.
+
+6
+00:00:48,188 --> 00:00:59,950
+On the validation split the force-guided versions gain 1.2 to 2.8 mIoU; there is no separate test set.
+
+7
+00:01:00,000 --> 00:01:10,200
+Gains of 1.2–2.8 points, with no seeds or test set, so they may be within run-to-run noise.
+
+8
+00:01:10,250 --> 00:01:15,479
+F_t is the probe force at frame t and T is the last frame.
+
+9
+00:01:15,529 --> 00:01:22,944
+Picking min/max force over the whole video needs frames that haven't happened yet.
+
+10
+00:01:22,994 --> 00:01:27,950
+A robot running live can only use frames up to now (τ).
+
+11
+00:01:28,000 --> 00:01:35,617
+P_c is the predicted mask for class c (artery, vein, background) and G_c the ground truth.
+
+12
+00:01:35,667 --> 00:01:42,263
+A 1–3 point mIoU gain is small; without seeds we don't know run-to-run spread.
+
+13
+00:01:42,313 --> 00:02:02,825
+Choosing key frames over the full video is not causal, so it cannot run live on a robot; the split may mix frames of one video.
+
+14
+00:02:02,875 --> 00:02:24,825
+We choose the compression on purpose under the safety constraint and test sequentially with a stopping rule, which is causal.
+

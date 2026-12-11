@@ -1,0 +1,32 @@
+1
+00:00:00,000 --> 00:00:08,638
+Navigate a probe to standard spine views with reinforcement learning.
+
+2
+00:00:08,688 --> 00:00:17,950
+Deep Q-learning on 4-frame inputs over 5 degrees of freedom.
+
+3
+00:00:18,000 --> 00:00:26,950
+Error more than doubles on unseen people, and navigation is in replayed volumes.
+
+4
+00:00:27,000 --> 00:00:39,700
+Q(s,a) estimates the future reward of probe move a in state s; r is the reward (shadow-aware here), γ the discount and α the learning rate.
+
+5
+00:00:39,750 --> 00:00:44,299
+Evaluation is simulated;
+
+6
+00:00:44,349 --> 00:00:57,138
+10 of 51 volumes excluded without criteria; young healthy men only.
+
+7
+00:00:57,188 --> 00:01:08,918
+For us: offline replay is not closed loop, same caution as the sonata-groot report.
+
+8
+00:01:08,968 --> 00:01:19,138
+Offline replay inflates results; our P-tests run closed loop on the rig.
+

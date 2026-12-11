@@ -1,0 +1,76 @@
+1
+00:00:00,000 --> 00:00:09,263
+Measure how fragile VLAs are to camera, robot, language and scene changes.
+
+2
+00:00:09,313 --> 00:00:17,950
+Controlled perturbations along seven dimensions of LIBERO tasks.
+
+3
+00:00:18,000 --> 00:00:25,700
+Ten models are run under each perturbation.
+
+4
+00:00:25,750 --> 00:00:35,325
+Camera viewpoint and robot initial state are the most damaging.
+
+5
+00:00:35,375 --> 00:00:44,325
+Fine-tuning on generated data raises one model from 67.9 to 79.5.
+
+6
+00:00:44,375 --> 00:00:51,763
+Moving the camera almost completely breaks the policy.
+
+7
+00:00:51,813 --> 00:01:02,638
+A gap this large is clear even with modest episode counts; the statistical issue is not this number.
+
+8
+00:01:02,688 --> 00:01:15,075
+Fine-tuning and testing on the same perturbation generator measures how well the model learned that generator, not robustness to new changes.
+
+9
+00:01:15,125 --> 00:01:32,200
+Read each claim, then ask: what evidence would I need to believe it? The next scenes check that evidence.
+
+10
+00:01:32,250 --> 00:01:51,825
+Blank-instruction and compositional tests used only OpenVLA-OFT; fine-tuned and tested on the same perturbation generators.
+
+11
+00:01:51,875 --> 00:01:59,645
+A result from one model is evidence about that model.
+
+12
+00:01:59,695 --> 00:02:11,450
+Saying 'models ignore language' in general needs the test run on all ten models.
+
+13
+00:02:11,500 --> 00:02:23,426
+Fine-tuning and testing on data from the same perturbation generators rewards learning those generators.
+
+14
+00:02:23,476 --> 00:02:30,450
+A held-out generator would show whether robustness transfers.
+
+15
+00:02:30,500 --> 00:02:48,825
+A small mismatch (79.5 vs 79.6) is minor but should be corrected so the numbers can be traced.
+
+16
+00:02:48,875 --> 00:03:06,575
+Each fix answers one of the flaws: more trials and intervals for small samples, a matched baseline for a confounded comparison, a stated assumption for a missing condition.
+
+17
+00:03:06,625 --> 00:03:07,602
+For us:
+
+18
+00:03:07,652 --> 00:03:17,135
+Area 7 issue 8 (language) needs a proper test, not an assumption.
+
+19
+00:03:17,185 --> 00:03:28,575
+Evidence for the RSS paper's open language question (Area 7, issues 8 and 13).
+

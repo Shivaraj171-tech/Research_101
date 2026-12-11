@@ -1,0 +1,104 @@
+1
+00:00:00,000 --> 00:00:09,888
+Limit contact force anywhere along a soft robot's body, not only at the tip.
+
+2
+00:00:09,938 --> 00:00:22,013
+A piecewise-constant-strain soft robot can touch obstacles anywhere along its body, not only at the tip.
+
+3
+00:00:22,063 --> 00:00:33,825
+They smooth the separating-axis test with log-sum-exp so it is differentiable and conservative, giving a barrier on clearance.
+
+4
+00:00:33,875 --> 00:00:46,263
+High-order CBF constraints bound contact force from ISO/TS 15066 limits while CLFs pull towards the goal, in one QP.
+
+5
+00:00:46,313 --> 00:00:58,700
+Demonstrated in planar simulation only; the smoothed test runs faster than the earlier smooth version at most sizes.
+
+6
+00:00:58,750 --> 00:01:09,263
+At N = 8 the plain test is faster than the new smooth one, despite the 'faster' headline.
+
+7
+00:01:09,313 --> 00:01:17,402
+h is the signed clearance (negative means inside the obstacle) and r the safety radius.
+
+8
+00:01:17,452 --> 00:01:24,513
+Squaring makes b positive both far outside (h ≥ r) and deep inside (h ≤ −r).
+
+9
+00:01:24,563 --> 00:01:35,075
+The signed version is negative whenever the robot is closer than r or inside the object.
+
+10
+00:01:35,125 --> 00:01:47,151
+When the input appears only in the second derivative of b, the condition is chained twice. α₁, α₂ are increasing functions with α(0) = 0.
+
+11
+00:01:47,201 --> 00:01:53,763
+The chain protects b ≥ 0, so if b itself is wrong the whole chain is wrong.
+
+12
+00:01:53,813 --> 00:02:06,200
+At N = 8 their new test (DCSAT) takes 0.023 ms vs 0.007 ms for plain SAT: about 3.3 times slower, not faster.
+
+13
+00:02:06,250 --> 00:02:24,575
+Read each claim, then ask: what evidence would I need to believe it? The next scenes check that evidence.
+
+14
+00:02:24,625 --> 00:02:46,575
+b = h squared minus r squared is non-negative when h is very negative, so penetrated states pass; one plot shows the containment barrier violated.
+
+15
+00:02:46,625 --> 00:02:50,342
+A barrier must be negative in unsafe states.
+
+16
+00:02:50,392 --> 00:03:01,984
+Squaring h removes the sign: if the robot is already deep inside an obstacle (h very negative), h² is large and the barrier says 'safe'.
+
+17
+00:03:02,034 --> 00:03:08,575
+A safety certificate that approves penetration fails exactly when it matters.
+
+18
+00:03:08,625 --> 00:03:17,247
+A control barrier function exists to guarantee the safe set is never left (forward invariance).
+
+19
+00:03:17,297 --> 00:03:30,575
+A plot that shows a violation means either the assumptions failed or the implementation differs from the theory, and the paper needs to say which.
+
+20
+00:03:30,625 --> 00:03:44,068
+Normalised plots hide the force scale, so a reader cannot check whether the force limit (taken from a safety standard) was met in newtons.
+
+21
+00:03:44,118 --> 00:03:52,575
+Without trial counts or variance, one good run cannot be told apart from a typical run.
+
+22
+00:03:52,625 --> 00:04:07,885
+The headline says the new distance test is faster, but the paper's own table shows the old one is faster at some sizes.
+
+23
+00:04:07,935 --> 00:04:14,575
+A speed claim should state the range where it holds.
+
+24
+00:04:14,625 --> 00:04:33,888
+Each fix answers one of the flaws: more trials and intervals for small samples, a matched baseline for a confounded comparison, a stated assumption for a missing condition.
+
+25
+00:04:33,938 --> 00:04:45,664
+Use a signed barrier, report absolute forces and trial counts, and test on hardware; our shield acts on a measured force, not a geometric proxy.
+
+26
+00:04:45,714 --> 00:04:55,888
+Shows force-limit CBFs are active in soft robotics; none of it handles delay or measured-force uncertainty, which Thm 4 does.
+

@@ -1,0 +1,76 @@
+1
+00:00:00,000 --> 00:00:11,138
+Stop a robot pressing too hard on soft or unknown surfaces, as an add-on to any compliant controller.
+
+2
+00:00:11,188 --> 00:00:27,013
+Contact force is modelled as stiffness times penetration, using a prior stiffness of 200 N/m and a prior rest position; the mismatch is lumped into one uncertainty term.
+
+3
+00:00:27,063 --> 00:00:33,834
+A second-order observer estimates the lumped uncertainty from the force sensor.
+
+4
+00:00:33,884 --> 00:00:41,950
+Its error is bounded only if the second derivative of the mismatch is bounded by a known beta.
+
+5
+00:00:42,000 --> 00:00:56,263
+A control barrier function on (force limit minus force) is added as a QP constraint on top of an admittance controller, acting as a safety patch.
+
+6
+00:00:56,313 --> 00:01:05,589
+Experiments on a UR3e with springs, sponges and their combinations, under 3 to 9 N limits.
+
+7
+00:01:05,639 --> 00:01:08,388
+Results are shown as plots.
+
+8
+00:01:08,438 --> 00:01:18,325
+No quantitative results: the paper shows plots only, with no peak forces, trial counts or variance.
+
+9
+00:01:18,375 --> 00:01:24,913
+F is contact force, x the tool position, x₀ the surface rest position.
+
+10
+00:01:24,963 --> 00:01:34,513
+The controller uses a prior stiffness k̂; everything it gets wrong is lumped into one mismatch term d.
+
+11
+00:01:34,563 --> 00:01:38,663
+h is positive while force is under the limit.
+
+12
+00:01:38,713 --> 00:01:53,513
+The CBF condition lets force rise only as fast as l times the remaining room, so it can approach the limit but not cross it (if the condition can always be met).
+
+13
+00:01:53,563 --> 00:01:58,248
+The QP needs ḋ, but only an observer estimate is available.
+
+14
+00:01:58,298 --> 00:02:05,551
+Its error is bounded by some e(β) only if the mismatch's second derivative is bounded by β.
+
+15
+00:02:05,601 --> 00:02:09,804
+Schematic form: the exact expression is in the paper.
+
+16
+00:02:09,854 --> 00:02:14,700
+No β value is reported, so the margin e(β) cannot be checked.
+
+17
+00:02:14,750 --> 00:02:36,700
+The margin depends on beta, but no value is reported; the experiments give no peak forces, no trial counts and no variance, and delay is not analysed.
+
+18
+00:02:36,750 --> 00:02:49,563
+We replace the assumed beta with an online conformal radius and add the staleness of the policy's commands.
+
+19
+00:02:49,613 --> 00:02:58,700
+Our own A4 is also an assumed bound, so we measure it in Stage 0 and say so.
+

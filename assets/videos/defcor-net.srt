@@ -1,0 +1,92 @@
+1
+00:00:00,000 --> 00:00:08,950
+Undo the tissue squashing caused by probe pressure, in real time.
+
+2
+00:00:09,000 --> 00:00:19,200
+Palpation sequences on forearms and upper arms, 72 image sets.
+
+3
+00:00:19,250 --> 00:00:31,013
+RAFT optical flow between a near-zero-force frame and a compressed frame is used as ground truth.
+
+4
+00:00:31,063 --> 00:00:41,575
+A U-Net predicts a stiffness map; displacement is modelled as quadratic in force.
+
+5
+00:00:41,625 --> 00:00:50,263
+Corrected images match the uncompressed anatomy much better.
+
+6
+00:00:50,313 --> 00:00:58,638
+A large improvement, but the 'truth' is itself an optical-flow estimate.
+
+7
+00:00:58,688 --> 00:01:06,370
+d is tissue displacement under probe force f; the quadratic term captures stiffening/softening.
+
+8
+00:01:06,420 --> 00:01:12,638
+The network predicts a stiffness map that sets a and b per pixel (schematic).
+
+9
+00:01:12,688 --> 00:01:21,013
+Overlap between prediction P and ground truth G, from 0 to 1.
+
+10
+00:01:21,063 --> 00:01:29,455
+If Dice 14.3 ± 20.9 were normal, a quarter of values would be negative, which is impossible.
+
+11
+00:01:29,505 --> 00:01:36,888
+So the distribution is skewed, and a median with an interval describes it better.
+
+12
+00:01:36,938 --> 00:01:51,513
+Read each claim, then ask: what evidence would I need to believe it? The next scenes check that evidence.
+
+13
+00:01:51,563 --> 00:02:12,075
+RAFT is used as truth without independent displacement measurement, and Dice 14.3 ± 20.9 shows a skewed metric.
+
+14
+00:02:12,125 --> 00:02:24,659
+If 'truth' comes from an optical-flow estimate, errors in that estimate become part of the target.
+
+15
+00:02:24,709 --> 00:02:33,263
+The network can then match RAFT rather than the real tissue motion.
+
+16
+00:02:33,313 --> 00:02:49,607
+With six volunteers, frames from the same person in training and test sets make the test easier than a new patient would be.
+
+17
+00:02:49,657 --> 00:02:53,825
+A per-subject split avoids that.
+
+18
+00:02:53,875 --> 00:03:10,720
+When the standard deviation is larger than the mean for a bounded score like Dice, the distribution is skewed, and the mean alone misleads.
+
+19
+00:03:10,770 --> 00:03:15,825
+Medians with intervals describe it better.
+
+20
+00:03:15,875 --> 00:03:32,013
+Each fix answers one of the flaws: more trials and intervals for small samples, a matched baseline for a confounded comparison, a stated assumption for a missing condition.
+
+21
+00:03:32,063 --> 00:03:32,815
+For us:
+
+22
+00:03:32,865 --> 00:03:44,158
+Thm 3's lumen area under force needs a measured, not estimated, reference (Stage 0 collapse curve).
+
+23
+00:03:44,208 --> 00:03:54,013
+Force-dependent deformation model; compare with our A_v(f) = A∞ + (A₀ − A∞)e^{−f/f_v}.
+

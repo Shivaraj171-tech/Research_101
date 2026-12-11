@@ -1,0 +1,36 @@
+1
+00:00:00,000 --> 00:00:11,138
+Stop a robot pressing too hard on soft or unknown surfaces, as an add-on to any compliant controller.
+
+2
+00:00:11,188 --> 00:00:17,959
+A second-order observer estimates the lumped uncertainty from the force sensor.
+
+3
+00:00:18,009 --> 00:00:26,075
+Its error is bounded only if the second derivative of the mismatch is bounded by a known beta.
+
+4
+00:00:26,125 --> 00:00:36,013
+No quantitative results: the paper shows plots only, with no peak forces, trial counts or variance.
+
+5
+00:00:36,063 --> 00:00:42,600
+F is contact force, x the tool position, x₀ the surface rest position.
+
+6
+00:00:42,650 --> 00:00:52,200
+The controller uses a prior stiffness k̂; everything it gets wrong is lumped into one mismatch term d.
+
+7
+00:00:52,250 --> 00:01:14,200
+The margin depends on beta, but no value is reported; the experiments give no peak forces, no trial counts and no variance, and delay is not analysed.
+
+8
+00:01:14,250 --> 00:01:27,063
+We replace the assumed beta with an online conformal radius and add the staleness of the policy's commands.
+
+9
+00:01:27,113 --> 00:01:36,200
+Our own A4 is also an assumed bound, so we measure it in Stage 0 and say so.
+

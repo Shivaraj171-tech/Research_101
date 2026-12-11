@@ -1,0 +1,32 @@
+1
+00:00:00,000 --> 00:00:10,200
+Learn when a robot should be soft or stiff from demonstrations, without a force sensor.
+
+2
+00:00:10,250 --> 00:00:21,075
+Demonstrations are clustered; directions with large variance are mapped to low stiffness.
+
+3
+00:00:21,125 --> 00:00:31,638
+With 20 rollouts, 70% vs 40% has overlapping 95% CIs (48–85% vs 22–61%), and peg-in-hole is a tie.
+
+4
+00:00:31,688 --> 00:00:38,615
+p̂ is the observed success rate and n the number of rollouts.
+
+5
+00:00:38,665 --> 00:00:43,763
+The Wilson interval behaves well for small n.
+
+6
+00:00:43,813 --> 00:01:05,763
+Pulley 14/20 has a 95% interval of 48–85%, and 8/20 has 22–61%; peg-in-hole shows no gain, yet the abstract says 'significantly'.
+
+7
+00:01:05,813 --> 00:01:15,753
+Report forces on failed trials too and test significance; our P5 uses paired designs with CIs.
+
+8
+00:01:15,803 --> 00:01:27,763
+A chunked generative policy that sets stiffness but has no force guarantee: exactly the policy class Thm 4 wraps.
+

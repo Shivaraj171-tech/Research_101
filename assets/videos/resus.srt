@@ -1,0 +1,80 @@
+1
+00:00:00,000 --> 00:00:08,638
+Create more vessel-segmentation training data by reslicing 3-D ultrasound volumes.
+
+2
+00:00:08,688 --> 00:00:19,513
+A robot-held probe scans a gel phantom and eight anaesthetised pigs with tracked poses.
+
+3
+00:00:19,563 --> 00:00:29,763
+Volumes are resliced at ±30 degrees to create new training images.
+
+4
+00:00:29,813 --> 00:00:37,825
+Leave-one-pig-out training of a U-Net segmenter.
+
+5
+00:00:37,875 --> 00:00:46,513
+RESUS beats no augmentation, ImageNet pretraining and standard augmentation on average.
+
+6
+00:00:46,563 --> 00:00:56,450
+Best on average, but not on every pig, and the table's counts do not add up.
+
+7
+00:00:56,500 --> 00:01:08,575
+A slice at angle θ through a vessel of radius r gives an ellipse whose long semi-axis is r/cos θ.
+
+8
+00:01:08,625 --> 00:01:18,200
+The '+8%, +5%, +23%' gains match absolute IoU differences (percentage points), not relative percentages.
+
+9
+00:01:18,250 --> 00:01:27,200
+The per-pig counts in Table II don't sum to the stated total.
+
+10
+00:01:27,250 --> 00:01:42,138
+Read each claim, then ask: what evidence would I need to believe it? The next scenes check that evidence.
+
+11
+00:01:42,188 --> 00:01:49,715
+The per-pig n sum to 8,678, not 14,207;
+
+12
+00:01:49,765 --> 00:02:01,763
+RESUS trails on pigs 2, 5 and 6, yet 'consistently surpasses'.
+
+13
+00:02:01,813 --> 00:02:15,871
+If per-pig counts sum to 8,678 but the text says 14,207, readers cannot tell which data were used.
+
+14
+00:02:15,921 --> 00:02:22,638
+Counts must add up for results to be checkable.
+
+15
+00:02:22,688 --> 00:02:35,074
+'Consistently surpasses' is contradicted if the method loses on three of eight pigs.
+
+16
+00:02:35,124 --> 00:02:40,700
+The fair claim is 'better on average'.
+
+17
+00:02:40,750 --> 00:02:56,575
+Unlabelled p-values cannot be matched to comparisons, and missing SDs prevent judging spread.
+
+18
+00:02:56,625 --> 00:03:12,450
+Each fix answers one of the flaws: more trials and intervals for small samples, a matched baseline for a confounded comparison, a stated assumption for a missing condition.
+
+19
+00:03:12,500 --> 00:03:24,896
+For us: reslicing is a cheap way to probe Prop 2's elevational decorrelation from recorded volumes.
+
+20
+00:03:24,946 --> 00:03:34,450
+Leave-one-subject-out is the right split; copy it for any learned component.
+

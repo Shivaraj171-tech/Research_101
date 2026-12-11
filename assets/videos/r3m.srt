@@ -1,0 +1,96 @@
+1
+00:00:00,000 --> 00:00:08,950
+Build one reusable visual encoder for robot learning from human videos.
+
+2
+00:00:09,000 --> 00:00:17,950
+A ResNet-50 is pretrained on Ego4D egocentric video.
+
+3
+00:00:18,000 --> 00:00:27,888
+Losses pull nearby frames together, align video with language, and keep features sparse.
+
+4
+00:00:27,938 --> 00:00:39,388
+The encoder is frozen and policies are trained by imitation on 12 simulated and 5 real tasks.
+
+5
+00:00:39,438 --> 00:00:49,638
+Beats CLIP and MoCo in simulation and on a small real-robot study.
+
+6
+00:00:49,688 --> 00:00:59,263
+R3M wins in simulation; best checkpoints were chosen on the evaluation score, which is optimistic.
+
+7
+00:00:59,313 --> 00:01:05,409
+K checkpoints with the same true success p, each scored on n episodes.
+
+8
+00:01:05,459 --> 00:01:13,575
+Reporting the best one adds the expected maximum of K standard normals Z_j times the noise σ.
+
+9
+00:01:13,625 --> 00:01:22,575
+The text says removing L1 costs about 2%; the table shows 3.0 points.
+
+10
+00:01:22,625 --> 00:01:40,325
+Read each claim, then ask: what evidence would I need to believe it? The next scenes check that evidence.
+
+11
+00:01:40,375 --> 00:02:02,325
+Model selection on the evaluation score is optimistic, and real-world results have no variance and one baseline.
+
+12
+00:02:02,375 --> 00:02:12,797
+Choosing the best checkpoint by its evaluation score and then reporting that score picks the luckiest result.
+
+13
+00:02:12,847 --> 00:02:24,325
+This 'winner's curse' biases the number upward; selection should use a separate validation set or a fixed training step.
+
+14
+00:02:24,375 --> 00:02:36,794
+A frozen encoder answers 'is this a good off-the-shelf feature?', not 'is this better than fine-tuning?'.
+
+15
+00:02:36,844 --> 00:02:43,325
+Without a fine-tuning arm, the second question is open.
+
+16
+00:02:43,375 --> 00:02:53,239
+The text says about 2% and the table shows 3.0 points.
+
+17
+00:02:53,289 --> 00:03:03,888
+Small, but the table should win and the text should match.
+
+18
+00:03:03,938 --> 00:03:14,636
+With n = 10 per task, a single success changes the rate by 10 points.
+
+19
+00:03:14,686 --> 00:03:24,450
+No variance and one baseline make the real-robot evidence weak.
+
+20
+00:03:24,500 --> 00:03:41,263
+Each fix answers one of the flaws: more trials and intervals for small samples, a matched baseline for a confounded comparison, a stated assumption for a missing condition.
+
+21
+00:03:41,313 --> 00:03:48,596
+Encoder swaps change representation, not observability;
+
+22
+00:03:48,646 --> 00:03:51,929
+P1 tests that on our rig.
+
+23
+00:03:51,979 --> 00:03:56,863
+The canonical 'better encoder' paper;
+
+24
+00:03:56,913 --> 00:04:03,263
+Prop 1 states when a better encoder cannot help.
+

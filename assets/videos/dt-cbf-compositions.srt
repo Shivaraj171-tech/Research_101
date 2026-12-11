@@ -1,0 +1,116 @@
+1
+00:00:00,000 --> 00:00:09,575
+Make discrete-time barrier functions solvable as QPs and combine safe sets with logic.
+
+2
+00:00:09,625 --> 00:00:21,388
+They define a discrete-time barrier condition and prove it is necessary and sufficient for controlled invariance.
+
+3
+00:00:21,438 --> 00:00:37,888
+For systems where part of the state does not depend on the input, a 'partially control-affine' barrier makes the constraint affine in the control, so a QP can solve it.
+
+4
+00:00:37,938 --> 00:00:47,825
+Logical compositions of safe sets are encoded as mixed-integer constraints.
+
+5
+00:00:47,875 --> 00:00:57,450
+The method is demonstrated in simulation on lane keeping and obstacle avoidance.
+
+6
+00:00:57,500 --> 00:01:05,825
+Results section not visible in our read; no numbers were extracted.
+
+7
+00:01:05,875 --> 00:01:09,405
+h(x) ≥ 0 defines the safe set.
+
+8
+00:01:09,455 --> 00:01:17,638
+Each step, h may shrink by at most a fraction γ of its current value.
+
+9
+00:01:17,688 --> 00:01:27,642
+Apply the condition k times: h stays above a positive multiple of its start, so it never goes negative.
+
+10
+00:01:27,692 --> 00:01:32,888
+This only works if a valid input exists at every step.
+
+11
+00:01:32,938 --> 00:01:35,942
+U is the set of allowed inputs.
+
+12
+00:01:35,992 --> 00:01:46,384
+If U is not compact the best input may not exist, and if the constraint is not convex in u it is not a QP.
+
+13
+00:01:46,434 --> 00:01:50,325
+The paper needs these conditions stated.
+
+14
+00:01:50,375 --> 00:01:54,827
+A drift w pushes toward the wall at x = 1.
+
+15
+00:01:54,877 --> 00:01:59,543
+A safe input must push back at least w − γh.
+
+16
+00:01:59,593 --> 00:02:10,262
+With |u| ≤ u_max this is impossible at the wall (h = 0) whenever w > u_max, so a fallback is needed.
+
+17
+00:02:10,313 --> 00:02:31,450
+Read each claim, then ask: what evidence would I need to believe it? The next scenes check that evidence.
+
+18
+00:02:31,500 --> 00:02:53,450
+The condition uses a supremum over inputs, which is not guaranteed to be attained unless the input set is compact, and the QP claim needs it convex.
+
+19
+00:02:53,500 --> 00:02:57,585
+A safety filter must always find an allowed input.
+
+20
+00:02:57,635 --> 00:03:07,758
+If the input set is open or unbounded, the best input may not exist, and if it is not convex the problem is no longer a QP.
+
+21
+00:03:07,808 --> 00:03:15,450
+So the 'always solvable as a QP' claim silently depends on assumptions the reader cannot see.
+
+22
+00:03:15,500 --> 00:03:20,799
+'Least restrictive' is a mathematical claim and needs a proof;
+
+23
+00:03:20,849 --> 00:03:25,803
+'tractable' is an engineering claim and needs solve times.
+
+24
+00:03:25,853 --> 00:03:37,450
+Mixed-integer programs can grow exponentially with the number of logical terms, so a reader cannot judge real-time use without numbers.
+
+25
+00:03:37,500 --> 00:03:43,718
+This is a limit of our reading, not a proven error.
+
+26
+00:03:43,768 --> 00:03:59,450
+It means we cannot say whether the simulations support the claims, so the paper should be cited for its theory, not its results.
+
+27
+00:03:59,500 --> 00:04:18,450
+Each fix answers one of the flaws: more trials and intervals for small samples, a matched baseline for a confounded comparison, a stated assumption for a missing condition.
+
+28
+00:04:18,500 --> 00:04:28,950
+Thm 4's input box is compact and convex, and when the QP is infeasible we apply a retract input, with a proof of what follows.
+
+29
+00:04:29,000 --> 00:04:40,450
+Cite it for the discrete-time CBF form h(k+1) ≥ (1−γ)h(k) that Thm 4 uses; our feasibility condition is exact and our input box is stated.
+

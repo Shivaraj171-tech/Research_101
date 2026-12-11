@@ -1,0 +1,32 @@
+1
+00:00:00,000 --> 00:00:08,012
+Explain when ultrasound speckle stops following Rayleigh statistics.
+
+2
+00:00:08,063 --> 00:00:17,950
+Few scatterers per pulse width, or a coherent periodic component, are added.
+
+3
+00:00:18,000 --> 00:00:26,950
+A modelling paper: its results are histogram shapes, not a single headline number.
+
+4
+00:00:27,000 --> 00:00:36,946
+Each of N scatterers in a resolution cell returns an echo with amplitude a_j and random phase φ_j.
+
+5
+00:00:36,996 --> 00:00:39,700
+The detected envelope is A.
+
+6
+00:00:39,750 --> 00:00:59,638
+No diffraction or elevational beam; correlation (second-order) statistics are not studied.
+
+7
+00:00:59,688 --> 00:01:12,141
+Our simulation found the Gaussian-noise formula off by 1.2–1.5x; envelope statistics like these are the likely cause, so derive Prop 2 for Rayleigh envelopes.
+
+8
+00:01:12,191 --> 00:01:21,638
+Directly relevant to Prop 2's revised noise model and the open task in docs/11 (Rayleigh-envelope correlation variance).
+

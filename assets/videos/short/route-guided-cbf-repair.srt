@@ -1,0 +1,36 @@
+1
+00:00:00,000 --> 00:00:08,950
+Fix VLA actions that would hit obstacles without derailing the task.
+
+2
+00:00:09,000 --> 00:00:22,013
+The chunk is integrated into a path; if it is blocked, left and right detour routes are built and scored.
+
+3
+00:00:22,063 --> 00:00:31,638
++2.5 points on average, but worse on the Goal suite, and no variance is given.
+
+4
+00:00:31,688 --> 00:00:41,159
+Stay close to the VLA's action, be pulled toward the detour with weight λ_r, and never violate the barrier h.
+
+5
+00:00:41,209 --> 00:00:46,575
+Schematic form of the description; λ_r and α are not reported.
+
+6
+00:00:46,625 --> 00:01:08,388
+No variance or episode totals, ablation gaps of under 2 points, and the 'recovery' claim rests on one example.
+
+7
+00:01:08,438 --> 00:01:14,941
+Obstacles are known ellipsoids with no delay or contact;
+
+8
+00:01:14,991 --> 00:01:19,270
+Thm 4 handles the contact-force side.
+
+9
+00:01:19,320 --> 00:01:30,388
+Closest 'CBF under a VLA' work; it is kinematic only, so our force-shield claim stays distinct.
+

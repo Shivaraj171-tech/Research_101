@@ -1,0 +1,100 @@
+1
+00:00:00,000 --> 00:00:09,888
+Keep a robot safe among pedestrians predicted by a black-box model, learning caution online.
+
+2
+00:00:09,938 --> 00:00:21,388
+A double-integrator robot crosses scenes from the Stanford Drone Dataset, with pedestrians predicted by a black-box model.
+
+3
+00:00:21,438 --> 00:00:32,575
+Each period, lambda moves by eta times (target loss minus observed loss), like adaptive conformal inference.
+
+4
+00:00:32,625 --> 00:00:42,825
+Lambda enters each robot–pedestrian barrier constraint, making the robot more cautious when predictions miss.
+
+5
+00:00:42,875 --> 00:00:55,575
+With target −0.4 there are no collisions, against 14 without learning, but goal time rises from 13.9 to 19.2 s.
+
+6
+00:00:55,625 --> 00:01:05,513
+Safety depends strongly on the target setting, and goal time rises from 13.9 to 19.2 s.
+
+7
+00:01:05,563 --> 00:01:14,741
+ℓ_t is the observed loss at step t (for example, a missed prediction), ε the target, η the step size.
+
+8
+00:01:14,791 --> 00:01:22,325
+As written in the paper's description, λ moves by η times (target − observed loss).
+
+9
+00:01:22,375 --> 00:01:26,523
+o(1) means a term that vanishes as T grows.
+
+10
+00:01:26,573 --> 00:01:38,825
+An average can hit ε while losses cluster in bursts, and a loss is not the same as a collision; the authors say so themselves.
+
+11
+00:01:38,875 --> 00:01:48,138
+Zero collisions came with a 38% longer time to goal, from one run.
+
+12
+00:01:48,188 --> 00:02:05,575
+Read each claim, then ask: what evidence would I need to believe it? The next scenes check that evidence.
+
+13
+00:02:05,625 --> 00:02:27,575
+The theorem bounds the average loss; the paper itself says it does not guarantee collision avoidance; n = 1 per setting and table/text mismatches.
+
+14
+00:02:27,625 --> 00:02:33,826
+Bounding the average loss does not bound how many collisions happen, or when.
+
+15
+00:02:33,876 --> 00:02:39,103
+A policy can meet an average target and still collide in a burst.
+
+16
+00:02:39,153 --> 00:02:49,575
+The theorem also relies on constants that are never estimated, so we cannot check whether its conditions hold in the experiments.
+
+17
+00:02:49,625 --> 00:02:56,392
+One run per setting gives one number with no spread.
+
+18
+00:02:56,442 --> 00:03:11,075
+Collision counts like 0 vs 14 can change a lot from run to run, so we cannot say how reliable the difference is.
+
+19
+00:03:11,125 --> 00:03:20,204
+Mismatches between caption, text and table (η = 100 vs η ≤ 1;
+
+20
+00:03:20,254 --> 00:03:33,075
+12 vs 13 collisions) make it unclear which configuration produced the reported result.
+
+21
+00:03:33,125 --> 00:03:44,547
+The proof assumes the controller sets accelerations, but the implementation sets velocity targets.
+
+22
+00:03:44,597 --> 00:03:54,263
+A guarantee proved for one input type does not automatically carry over to another.
+
+23
+00:03:54,313 --> 00:04:12,638
+Each fix answers one of the flaws: more trials and intervals for small samples, a matched baseline for a confounded comparison, a stated assumption for a missing condition.
+
+24
+00:04:12,688 --> 00:04:24,608
+Our Thm 4 ties the conformal event directly to the barrier, so the frequency bound is on violations themselves.
+
+25
+00:04:24,658 --> 00:04:34,638
+Closest in spirit to our ACI use; our bound links miscoverage to barrier violation through R.
+

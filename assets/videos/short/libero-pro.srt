@@ -1,0 +1,28 @@
+1
+00:00:00,000 --> 00:00:08,638
+Test whether VLA benchmark scores reflect real generalisation or memorisation.
+
+2
+00:00:08,688 --> 00:00:17,013
+Three VLAs are evaluated with 50 episodes per task.
+
+3
+00:00:17,063 --> 00:00:26,013
+Models that score over 90% on standard LIBERO mostly collapse when objects move.
+
+4
+00:00:26,063 --> 00:00:36,575
+With 0 successes in n episodes, success rates above 1 − 0.05^{1/n} are ruled out (one-sided 95%).
+
+5
+00:00:36,625 --> 00:00:53,700
+OpenVLA uses four suite-specific checkpoints and pi0 one; no seeds or CIs; units of displacement undefined.
+
+6
+00:00:53,750 --> 00:01:03,504
+For us: the rig evaluation must include perturbations, not only held-out episodes.
+
+7
+00:01:03,554 --> 00:01:15,700
+Supports Area 7 issue 5 of the sonata-groot report: held-out rig episodes alone overstate performance.
+

@@ -1,0 +1,32 @@
+1
+00:00:00,000 --> 00:00:09,888
+Let an image loop tilt the probe for better images without causing force spikes.
+
+2
+00:00:09,938 --> 00:00:24,200
+A 1 kHz loop holds the normal force while a 30 Hz image loop tilts the probe to improve the confidence map.
+
+3
+00:00:24,250 --> 00:00:34,138
+Clear improvement, but the force estimate's error (0.41 N) is almost the whole 0.5 N budget.
+
+4
+00:00:34,188 --> 00:00:44,027
+G is the force change per degree of tilt, ω the tilt rate, τ = 100 ms the window and B = 0.5 N the budget.
+
+5
+00:00:44,077 --> 00:00:48,319
+This is the idea behind their closed-form cap;
+
+6
+00:00:48,369 --> 00:00:53,450
+G was verified only to ±12°, while tilts reached 31.5°.
+
+7
+00:00:53,500 --> 00:01:15,450
+Results live in estimate space, and the tilt-to-force gain was verified only to plus or minus 12 degrees while tilts reach 31.5.
+
+8
+00:01:15,500 --> 00:01:37,450
+We copy the ABBA design for P5, gate on an external force sensor in Stage 0, and add a closed-loop invariance and recovery guarantee with delay.
+

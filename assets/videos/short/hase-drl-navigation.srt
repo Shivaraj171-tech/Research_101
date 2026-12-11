@@ -1,0 +1,32 @@
+1
+00:00:00,000 --> 00:00:08,638
+Navigate a probe to the sacrum using only ultrasound images.
+
+2
+00:00:08,688 --> 00:00:18,575
+Each grid cell holds five frames; moving between cells replays recorded images.
+
+3
+00:00:18,625 --> 00:00:27,888
+Best result, but only MS-DQN gets the stop classifier, so the comparison is confounded.
+
+4
+00:00:27,938 --> 00:00:34,255
+Only MS-DQN gets the stop classifier, which raises the second factor.
+
+5
+00:00:34,305 --> 00:00:39,700
+Comparing it with baselines that lack it mixes two effects.
+
+6
+00:00:39,750 --> 00:00:58,075
+No closed-loop robot run, and the gain is confounded because only MS-DQN has the stop classifier.
+
+7
+00:00:58,125 --> 00:01:08,740
+For us: compare like with like, one component at a time (the Dual-Rate design).
+
+8
+00:01:08,790 --> 00:01:18,325
+Early RL-for-ultrasound reference; shows the replay-vs-closed-loop gap.
+

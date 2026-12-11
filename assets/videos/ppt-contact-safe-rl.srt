@@ -1,0 +1,84 @@
+1
+00:00:00,000 --> 00:00:09,575
+Make reinforcement learning safe in contact by limiting the power it can inject.
+
+2
+00:00:09,625 --> 00:00:20,450
+Trajectories are ProMPs: a weighted sum of basis functions with a Gaussian prior on the weights.
+
+3
+00:00:20,500 --> 00:00:29,763
+Reinforcement learning (PPO) learns residual updates to the ProMP weights.
+
+4
+00:00:29,813 --> 00:00:41,575
+An energy-tank factor scales the commanded action so power stays within budget, tracked by an impedance controller.
+
+5
+00:00:41,625 --> 00:00:52,450
+Trained in simulation and run on a Franka: success 89% vs 60% for a step-wise baseline.
+
+6
+00:00:52,500 --> 00:01:03,950
+Better (and P95 wrench 8.5 vs 11.2 N), but trial counts are missing and overload still happens 2.3% of the time.
+
+7
+00:01:04,000 --> 00:01:12,018
+w is the 6-D wrench (forces and torques), ẋ the twist (linear and angular velocity).
+
+8
+00:01:12,068 --> 00:01:17,013
+Power is how fast energy flows into the environment.
+
+9
+00:01:17,063 --> 00:01:24,755
+A scale factor γ ≤ 1 shrinks the action when it would exceed the budget.
+
+10
+00:01:24,805 --> 00:01:31,638
+This shows the idea; their tank uses its own factor (see paper).
+
+11
+00:01:31,688 --> 00:01:37,043
+An honest guarantee states this rate with its interval.
+
+12
+00:01:37,093 --> 00:01:43,138
+Without the number of trials, the interval cannot be computed.
+
+13
+00:01:43,188 --> 00:01:58,700
+Read each claim, then ask: what evidence would I need to believe it? The next scenes check that evidence.
+
+14
+00:01:58,750 --> 00:02:19,263
+Overload persists, real-world trial counts are not reported, and the baseline gets extra regularisation that PPT does not.
+
+15
+00:02:19,313 --> 00:02:32,304
+'Reliably enforces' suggests the budget is never exceeded, but it is exceeded 2.3–3.1% of the time.
+
+16
+00:02:32,354 --> 00:02:41,263
+The honest claim is a measured overload rate, stated as a frequency.
+
+17
+00:02:41,313 --> 00:02:59,638
+Without trial counts, an 89% vs 60% success rate could rest on very few trials, and the uncertainty cannot be computed.
+
+18
+00:02:59,688 --> 00:03:18,013
+When the same baseline is described two ways and hyperparameters are missing, the experiment cannot be reproduced.
+
+19
+00:03:18,063 --> 00:03:35,763
+Each fix answers one of the flaws: more trials and intervals for small samples, a matched baseline for a confounded comparison, a stated assumption for a missing condition.
+
+20
+00:03:35,813 --> 00:03:44,888
+A frequency bound with a measured rate, like Thm 4's, is the honest form.
+
+21
+00:03:44,938 --> 00:03:57,763
+Energy tanks are an alternative to our force CBF; cite as related, and note we bound force, not energy.
+

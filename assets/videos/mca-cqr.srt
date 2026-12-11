@@ -1,0 +1,64 @@
+1
+00:00:00,000 --> 00:00:08,950
+Make conformal safety margins tighter by letting them be lopsided (asymmetric).
+
+2
+00:00:09,000 --> 00:00:19,825
+Conformalised quantile regression predicts upper and lower error quantiles, so the band can be lopsided.
+
+3
+00:00:19,875 --> 00:00:31,013
+An adaptive conformal update shifts the level online to keep the long-run coverage near the target.
+
+4
+00:00:31,063 --> 00:00:42,200
+The lower edge of the band enters a discrete-time CBF constraint inside an MPC.
+
+5
+00:00:42,250 --> 00:00:46,242
+Navigation and tracking in simulation:
+
+6
+00:00:46,292 --> 00:00:50,709
+100% success against 0 to 45% for MPC-CBF;
+
+7
+00:00:50,759 --> 00:00:54,325
+MCA without CQR also reaches 100%.
+
+8
+00:00:54,375 --> 00:01:04,575
+CQR ties the simpler residual version on success; its only advantage shown is a smaller worst-case margin.
+
+9
+00:01:04,625 --> 00:01:17,013
+Split conformal uses the absolute residual, so the band is equally wide above and below the prediction even when errors only go one way.
+
+10
+00:01:17,063 --> 00:01:23,394
+Two regressors predict a lower and an upper quantile, so the band can be lopsided.
+
+11
+00:01:23,444 --> 00:01:32,888
+The calibration step Q corrects them so coverage is at least 1−α under exchangeability (Romano, Patterson & Candès, 2019).
+
+12
+00:01:32,938 --> 00:01:39,074
+When errors are skewed, the symmetric band pays the big side twice.
+
+13
+00:01:39,124 --> 00:01:47,200
+For contact force only the upper side matters (our A4), so a one-sided bound is natural.
+
+14
+00:01:47,250 --> 00:02:05,575
+The efficiency claim is a smaller worst-case margin, not path length, time or effort; tuning and test share the environment.
+
+15
+00:02:05,625 --> 00:02:16,413
+Our A4 is one-sided because over-prediction is harmless in contact.
+
+16
+00:02:16,463 --> 00:02:27,575
+We will report scan quality and compressions saved, not just margins.
+

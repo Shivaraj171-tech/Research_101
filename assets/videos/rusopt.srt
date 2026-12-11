@@ -1,0 +1,88 @@
+1
+00:00:00,000 --> 00:00:08,325
+Find the probe angle perpendicular to the skin automatically.
+
+2
+00:00:08,375 --> 00:00:17,638
+Constant-force contact at candidate orientations, measured by a wrist force sensor.
+
+3
+00:00:17,688 --> 00:00:27,263
+A heuristic objective rewards force aligned with the probe axis.
+
+4
+00:00:27,313 --> 00:00:35,638
+A Gaussian process with expected improvement chooses poses.
+
+5
+00:00:35,688 --> 00:00:46,513
+Mean angular error to the surface normal of about 2.4 ± 0.7 degrees over 5 runs.
+
+6
+00:00:46,563 --> 00:00:54,888
+Error grows with the search range; tested on geometric phantoms only.
+
+7
+00:00:54,938 --> 00:01:00,826
+With frictionless contact, the force leans by the tilt angle θ.
+
+8
+00:01:00,876 --> 00:01:06,388
+The sensor's sideways and axial components give θ directly.
+
+9
+00:01:06,438 --> 00:01:10,568
+σ is the sensor noise per axis.
+
+10
+00:01:10,618 --> 00:01:16,638
+More force or less noise gives a finer angle.
+
+11
+00:01:16,688 --> 00:01:20,046
+A Gaussian process models the score f.
+
+12
+00:01:20,096 --> 00:01:28,028
+Expected improvement (EI) chooses the angle most likely to beat the best score f* so far.
+
+13
+00:01:28,078 --> 00:01:32,512
+Error grew from 1.35° (±5° range) to 3.49° (±15°).
+
+14
+00:01:32,563 --> 00:01:48,075
+Read each claim, then ask: what evidence would I need to believe it? The next scenes check that evidence.
+
+15
+00:01:48,125 --> 00:02:08,950
+No anatomical or in-vivo test, success is angle not image quality, and the abstract's 2.1 ± 1.3 is not in the table.
+
+16
+00:02:09,000 --> 00:02:14,347
+Geometric phantoms have clean surfaces.
+
+17
+00:02:14,397 --> 00:02:26,388
+Skin over anatomy is curved, soft and varies, so accuracy on phantoms may not transfer.
+
+18
+00:02:26,438 --> 00:02:44,450
+When the objective is a heuristic and its weight and stopping rule are not given, others cannot reproduce or tune it.
+
+19
+00:02:44,500 --> 00:03:02,200
+A number in the abstract that cannot be found in the results makes readers unsure which figure to trust.
+
+20
+00:03:02,250 --> 00:03:18,388
+Each fix answers one of the flaws: more trials and intervals for small samples, a matched baseline for a confounded comparison, a stated assumption for a missing condition.
+
+21
+00:03:18,438 --> 00:03:28,709
+For us: probe normalisation is a Stage 0 helper, not a contribution.
+
+22
+00:03:28,759 --> 00:03:36,450
+Same group as AURA-CVC; useful for probe alignment.
+

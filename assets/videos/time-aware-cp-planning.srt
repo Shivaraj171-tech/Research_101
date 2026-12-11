@@ -1,0 +1,96 @@
+1
+00:00:00,000 --> 00:00:08,638
+Plan through time among moving obstacles whose predictions are wrong.
+
+2
+00:00:08,688 --> 00:00:19,513
+Obstacle trajectories are predicted with errors, and the robot must plan through time.
+
+3
+00:00:19,563 --> 00:00:27,888
+Conformal prediction gives safety margins for each confidence level.
+
+4
+00:00:27,938 --> 00:00:31,117
+CP-SIPP plans globally;
+
+5
+00:00:31,167 --> 00:00:38,138
+ACP-RRT replans locally with an adaptive quantile.
+
+6
+00:00:38,188 --> 00:00:48,075
+Results are qualitative figures; one example shows a baseline collision avoided.
+
+7
+00:00:48,125 --> 00:00:55,825
+The guarantee becomes negative, i.e. empty, for long horizons.
+
+8
+00:00:55,875 --> 00:00:58,908
+c_t is the coverage at step t.
+
+9
+00:00:58,958 --> 00:01:07,950
+Each step's miss probability is subtracted, so long horizons drive the bound below zero.
+
+10
+00:01:08,000 --> 00:01:17,575
+To keep 95% over the horizon, each step needs a much higher level.
+
+11
+00:01:17,625 --> 00:01:32,200
+A long-run frequency statement (as in our Thm 4 via ACI) doesn't degrade with the horizon; it bounds the fraction of missed steps rather than the chance of zero misses.
+
+12
+00:01:32,250 --> 00:01:48,700
+Read each claim, then ask: what evidence would I need to believe it? The next scenes check that evidence.
+
+13
+00:01:48,750 --> 00:02:10,700
+With 50 steps at 95% each, the union bound in Thm 1 is vacuous; there are no success rates or trial counts.
+
+14
+00:02:10,750 --> 00:02:15,916
+The union bound subtracts each step's miss probability.
+
+15
+00:02:15,966 --> 00:02:24,924
+With 50 steps at 5% each it gives 1 − 2.5 = −1.5, and a probability bound below 0 says nothing.
+
+16
+00:02:24,974 --> 00:02:32,700
+Long-horizon guarantees need a different form, such as a long-run frequency bound.
+
+17
+00:02:32,750 --> 00:02:43,239
+Pictures of single runs can show that a method can work, not how often it works.
+
+18
+00:02:43,289 --> 00:02:54,700
+Success rates over many runs, with costs and run times, are needed to compare planners.
+
+19
+00:02:54,750 --> 00:03:01,396
+A conformal guarantee needs a valid p-value or quantile.
+
+20
+00:03:01,446 --> 00:03:16,700
+An empirical fraction does not have that property, so the step 'c ≥ 1 − α means safe with probability ≥ 1 − α' is not justified.
+
+21
+00:03:16,750 --> 00:03:38,700
+When the theorem's statement and its proof use different step-size rules, the theorem as written is not proved.
+
+22
+00:03:38,750 --> 00:03:56,138
+Each fix answers one of the flaws: more trials and intervals for small samples, a matched baseline for a confounded comparison, a stated assumption for a missing condition.
+
+23
+00:03:56,188 --> 00:04:08,094
+Report statistics, and use bounds that stay meaningful over long horizons, such as frequency bounds.
+
+24
+00:04:08,144 --> 00:04:18,138
+Shows why we chose a long-run frequency bound rather than a per-horizon union bound.
+

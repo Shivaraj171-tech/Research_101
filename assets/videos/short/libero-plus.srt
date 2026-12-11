@@ -1,0 +1,32 @@
+1
+00:00:00,000 --> 00:00:09,263
+Measure how fragile VLAs are to camera, robot, language and scene changes.
+
+2
+00:00:09,313 --> 00:00:17,013
+Ten models are run under each perturbation.
+
+3
+00:00:17,063 --> 00:00:24,450
+Moving the camera almost completely breaks the policy.
+
+4
+00:00:24,500 --> 00:00:35,325
+A gap this large is clear even with modest episode counts; the statistical issue is not this number.
+
+5
+00:00:35,375 --> 00:00:54,950
+Blank-instruction and compositional tests used only OpenVLA-OFT; fine-tuned and tested on the same perturbation generators.
+
+6
+00:00:55,000 --> 00:00:55,977
+For us:
+
+7
+00:00:56,027 --> 00:01:05,510
+Area 7 issue 8 (language) needs a proper test, not an assumption.
+
+8
+00:01:05,560 --> 00:01:16,950
+Evidence for the RSS paper's open language question (Area 7, issues 8 and 13).
+

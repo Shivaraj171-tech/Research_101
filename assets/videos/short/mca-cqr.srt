@@ -1,0 +1,28 @@
+1
+00:00:00,000 --> 00:00:08,950
+Make conformal safety margins tighter by letting them be lopsided (asymmetric).
+
+2
+00:00:09,000 --> 00:00:20,138
+An adaptive conformal update shifts the level online to keep the long-run coverage near the target.
+
+3
+00:00:20,188 --> 00:00:30,388
+CQR ties the simpler residual version on success; its only advantage shown is a smaller worst-case margin.
+
+4
+00:00:30,438 --> 00:00:42,825
+Split conformal uses the absolute residual, so the band is equally wide above and below the prediction even when errors only go one way.
+
+5
+00:00:42,875 --> 00:01:01,200
+The efficiency claim is a smaller worst-case margin, not path length, time or effort; tuning and test share the environment.
+
+6
+00:01:01,250 --> 00:01:12,038
+Our A4 is one-sided because over-prediction is harmless in contact.
+
+7
+00:01:12,088 --> 00:01:23,200
+We will report scan quality and compressions saved, not just margins.
+

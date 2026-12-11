@@ -1,0 +1,88 @@
+1
+00:00:00,000 --> 00:00:08,638
+Resume a robotic scan accurately after the patient's arm moves.
+
+2
+00:00:08,688 --> 00:00:19,513
+A segmentation network compares frames; if Dice drops below 0.95, the scan stops.
+
+3
+00:00:19,563 --> 00:00:30,700
+The arm surface is re-registered, and the scan resumes from where it stopped.
+
+4
+00:00:30,750 --> 00:00:38,763
+The confidence-map barycentre sets an in-plane rotation.
+
+5
+00:00:38,813 --> 00:00:49,325
+Error under the 1 cm acceptance limit on a phantom and two volunteers.
+
+6
+00:00:49,375 --> 00:00:59,888
+Within the limit, but at 60–70% of it; p = 0.14 does not show the cases are equal.
+
+7
+00:00:59,938 --> 00:01:09,520
+T is the stop threshold, μ the typical Dice and σ its frame-to-frame spread, assuming a normal distribution.
+
+8
+00:01:09,570 --> 00:01:16,388
+If T > μ, the argument is positive and the probability is over 50% for any σ.
+
+9
+00:01:16,438 --> 00:01:26,013
+Compared with the 1 cm acceptance limit, the error uses most of it.
+
+10
+00:01:26,063 --> 00:01:31,183
+A large p-value means the data didn't detect a difference.
+
+11
+00:01:31,233 --> 00:01:37,513
+Showing equivalence needs a confidence interval inside a chosen margin.
+
+12
+00:01:37,563 --> 00:01:52,138
+Read each claim, then ask: what evidence would I need to believe it? The next scenes check that evidence.
+
+13
+00:01:52,188 --> 00:02:11,450
+Static frames may trigger false stops; errors of 6–7 mm are compared to the probe width; p = 0.14 read as 'no difference'.
+
+14
+00:02:11,500 --> 00:02:28,917
+If the scan stops when Dice falls below 0.95 but typical Dice is 0.94, normal frames will often fall below the threshold and trigger stops when nothing moved.
+
+15
+00:02:28,967 --> 00:02:33,450
+The false-stop rate needs to be measured.
+
+16
+00:02:33,500 --> 00:02:41,077
+6–7 mm error is 60–70% of the 1 cm acceptance limit.
+
+17
+00:02:41,127 --> 00:02:55,450
+Comparing it with the 37.5 mm probe width makes it look smaller than it is relative to the target.
+
+18
+00:02:55,500 --> 00:03:06,528
+p = 0.14 means the data did not show a difference, not that there is none.
+
+19
+00:03:06,578 --> 00:03:14,763
+An equivalence test is needed to claim 'no difference'.
+
+20
+00:03:14,813 --> 00:03:30,325
+Each fix answers one of the flaws: more trials and intervals for small samples, a matched baseline for a confounded comparison, a stated assumption for a missing condition.
+
+21
+00:03:30,375 --> 00:03:40,909
+For us: loss-of-view recovery needs a measured false-alarm rate (our belief layer).
+
+22
+00:03:40,959 --> 00:03:49,325
+Loss-of-view handling for Project B; cite for motion compensation.
+

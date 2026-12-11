@@ -1,0 +1,96 @@
+1
+00:00:00,000 --> 00:00:12,075
+Automate central-line placement: find the neck vein with a robot and guide a needle into it, without CT or an expert.
+
+2
+00:00:12,125 --> 00:00:26,700
+A single RGB-D depth image of the phantom is used to predict where on the neck to scan, so no CT or expert is needed to plan.
+
+3
+00:00:26,750 --> 00:00:39,763
+A UR10e holding a convex probe sweeps the region under hybrid force-position control at 5 N and reconstructs the vessels in 3-D.
+
+4
+00:00:39,813 --> 00:00:46,027
+The robot ramps the contact force from 5 N to 10 N and back.
+
+5
+00:00:46,077 --> 00:00:57,200
+KMeans groups the vessel centroids into two clusters; the cluster whose area changes more is labelled vein.
+
+6
+00:00:57,250 --> 00:01:02,300
+A 2-DoF needle mechanism inserts under supervision.
+
+7
+00:01:02,350 --> 00:01:11,200
+All 10 runs on one CAE Blue Phantom reach the internal jugular vein on the first attempt.
+
+8
+00:01:11,250 --> 00:01:22,388
+Robot and expert are close, but n = 5 per block with no test, and vein-vs-artery accuracy is never scored.
+
+9
+00:01:22,438 --> 00:01:26,743
+A_v(f) is the vein's cross-sectional area at probe force f.
+
+10
+00:01:26,793 --> 00:01:34,126
+A_v⁰ is the area with no force, A_∞ the fully collapsed area, and f_v sets how quickly it collapses.
+
+11
+00:01:34,176 --> 00:01:39,294
+An artery keeps its area, so the difference in collapse is the signal.
+
+12
+00:01:39,344 --> 00:01:44,388
+This is our model (docs/09), used to analyse AURA-CVC's 5→10 N press.
+
+13
+00:01:44,438 --> 00:01:49,284
+Pressing from f₀ to f₀+Δ shrinks the vein by μ_v(Δ).
+
+14
+00:01:49,334 --> 00:01:58,700
+Each area measurement has noise σ_A, and the change uses two measurements, so its variance is 2σ_A².
+
+15
+00:01:58,750 --> 00:02:06,225
+KL divergence measures how easy it is to tell 'vein' from 'artery' from one press.
+
+16
+00:02:06,275 --> 00:02:14,575
+For two Gaussians with equal variance s² and means μ apart, KL = μ²/(2s²); here s² = 2σ_A².
+
+17
+00:02:14,625 --> 00:02:20,756
+This is the Wald–Wolfowitz lower bound for a sequential test with error ε.
+
+18
+00:02:20,806 --> 00:02:27,270
+Harder presses give more KL and fewer presses, but the safety margin limits Δ.
+
+19
+00:02:27,320 --> 00:02:32,950
+AURA-CVC uses one fixed ramp and never measures its labelling error.
+
+20
+00:02:33,000 --> 00:02:41,423
+If the true failure rate were p, seeing zero failures in n runs has probability (1−p)ⁿ.
+
+21
+00:02:41,473 --> 00:02:48,825
+Rates for which that is below 5% are ruled out; the rest are still possible.
+
+22
+00:02:48,875 --> 00:03:10,825
+The labelling step is never scored on its own, and with 0 failures in 10 runs the one-sided 95% upper bound on the failure rate is 25.9%.
+
+23
+00:03:10,875 --> 00:03:29,017
+We turn their heuristic into a bound: the number of compressions needed for error epsilon, the optimal force step under the safety margin, and how margin costs information.
+
+24
+00:03:29,067 --> 00:03:32,825
+Their fixed ramp is our P4 baseline.
+

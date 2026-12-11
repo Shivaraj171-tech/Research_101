@@ -1,0 +1,64 @@
+1
+00:00:00,000 --> 00:00:09,575
+Keep robots safe when their motion noise is unknown, without assuming its distribution.
+
+2
+00:00:09,625 --> 00:00:20,138
+Single-integrator swarms and simulated unicycle robots move with Gaussian, uniform or mixed noise of unknown distribution.
+
+3
+00:00:20,188 --> 00:00:32,575
+A nonconformity score measures the error in the predicted barrier value, and adaptive conformal prediction keeps updating its quantile.
+
+4
+00:00:32,625 --> 00:00:45,013
+The safe control set requires the barrier condition minus the conformal quantile to stay non-negative, solved inside an MPC.
+
+5
+00:00:45,063 --> 00:00:54,541
+In simulation, with 20 seeds, the method collides less than a CBF without uncertainty handling.
+
+6
+00:00:54,591 --> 00:00:57,450
+Results are shown in figures.
+
+7
+00:00:57,500 --> 00:01:07,388
+No numbers: results are figures only, and the realised violation rate is never compared with α.
+
+8
+00:01:07,438 --> 00:01:09,900
+α is the target miss rate.
+
+9
+00:01:09,950 --> 00:01:24,200
+After a miss (err = 1) the working level α_t drops, which widens the margin; after a hit it rises slowly. η is the step size (Gibbs & Candès, 2021).
+
+10
+00:01:24,250 --> 00:01:31,539
+The average miss rate over T steps is close to α, and the slack shrinks like 1/T.
+
+11
+00:01:31,589 --> 00:01:41,325
+It says nothing about a single step or a short window, which is the gap between their claim and their bound.
+
+12
+00:01:41,375 --> 00:01:46,645
+q_t is the current conformal quantile of the barrier-prediction error.
+
+13
+00:01:46,695 --> 00:01:52,573
+Subtracting it makes the constraint stricter when predictions have been wrong.
+
+14
+00:01:52,623 --> 00:01:57,513
+Safety then holds only as often as the quantile covers the error.
+
+15
+00:01:57,563 --> 00:02:15,888
+The guarantee averages over a window of H steps, and the experiments never compare the realised violation rate with alpha.
+
+16
+00:02:15,938 --> 00:02:37,888
+Our P5 measures exactly the bounded quantity, the violation frequency, against the bound, on hardware with contact.
+

@@ -1,0 +1,32 @@
+1
+00:00:00,000 --> 00:00:08,638
+Create more vessel-segmentation training data by reslicing 3-D ultrasound volumes.
+
+2
+00:00:08,688 --> 00:00:18,888
+Volumes are resliced at ±30 degrees to create new training images.
+
+3
+00:00:18,938 --> 00:00:28,825
+Best on average, but not on every pig, and the table's counts do not add up.
+
+4
+00:00:28,875 --> 00:00:40,950
+A slice at angle θ through a vessel of radius r gives an ellipse whose long semi-axis is r/cos θ.
+
+5
+00:00:41,000 --> 00:00:48,528
+The per-pig n sum to 8,678, not 14,207;
+
+6
+00:00:48,578 --> 00:01:00,575
+RESUS trails on pigs 2, 5 and 6, yet 'consistently surpasses'.
+
+7
+00:01:00,625 --> 00:01:13,021
+For us: reslicing is a cheap way to probe Prop 2's elevational decorrelation from recorded volumes.
+
+8
+00:01:13,071 --> 00:01:22,575
+Leave-one-subject-out is the right split; copy it for any learned component.
+

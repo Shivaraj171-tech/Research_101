@@ -1,0 +1,28 @@
+1
+00:00:00,000 --> 00:00:09,575
+Teach a VLA when force matters, not just how much force there is.
+
+2
+00:00:09,625 --> 00:00:20,763
+Learnable force query tokens let the vision-language model predict which phase it is in.
+
+3
+00:00:20,813 --> 00:00:30,075
+A large gain, but with 20 trials per cell and no force limits checked.
+
+4
+00:00:30,125 --> 00:00:43,138
+Around 60% success with 20 trials, the interval is about 40 points wide, so differences of a few points cannot be resolved per cell.
+
+5
+00:00:43,188 --> 00:01:04,013
+Success rates only, with no variance, and failures cluster at contact onset and release, which is where force spikes happen.
+
+6
+00:01:04,063 --> 00:01:15,639
+This is the policy class Thm 4 is built for: keep the VLA, add a delay-aware force barrier underneath.
+
+7
+00:01:15,689 --> 00:01:26,013
+Uses UR F/T sensing, like our rig; demonstrates that contact-rich VLAs lack a safety layer.
+

@@ -1,0 +1,32 @@
+1
+00:00:00,000 --> 00:00:08,638
+Plan through time among moving obstacles whose predictions are wrong.
+
+2
+00:00:08,688 --> 00:00:17,013
+Conformal prediction gives safety margins for each confidence level.
+
+3
+00:00:17,063 --> 00:00:24,763
+The guarantee becomes negative, i.e. empty, for long horizons.
+
+4
+00:00:24,813 --> 00:00:27,845
+c_t is the coverage at step t.
+
+5
+00:00:27,895 --> 00:00:36,888
+Each step's miss probability is subtracted, so long horizons drive the bound below zero.
+
+6
+00:00:36,938 --> 00:00:58,888
+With 50 steps at 95% each, the union bound in Thm 1 is vacuous; there are no success rates or trial counts.
+
+7
+00:00:58,938 --> 00:01:10,844
+Report statistics, and use bounds that stay meaningful over long horizons, such as frequency bounds.
+
+8
+00:01:10,894 --> 00:01:20,888
+Shows why we chose a long-run frequency bound rather than a per-horizon union bound.
+

@@ -1,0 +1,32 @@
+1
+00:00:00,000 --> 00:00:09,888
+Limit contact force anywhere along a soft robot's body, not only at the tip.
+
+2
+00:00:09,938 --> 00:00:21,700
+They smooth the separating-axis test with log-sum-exp so it is differentiable and conservative, giving a barrier on clearance.
+
+3
+00:00:21,750 --> 00:00:32,263
+At N = 8 the plain test is faster than the new smooth one, despite the 'faster' headline.
+
+4
+00:00:32,313 --> 00:00:40,402
+h is the signed clearance (negative means inside the obstacle) and r the safety radius.
+
+5
+00:00:40,452 --> 00:00:47,513
+Squaring makes b positive both far outside (h ≥ r) and deep inside (h ≤ −r).
+
+6
+00:00:47,563 --> 00:01:09,513
+b = h squared minus r squared is non-negative when h is very negative, so penetrated states pass; one plot shows the containment barrier violated.
+
+7
+00:01:09,563 --> 00:01:21,289
+Use a signed barrier, report absolute forces and trial counts, and test on hardware; our shield acts on a measured force, not a geometric proxy.
+
+8
+00:01:21,339 --> 00:01:31,513
+Shows force-limit CBFs are active in soft robotics; none of it handles delay or measured-force uncertainty, which Thm 4 does.
+

@@ -1,0 +1,32 @@
+1
+00:00:00,000 --> 00:00:09,888
+Stay safe when another agent's motion depends on yours (a car and a pedestrian).
+
+2
+00:00:09,938 --> 00:00:19,513
+A neural network predicts the pedestrian's next position from the joint state.
+
+3
+00:00:19,563 --> 00:00:27,888
+Results section not visible in our read; no numbers were extracted.
+
+4
+00:00:27,938 --> 00:00:36,143
+A_j is the event that coordinate j is inside its interval, each with probability 1 − α.
+
+5
+00:00:36,193 --> 00:00:43,450
+The union (Bonferroni) bound only guarantees 1 − dα for all of them together.
+
+6
+00:00:43,500 --> 00:01:05,450
+Prop 2 covers only the next step while the problem asks for all future times, and per-coordinate 1-alpha regions are combined without a correction.
+
+7
+00:01:05,500 --> 00:01:15,751
+State the horizon guarantee honestly, as Thm 4 does with a frequency bound and R.
+
+8
+00:01:15,801 --> 00:01:27,450
+Another one-step guarantee; our recovery bound (Thm 4 iii) covers what happens after a miss.
+

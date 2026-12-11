@@ -1,0 +1,28 @@
+1
+00:00:00,000 --> 00:00:09,575
+Keep robots safe when their motion noise is unknown, without assuming its distribution.
+
+2
+00:00:09,625 --> 00:00:22,013
+A nonconformity score measures the error in the predicted barrier value, and adaptive conformal prediction keeps updating its quantile.
+
+3
+00:00:22,063 --> 00:00:31,950
+No numbers: results are figures only, and the realised violation rate is never compared with α.
+
+4
+00:00:32,000 --> 00:00:34,462
+α is the target miss rate.
+
+5
+00:00:34,512 --> 00:00:48,763
+After a miss (err = 1) the working level α_t drops, which widens the margin; after a hit it rises slowly. η is the step size (Gibbs & Candès, 2021).
+
+6
+00:00:48,813 --> 00:01:07,138
+The guarantee averages over a window of H steps, and the experiments never compare the realised violation rate with alpha.
+
+7
+00:01:07,188 --> 00:01:29,138
+Our P5 measures exactly the bounded quantity, the violation frequency, against the bound, on hardware with contact.
+

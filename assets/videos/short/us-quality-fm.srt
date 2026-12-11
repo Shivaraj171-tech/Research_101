@@ -1,0 +1,32 @@
+1
+00:00:00,000 --> 00:00:08,325
+Score ultrasound image quality the way clinicians judge it.
+
+2
+00:00:08,375 --> 00:00:16,075
+Feature-distance and likelihood-based image quality metrics.
+
+3
+00:00:16,125 --> 00:00:24,763
+Clear gain over a generic metric; the rater count is not stated.
+
+4
+00:00:24,813 --> 00:00:31,105
+G_θ is the super-resolution model, d_φ the feature distance from the same backbone φ.
+
+5
+00:00:31,155 --> 00:00:39,388
+Scoring with the metric you optimised rewards the optimisation itself; use an independent d_ψ or human ratings.
+
+6
+00:00:39,438 --> 00:00:59,325
+The super-resolution model is scored by the same TinyUSFM features used to train it; rater counts are missing.
+
+7
+00:00:59,375 --> 00:01:09,579
+For us: a learned coupling-quality score must be validated against an independent measure.
+
+8
+00:01:09,629 --> 00:01:19,263
+Candidate coupling-quality signal for the belief layer, after independent validation.
+
