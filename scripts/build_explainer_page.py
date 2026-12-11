@@ -29,8 +29,11 @@ for p in P.REST:
 # ---- the papers' own result figures, if scripts/extract_figures.py has been run on the PDFs
 fidx = os.path.join(ROOT, "assets", "figures", "index.json")
 FIG = json.load(open(fidx)) if os.path.exists(fidx) else {}
+vpath = os.path.join(ROOT, "assets", "figures", "vision.json")
+VIS = json.load(open(vpath)) if os.path.exists(vpath) else {}
 for p in papers:
-    p["figs"] = [dict(src="../" + f["file"], kind=f["kind"], num=f["num"], page=f["page"], caption=f["caption"])
+    vis = VIS.get(p["slug"], {})
+    p["figs"] = [dict(src="../" + f["file"], kind=f["kind"], num=f["num"], page=f["page"], caption=f["caption"], w=f.get("w"), h=f.get("h"), note=vis.get(f["id"], {}).get("note", ""))
                  for f in FIG.get(p["slug"], {}).get("figures", []) if f.get("use") and os.path.exists(os.path.join(ROOT, f["file"]))]
 print(sum(1 for p in papers if p["figs"]), "papers with their own figures")
 # ---- math: render TeX with KaTeX (offline) and attach HTML
