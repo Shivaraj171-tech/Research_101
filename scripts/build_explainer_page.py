@@ -26,6 +26,13 @@ for p in P.REST:
     papers.append(dict(slug=s, title=p["title"], cite=p["cite"], url=p["url"], goal=PR.GOAL[s], scenes=p["scenes"], flaw=p["flaw"], fix=p["fix"],
                        results=PR.RESULTS.get(s), nonum=PR.NO_NUMBERS.get(s, ""), claim=" · ".join(a["claims"]), paperfix="; ".join(a["fixes"]),
                        us=a["us"], audit=dict(a, why=PD.WHY[s]), group="Must-read papers", auditdoc="docs/16-post-mortems-must-read.md"))
+# ---- the papers' own result figures, if scripts/extract_figures.py has been run on the PDFs
+fidx = os.path.join(ROOT, "assets", "figures", "index.json")
+FIG = json.load(open(fidx)) if os.path.exists(fidx) else {}
+for p in papers:
+    p["figs"] = [dict(src="../" + f["file"], kind=f["kind"], num=f["num"], page=f["page"], caption=f["caption"])
+                 for f in FIG.get(p["slug"], {}).get("figures", []) if f.get("use") and os.path.exists(os.path.join(ROOT, f["file"]))]
+print(sum(1 for p in papers if p["figs"]), "papers with their own figures")
 # ---- math: render TeX with KaTeX (offline) and attach HTML
 tex = [t for s_ in PM.MATH.values() for m in s_ for t in m["tex"] + m.get("ex", [])] + [t for c in CO.CONCEPTS for part in c["parts"] for t in (part[2] if len(part) > 2 else [])]
 html = json.loads(subprocess.run(["node", os.path.join(ROOT, "scripts", "render_math.js")], input=json.dumps(tex), capture_output=True, text=True, check=True).stdout)

@@ -54,7 +54,7 @@ main{min-width:0}.card{min-width:0;max-width:100%}.mathvis{min-width:0;max-width
 .eq{max-width:100%;background:#fff;border:2px solid #ddd6fe;border-radius:12px;padding:6px 14px;font-size:20px;overflow-x:auto;opacity:0;animation:fin .6s forwards}
 .eq .katex-display{margin:.4em 0}.wex{background:#faf5ff;border:2px dashed #a78bfa;border-radius:12px;padding:8px 14px;font-size:17px;overflow-x:auto;opacity:0;animation:fin .6s forwards}
 .wex b{display:block;font-size:12px;letter-spacing:1.5px;color:#7c3aed}.wex .katex-display{margin:.25em 0;text-align:left}.wex .katex-display>.katex{text-align:left}
-.wex .wl{opacity:0;animation:fin .5s forwards}@keyframes pl{0%{box-shadow:0 0 0 0 rgba(124,58,237,.6)}100%{box-shadow:0 0 0 14px rgba(124,58,237,0)}}.eq.pulse{animation:fin .6s forwards,pl 1.2s .1s}.pipe{width:100%}.fig{width:100%}.fig svg{max-height:330px!important}.fig svg:not(:only-of-type){max-height:170px!important}.fig .cap{font-size:13px;color:var(--muted);text-align:center;margin-top:4px}
+.wex .wl{opacity:0;animation:fin .5s forwards}@keyframes pl{0%{box-shadow:0 0 0 0 rgba(124,58,237,.6)}100%{box-shadow:0 0 0 14px rgba(124,58,237,0)}}.eq.pulse{animation:fin .6s forwards,pl 1.2s .1s}.pipe{width:100%}.fig{width:100%}.fig svg{max-height:330px!important}.fig svg:not(:only-of-type){max-height:170px!important}.pfig{margin:0;width:100%;text-align:center;overflow:hidden}.pfig img{max-width:100%;max-height:420px;border:1px solid #e5e7eb;border-radius:6px;background:#fff;animation:fin .6s forwards,kb 9s ease-out forwards;transform-origin:50% 40%}@keyframes kb{from{transform:scale(1)}to{transform:scale(1.07)}}.pfig figcaption{font-size:13px;color:var(--muted);margin-top:6px}body.video .pfig img{max-height:360px}.fig .cap{font-size:13px;color:var(--muted);text-align:center;margin-top:4px}
 .mathtab .step{margin-bottom:22px}.mathtab h3{margin:0 0 6px;color:#7c3aed}.mathtab p{margin:6px 0 0}
 .sev{display:flex;gap:6px;margin-bottom:10px}.sev span{flex:1;height:14px;border-radius:7px;background:#e5e7eb}
 body.video .eq{font-size:22px}body.video .wex{font-size:19px}
@@ -128,6 +128,7 @@ function sceneList(p){ const L0=fullList(p); return SHORT?shortList(L0):L0; }
 function fullList(p){ const L=[{k:"GOAL",h:"What they want to do",t:[p.goal],icon:"target"}];
   p.scenes.forEach((s,i)=>L.push({k:`STEP ${i+1} OF 4`,h:s[1],t:[s[2]],icon:s[0],step:i}));
   L.push({k:"RESULTS",h:"What they found",t:[p.results?p.results.takeaway:p.nonum],res:p.results});
+  (p.figs||[]).forEach(f=>{ const K=f.kind==="table"?"Table":"Figure"; L.push({k:`THEIR ${K.toUpperCase()}`,h:`${K} ${f.num} from the paper (page ${f.page})`,t:[(()=>{const c=f.caption.replace(/\s+/g," ").replace(/^\s*(fig\.?|figure|table)\s*\w+\s*[:.|]?\s*/i,""); return "Their caption: “"+(c.length>280?c.slice(0,280).replace(/\s+\S*$/,"")+"…":c)+"”";})(),"This is the authors' own image; the review checks whether it supports their claim."],img:f}); });
   (p.math||[]).forEach((m,i,arr)=>L.push({k:`THE MATH · STEP ${i+1} OF ${arr.length}`,h:m.t,t:[m.say],math:m,c:"#7c3aed"}));
   const a=p.audit;
   if(a){ L.push({k:"THEIR CLAIMS",h:`What the paper says it achieved`,t:["Read each claim, then ask: what evidence would I need to believe it? The next scenes check that evidence."],boxes:a.claims.map((c,i)=>[`Claim ${i+1}`,c,"#1d4ed8"])}); }
@@ -137,9 +138,9 @@ function fullList(p){ const L=[{k:"GOAL",h:"What they want to do",t:[p.goal],ico
   L.push({k:a?"WHAT IT MEANS FOR US":"FIX",h:p.fix[0],t:a?[p.fix[1],a.us]:[p.fix[1]],boxes:a?[["Our fix",p.fix[1],"#15803d"],["How we use this paper",a.us,"#1d4ed8"]]:[["Fix for the paper",p.paperfix,"#111827"],["Try it yourself","Open the 🧪 Try it tab to move the sliders and see the effect, then check yourself in ✅ Quiz.","#6b7280"]],c:"#15803d"});
   return L; }
 const SHORT=QS.has("short");
-function chapterOf(k){ return /^GOAL/.test(k)?"Goal":/^STEP/.test(k)?"Method":/^RESULTS/.test(k)?"Results":/MATH/.test(k)?"The math":/CLAIMS/.test(k)?"Their claims":/FLAW/.test(k)?"Flaws":/HOW TO FIX|^FIX/.test(k)?"Fixes":/MEANS/.test(k)?"What it means for us":k; }
-function shortList(L){ const pick=[L.find(s=>s.k==="GOAL"), L.find(s=>s.step===1)||L.find(s=>s.step!=null), L.find(s=>s.k==="RESULTS"), L.find(s=>s.math), L.find(s=>s.k==="MAIN FLAW"), L[L.length-1]]; return pick.filter((s,i,a)=>s&&a.indexOf(s)===i); }
-function animSecs(sc){ return sc.fig?7.6 : sc.math?Math.min(12,.8+STEP_S()*mathSteps(sc.math)+.8) : 2.5; }
+function chapterOf(k){ return /^GOAL/.test(k)?"Goal":/^STEP/.test(k)?"Method":/^RESULTS|^THEIR (FIGURE|TABLE)/.test(k)?"Results":/MATH/.test(k)?"The math":/CLAIMS/.test(k)?"Their claims":/FLAW/.test(k)?"Flaws":/HOW TO FIX|^FIX/.test(k)?"Fixes":/MEANS/.test(k)?"What it means for us":k; }
+function shortList(L){ const pick=[L.find(s=>s.k==="GOAL"), L.find(s=>s.step===1)||L.find(s=>s.step!=null), L.find(s=>s.k==="RESULTS"), L.find(s=>s.img), L.find(s=>s.math), L.find(s=>s.k==="MAIN FLAW"), L[L.length-1]]; return pick.filter((s,i,a)=>s&&a.indexOf(s)===i); }
+function animSecs(sc){ return sc.fig?7.6 : sc.img?6 : sc.math?Math.min(12,.8+STEP_S()*mathSteps(sc.math)+.8) : 2.5; }
 function dwell(sc){ const txt=[sc.h,...sc.t,...(sc.boxes||[]).map(b=>b[1])].join(" "); const w=txt.split(/\s+/).length; const base=Math.max(7,Math.min(22,4+w/3.2)); return 1000*(VIDEO?Math.max(base,animSecs(sc)+4):base); }
 function barchart(r){ const s=svg(560,360); const vals=r.bars.map(b=>b[1]).concat(r.ref?[r.ref[0]]:[]);
   const vmax=Math.max(...vals,0)*1.15||1, vmin=Math.min(r.ymin??0,...vals,0); const x0=50,y0=40,w=480,h=230;
@@ -187,6 +188,7 @@ function renderStory(p,box){ const L=sceneList(p); const sc=L[sceneIx]; const co
   let fig=null;
   if(sc.math) vis.appendChild(mathVis(sc.math));
   else if(sc.step!=null) vis.appendChild(pipeline(p,sc.step,col));
+  else if(sc.img){ const fg=el("figure",{class:"pfig"}); const im=el("img",{src:sc.img.src,alt:sc.h}); im.onerror=()=>{fg.innerHTML='<div style="color:#6b7280">Image not found: '+sc.img.src+'<br>Run scripts/figures_pipeline.sh</div>';}; const a=el("a",{href:sc.img.src,target:"_blank",title:"Open full size"}); a.appendChild(im); fg.appendChild(a); fg.appendChild(el("figcaption",{},`${sc.img.kind==="table"?"Table":"Fig."} ${sc.img.num}, p. ${sc.img.page} · © the authors`)); vis.appendChild(fg); }
   else if(sc.fig && (fig=figure(p,"Live figure from the 🧪 Try it tab, at default settings"))) vis.appendChild(fig);
   else if(sc.res) vis.appendChild(barchart(sc.res)); else if(sc.boxes){ if(sc.sev) vis.appendChild(sevVis(sc.sev)); const bx=el("div",{class:"boxes"});
     sc.boxes.forEach((b,i)=>{const d=el("div",{class:"box",style:`border-color:${b[2]};opacity:0;animation:fin .5s ${.3+.6*i}s forwards`},`<b style="color:${b[2]}">${b[0].toUpperCase()}</b>${gloss(b[1])}`); bx.appendChild(d);}); vis.appendChild(bx);}
