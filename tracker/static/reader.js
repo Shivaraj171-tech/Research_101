@@ -334,7 +334,7 @@ const onSelect = debounce(() => {
   selBar.hidden = false;
   const bw = selBar.offsetWidth, bh = selBar.offsetHeight;
   // below the selection, so Android's own copy menu (above it) stays usable
-  let top = s.box.bottom + 12;
+  let top = s.box.bottom + 56;   // clear of the selection handles
   if (top + bh > window.innerHeight - 10) top = Math.max(10, s.box.top - bh - 60);
   const left = Math.min(window.innerWidth - bw - 8, Math.max(8, s.box.left + s.box.width / 2 - bw / 2));
   selBar.style.top = `${top}px`;
