@@ -44,6 +44,15 @@ public class MainActivity extends Activity {
         {"Settings", "com.android.settings"},
     };
 
+    static final String BIN = "/data/data/com.termux/files/usr/bin/";
+    /** Menu label, Termux command, message shown when started. */
+    static final String[][] TERMUX_ACTIONS = {
+        {"\u25B6  Linux desktop", "desktop", "Starting the Linux desktop\u2026"},
+        {"\u25A0  Stop Linux desktop", "desktop-stop", "Linux desktop stopped"},
+        {"\u21C5  Sync with GitHub now", "phd-sync", "Syncing with GitHub\u2026"},
+        {"\u27F3  Restart platform services", "phd-services", "Restarting the platform\u2026"},
+    };
+
     WebView web;
     final Handler handler = new Handler();
     boolean failed = false;
@@ -102,6 +111,7 @@ public class MainActivity extends Activity {
             if (!r.isForMainFrame()) return;
             failed = true;
             retries++;
+            if (retries == 5) runTermux("phd-services", "Starting the platform\u2026");
             String extra = retries > 10
                 ? "<p>The platform isn't running. Open <b>Termux</b> once from the ⊞ menu; it starts by itself after that.</p>"
                 : "<p>Starting the study platform…</p>";
@@ -128,6 +138,26 @@ public class MainActivity extends Activity {
         }
     }
 
+    /** Run a Termux command in the background (needs allow-external-apps=true in Termux). */
+    void runTermux(String cmd, String msg) {
+        Intent i = new Intent("com.termux.RUN_COMMAND")
+            .setClassName("com.termux", "com.termux.app.RunCommandService")
+            .putExtra("com.termux.RUN_COMMAND_PATH", BIN + cmd)
+            .putExtra("com.termux.RUN_COMMAND_BACKGROUND", true)
+            .putExtra("com.termux.RUN_COMMAND_SESSION_ACTION", "0");
+        try {
+            startForegroundService(i);
+            Toast.makeText(this, msg, Toast.LENGTH_SHORT).show();
+            if (cmd.equals("phd-services")) handler.postDelayed(() -> web.loadUrl(HOME), 8000);
+            if (cmd.equals("desktop")) handler.postDelayed(() -> {
+                Intent x = getPackageManager().getLaunchIntentForPackage("com.termux.x11");
+                if (x != null) startActivity(x.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            }, 3000);
+        } catch (Exception e) {
+            Toast.makeText(this, "Couldn't reach Termux: " + e.getMessage(), Toast.LENGTH_LONG).show();
+        }
+    }
+
     void openExternal(String url) {
         Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         try { startActivity(i); } catch (ActivityNotFoundException e) { Toast.makeText(this, url, Toast.LENGTH_LONG).show(); }
@@ -150,6 +180,7 @@ public class MainActivity extends Activity {
         } else {
             labels.add("↻  Reload the platform");
             intents.add(null);
+            for (String[] t : TERMUX_ACTIONS) { labels.add(t[0]); intents.add(new Intent("org.phdos.RUN").putExtra("cmd", t[1]).putExtra("msg", t[2])); }
             for (String[] a : APPS) {
                 Intent i = pm.getLaunchIntentForPackage(a[1]);
                 if (i != null) { labels.add(a[0]); intents.add(i); }
@@ -163,6 +194,7 @@ public class MainActivity extends Activity {
                 Intent i = intents.get(w);
                 if (i == null) { web.loadUrl(HOME); return; }
                 if ("org.phdos.ALL".equals(i.getAction())) { showApps(true); return; }
+                if ("org.phdos.RUN".equals(i.getAction())) { runTermux(i.getStringExtra("cmd"), i.getStringExtra("msg")); return; }
                 startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
             }).show();
     }
