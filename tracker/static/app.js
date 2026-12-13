@@ -37,14 +37,14 @@ const topicName = (f) => String(f || "").replace(/^\d+-/, "").replace(/-/g, " ")
 const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
 // ------------------------------------------------------------------ navigation
-const VIEWS = { today: "Today", library: "Library", learn: "Learn", research: "Research" };
+const VIEWS = { today: "Today", library: "Library", learn: "Learn", research: "Research", system: "System" };
 const loaded = {};
 function show(view) {
   if (!VIEWS[view]) view = "today";
   $$(".view").forEach((v) => (v.hidden = v.id !== `view-${view}`));
   $$("#tabs a").forEach((a) => a.classList.toggle("on", a.dataset.view === view));
   $("#view-title").textContent = VIEWS[view];
-  const load = { today: loadToday, library: loadLibrary, learn: loadLearn, research: loadResearch }[view];
+  const load = { today: loadToday, library: loadLibrary, learn: loadLearn, research: loadResearch, system: loadSystem }[view];
   load().catch((e) => toast(e.message));
   loaded[view] = true;
   window.scrollTo(0, 0);
@@ -118,6 +118,7 @@ async function loadToday() {
     </ol>`;
   $$("#plan a[data-sub]").forEach((a) => a.addEventListener("click", () => { pendingSub = a.dataset.sub; }));
 
+  renderChart(d.daily || []);
   renderMilestones(d.github);
   renderDeadlines(d.deadlines);
   loadLog();
@@ -435,6 +436,8 @@ function fmtClock(s) { s = Math.max(0, Math.round(s)); return `${Math.floor(s / 
 function focusTick() {
   const left = (focus.end - Date.now()) / 1000;
   $("#focus-time").textContent = fmtClock(focus.end ? left : focus.mins * 60);
+  const frac = focus.end ? Math.max(0, Math.min(1, left / (focus.mins * 60))) : 1;
+  $("#focus-prog").style.strokeDashoffset = String(326.7 * (1 - frac));
   if (focus.end && left <= 0) focusFinish(focus.mins);
 }
 function focusUI() {
@@ -478,6 +481,110 @@ $("#focus-stop").onclick = () => {
 };
 $("#focus-tag").value = localStorage.getItem("focus.tag") || "reading";
 focusUI();
+
+// ================================================================== CHART (Today)
+// One series, so no legend; hover/tap a bar for the exact value; a hidden table carries the data for screen readers.
+function renderChart(days) {
+  const box = $("#chart");
+  if (!days.length) return;
+  const W = 700, H = 170, padL = 34, padB = 22, padT = 8;
+  const max = Math.max(60, ...days.map((d) => d.minutes));
+  const step = max <= 120 ? 30 : max <= 300 ? 60 : 120;
+  const top = Math.ceil(max / step) * step;
+  const y = (v) => padT + (H - padT - padB) * (1 - v / top);
+  const bw = (W - padL) / days.length;
+  const barW = Math.max(6, bw - 2 * Math.max(2, bw * 0.18));
+  let g = "";
+  for (let v = 0; v <= top; v += step) {
+    g += `<line class="grid${v ? "" : " base"}" x1="${padL}" x2="${W}" y1="${y(v)}" y2="${y(v)}"/>
+          <text class="axis" x="${padL - 6}" y="${y(v) + 4}" text-anchor="end">${v >= 60 ? `${v / 60}h` : v}</text>`;
+  }
+  days.forEach((d, i) => {
+    const x = padL + i * bw + (bw - barW) / 2;
+    const h = y(0) - y(d.minutes);
+    const date = new Date(d.day + "T00:00:00");
+    if (d.minutes > 0) {
+      const r = Math.min(4, h, barW / 2);   // 4px rounded data-end, square on the baseline
+      g += `<path class="bar-mark" d="M${x},${y(0)} V${y(d.minutes) + r} Q${x},${y(d.minutes)} ${x + r},${y(d.minutes)}
+              H${x + barW - r} Q${x + barW},${y(d.minutes)} ${x + barW},${y(d.minutes) + r} V${y(0)} Z"/>`;
+    }
+    if (i % 2 === days.length % 2 || i === days.length - 1) {
+      g += `<text class="axis" x="${x + barW / 2}" y="${H - 6}" text-anchor="middle">${
+        i === days.length - 1 ? "today" : date.toLocaleDateString(undefined, { day: "numeric", month: "short" })}</text>`;
+    }
+    g += `<rect class="hit" x="${padL + i * bw}" y="0" width="${bw}" height="${H - padB}" data-i="${i}"/>`;
+  });
+  box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${g}</svg>`;
+  const total = days.reduce((a, d) => a + d.minutes, 0);
+  box.setAttribute("aria-label", `Minutes studied per day over the last 14 days, ${total} minutes in total`);
+  $("#chart-total").textContent = `${(total / 60).toFixed(1)} h in total`;
+  $("#chart-table").innerHTML = `<tr><th>Day</th><th>Minutes</th></tr>` +
+    days.map((d) => `<tr><td>${d.day}</td><td>${d.minutes}</td></tr>`).join("");
+  const tip = $("#chart-tip");
+  const showTip = (e) => {
+    const t = e.target.closest(".hit");
+    if (!t) { tip.hidden = true; return; }
+    const d = days[+t.dataset.i];
+    $$("#chart .hit").forEach((h) => h.classList.toggle("on", h === t));
+    tip.innerHTML = `<b>${d.minutes} min</b><span>${fmtDate(d.day)}</span>`;
+    tip.hidden = false;
+    const card = $("#chart-card").getBoundingClientRect(), r = t.getBoundingClientRect();
+    tip.style.left = `${Math.min(card.width - tip.offsetWidth - 8, Math.max(8, r.left - card.left + r.width / 2 - tip.offsetWidth / 2))}px`;
+    tip.style.top = `${r.top - card.top + 4}px`;
+  };
+  box.onpointermove = showTip;
+  box.onpointerdown = showTip;
+  box.onpointerleave = () => { tip.hidden = true; $$("#chart .hit").forEach((h) => h.classList.remove("on")); };
+}
+
+// ================================================================== SYSTEM
+let sysPoll = null;
+async function loadSystem() {
+  const s = await api("/api/system");
+  const app = (navigator.userAgent.match(/PhDOS\/([\d.]+)/) || [])[1];
+  const [sha, ...rest] = (s.commit || "").split(" ");
+  $("#sys-info").innerHTML = [
+    ["Platform version", `${esc(sha || "?")} <span class="muted">${esc(rest.slice(0, 2).join(" "))}</span>`],
+    ["Latest change", esc(rest.slice(2).join(" "))],
+    ["Updates waiting", s.behind === "0" ? "none, up to date" : esc(s.behind)],
+    ["GitHub", s.github ? "signed in, syncing every 30 min" : "not signed in"],
+    ["PhD OS app", app ? `version ${esc(app)}` : "not running inside PhD OS"],
+  ].map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("");
+  const sec = [
+    [s.host_only, "The platform only answers on this tablet, not on the Wi-Fi"],
+    [true, "Websites can't send commands to it (cross-site protection)"],
+    [true, "Strict browser security rules on every page"],
+    [true, "Remote access only over SSH with your PC's key (no passwords)"],
+    [s.github, "GitHub sign-in is stored inside Termux's private storage"],
+    [null, "Set a screen lock PIN: ⊞ → Settings → Security → Screen lock"],
+  ];
+  $("#sys-security").innerHTML = sec.map(([ok, t]) =>
+    `<li class="${ok === null ? "todo" : ok ? "ok" : "warn"}"><span class="mark">${ok === null ? "!" : ok ? "✓" : "✕"}</span>${t}</li>`).join("");
+  const m = s.maint;
+  $("#sys-tasks").innerHTML = Object.entries(s.tasks).map(([k, t]) => `
+    <div class="maint-row"><div><b>${{ update: "Update the platform", upgrade: "Upgrade all software", "build-os": "Rebuild the PhD OS app" }[k]}</b>
+      <span class="muted">${esc(t.label)}${k === "build-os" ? ". Android then asks you to tap Install." : ""}</span></div>
+      <button data-task="${k}" ${!t.available || m.running ? "disabled" : ""}>${m.running === k ? "Running…" : "Run"}</button></div>`).join("");
+  $("#sys-status").textContent = m.running ? `${m.running} running since ${m.started.slice(11, 16)}`
+    : m.rc === null ? "" : m.rc === 0 ? "Last task finished OK" : `Last task ended with errors (code ${m.rc})`;
+  const log = s.maint_log || s.sync_log;
+  $("#sys-log").hidden = !log;
+  $("#sys-log").textContent = log;
+  $("#sys-log").scrollTop = 1e9;
+  clearTimeout(sysPoll);
+  if (m.running && !$("#view-system").hidden) sysPoll = setTimeout(() => loadSystem().catch(() => {
+    sysPoll = setTimeout(loadSystem, 4000);   // the server restarts after an update; try again
+  }), 3000);
+}
+$("#sys-tasks").addEventListener("click", async (e) => {
+  const b = e.target.closest("[data-task]");
+  if (!b) return;
+  if (b.dataset.task === "upgrade" && !confirm("Upgrade all Termux and Debian software now? It can take 10 to 30 minutes on Wi-Fi.")) return;
+  b.disabled = true;
+  try { await api("/api/system/run", { task: b.dataset.task }); toast("Started"); }
+  catch (err) { toast(err.message); }
+  loadSystem().catch(() => {});
+});
 
 // ================================================================== LEARN
 let pendingSub = null;

@@ -728,6 +728,9 @@ class Handler(BaseHTTPRequestHandler):
             while d.isoformat() in days:
                 streak += 1
                 d -= dt.timedelta(days=1)
+            per_day = {r[0]: r[1] for r in self.con.execute(
+                "SELECT day, SUM(minutes) FROM log WHERE day>=? GROUP BY day",
+                ((today - dt.timedelta(days=13)).isoformat(),))}
             reading = {r["status"]: r["n"] for r in self.rows(
                 "SELECT status, COUNT(*) n FROM papers GROUP BY status")}
             return self.send_json({
@@ -740,6 +743,10 @@ class Handler(BaseHTTPRequestHandler):
                     "SELECT COALESCE(SUM(minutes),0) FROM log WHERE day>=?", (week_ago,)
                 ).fetchone()[0],
                 "streak": streak,
+                "daily": [  # minutes logged per day, oldest first, for the Today chart
+                    {"day": (today - dt.timedelta(days=i)).isoformat(),
+                     "minutes": per_day.get((today - dt.timedelta(days=i)).isoformat(), 0)}
+                    for i in range(13, -1, -1)],
                 "learn": learn.stats(self.con),
                 "continue": self.rows(
                     "SELECT r.doc, r.paper_id, r.page, r.pages, r.updated, p.title,"
