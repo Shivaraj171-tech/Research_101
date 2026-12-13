@@ -77,6 +77,7 @@ public class MainActivity extends Activity {
         FrameLayout root = new FrameLayout(this);
         root.setBackgroundColor(Color.parseColor("#14161A"));
 
+        WebView.setWebContentsDebuggingEnabled(true);  // lets the PC inspect the page over USB
         web = new WebView(this);
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
@@ -115,7 +116,7 @@ public class MainActivity extends Activity {
         lp.setMargins(0, (int) (6 * getResources().getDisplayMetrics().density), (int) (8 * getResources().getDisplayMetrics().density), 0);
         root.addView(apps, lp);
         setContentView(root);
-        web.loadUrl(HOME);
+        openPlatform();
     }
 
     class Client extends WebViewClient {
@@ -133,19 +134,47 @@ public class MainActivity extends Activity {
         @Override public void onReceivedError(WebView v, WebResourceRequest r, WebResourceError e) {
             if (!r.isForMainFrame()) return;
             failed = true;
-            retries++;
-            if (retries == 5) runTermux("phd-services", "Starting the platform\u2026");
-            String extra = retries > 10
-                ? "<p>The platform isn't running. Open <b>Termux</b> once from the ⊞ menu; it starts by itself after that.</p>"
-                : "<p>Starting the study platform…</p>";
-            v.loadDataWithBaseURL(null, "<html><body style='background:#14161a;color:#e8e9ec;font-family:sans-serif;"
-                + "display:flex;align-items:center;justify-content:center;height:90vh;text-align:center'><div>"
-                + "<h1 style='font-weight:600'>PhD OS</h1>" + extra + "</div></body></html>", "text/html", "utf-8", null);
-            handler.postDelayed(() -> web.loadUrl(HOME), 3000);
+            openPlatform();
         }
         @Override public void onPageFinished(WebView v, String url) {
             if (url != null && url.startsWith(HOME)) { failed = false; retries = 0; }
         }
+    }
+
+    /**
+     * Load the platform only once the server answers. The check goes straight to the server, so the
+     * page's offline cache can't hide that it is down. If it stays down, start it through Termux.
+     */
+    void openPlatform() {
+        new Thread(() -> {
+            boolean up = false;
+            try {
+                java.net.HttpURLConnection c = (java.net.HttpURLConnection)
+                    new java.net.URL(HOME + "api/learn/stats").openConnection();
+                c.setConnectTimeout(1500);
+                c.setReadTimeout(4000);
+                up = c.getResponseCode() == 200;
+                c.disconnect();
+            } catch (Exception ignored) { }
+            final boolean ok = up;
+            runOnUiThread(() -> {
+                if (ok) {
+                    retries = 0;
+                    if (failed || web.getUrl() == null || !web.getUrl().startsWith(HOME)) { failed = false; web.loadUrl(HOME); }
+                    return;
+                }
+                failed = true;
+                retries++;
+                if (retries == 2 || retries % 20 == 0) runTermux("phd-services", "Starting the platform\u2026");
+                String extra = retries > 15
+                    ? "<p>Still starting. If this stays, open <b>Termux</b> once from the \u229E menu.</p>"
+                    : "<p>Starting the study platform\u2026</p>";
+                web.loadDataWithBaseURL(null, "<html><body style='background:#14161a;color:#e8e9ec;font-family:sans-serif;"
+                    + "display:flex;align-items:center;justify-content:center;height:90vh;text-align:center'><div>"
+                    + "<h1 style='font-weight:600'>PhD OS</h1>" + extra + "</div></body></html>", "text/html", "utf-8", null);
+                handler.postDelayed(this::openPlatform, 3000);
+            });
+        }).start();
     }
 
     void openPdf(String rel) {
@@ -171,7 +200,7 @@ public class MainActivity extends Activity {
         try {
             startForegroundService(i);
             Toast.makeText(this, msg, Toast.LENGTH_SHORT).show();
-            if (cmd.equals("phd-services")) handler.postDelayed(() -> web.loadUrl(HOME), 8000);
+            if (cmd.equals("phd-services")) handler.postDelayed(this::openPlatform, 6000);
             if (cmd.equals("desktop")) handler.postDelayed(() -> {
                 Intent x = getPackageManager().getLaunchIntentForPackage("com.termux.x11");
                 if (x != null) startActivity(x.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
