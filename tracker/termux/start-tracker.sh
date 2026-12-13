@@ -5,6 +5,11 @@ termux-wake-lock                       # keep the CPU awake while Termux runs (r
 REPO="$HOME/Research_101"
 [ -f "$HOME/.phd-tracker.env" ] && . "$HOME/.phd-tracker.env"   # e.g. export GITHUB_TOKEN=...
 export PHD_BACKUP_DIR="${PHD_BACKUP_DIR:-$HOME/storage/shared/PhD-backups}"
+export PHD_PDF_DIR="${PHD_PDF_DIR:-$HOME/storage/shared/PhD-papers}"
+# numpy/scipy/matplotlib live in the Debian (proot-distro) install, so run the stage0/ and sim/ scripts there.
+if command -v proot-distro >/dev/null 2>&1 && [ -d "$PREFIX/var/lib/proot-distro/installed-rootfs/debian" ]; then
+  export PHD_RUNNER="${PHD_RUNNER:-proot-distro login debian --bind {repo}:{repo} -- sh -c 'cd {repo} && python3 {script}'}"
+fi
 cd "$REPO" || exit 1
 # Restart the server if it ever exits.
 while true; do

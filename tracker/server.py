@@ -14,6 +14,11 @@ Environment variables (all optional):
     GITHUB_TOKEN   token that can read issues of PHD_REPO (needed for a private repo)
     PHD_BACKUP_DIR folder for daily database backups (default tracker/backups)
     PHD_BACKUP_KEEP number of daily backups to keep (default 30)
+    PHD_PDF_DIR    folder of downloaded PDFs, one subfolder per library folder
+                   (default library/pdfs; the Termux script uses ~/storage/shared/PhD-papers)
+    PHD_RUNNER     how to run stage0/ and sim/ scripts, with {repo} and {script} placeholders
+                   (default: this Python). On Termux, numpy/scipy live in Debian, so the start
+                   script sets: proot-distro login debian --bind {repo}:{repo} -- sh -c 'cd {repo} && python3 {script}'
 """
 
 from __future__ import annotations
@@ -21,15 +26,23 @@ from __future__ import annotations
 import csv
 import datetime as dt
 import json
+import mimetypes
 import os
+import re
+import shlex
 import sqlite3
+import subprocess
+import sys
 import threading
 import urllib.error
 import urllib.request
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import parse_qs, urlparse
+from urllib.parse import parse_qs, unquote, urlparse
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import learn  # noqa: E402  (tracker/learn.py)
 
 HERE = Path(__file__).resolve().parent
 REPO_ROOT = HERE.parent
@@ -39,6 +52,13 @@ LIBRARY_CSV = REPO_ROOT / "library" / "library.csv"
 BACKUP_DIR = Path(os.environ.get("PHD_BACKUP_DIR", HERE / "backups"))
 BACKUP_KEEP = int(os.environ.get("PHD_BACKUP_KEEP", 30))
 GH_REPO = os.environ.get("PHD_REPO", "Shivaraj171-tech/Research_101")
+TEXTBOOKS_CSV = REPO_ROOT / "library" / "textbooks.csv"
+PDF_DIR = Path(os.environ.get("PHD_PDF_DIR", REPO_ROOT / "library" / "pdfs")).expanduser()
+RUNNER = os.environ.get("PHD_RUNNER", "")
+DOCS_DIR = REPO_ROOT / "docs"
+# Repo folders the page may read files from (docs, explainer pages and their assets, sim plots).
+REPO_FILES = ("docs", "explainers", "assets", "sim/results", "stage0", "library", "paper")
+RUN_DIRS = ("stage0", "sim")
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS log (
@@ -77,6 +97,16 @@ CREATE TABLE IF NOT EXISTS theorems (
 );
 
 CREATE TABLE IF NOT EXISTS kv (k TEXT PRIMARY KEY, v TEXT NOT NULL);
+
+CREATE TABLE IF NOT EXISTS runs (
+    id INTEGER PRIMARY KEY,
+    script TEXT NOT NULL,
+    args TEXT NOT NULL DEFAULT '',
+    started TEXT NOT NULL,
+    finished TEXT,
+    rc INTEGER,
+    output TEXT NOT NULL DEFAULT ''
+);
 """
 
 # Seed values. Dates come from docs/07-venues-and-roadmap.md (checked 29 Nov 2026);
@@ -117,8 +147,12 @@ def init_db(con: sqlite3.Connection) -> None:
             "INSERT OR IGNORE INTO theorems(name, status, note, updated) VALUES (?,?,?,?)",
             (name, status, note, now()),
         )
+    cols = {r[1] for r in con.execute("PRAGMA table_info(theorems)")}
+    if "body" not in cols:  # v2: a page per theorem (statement, proof notes, open steps)
+        con.execute("ALTER TABLE theorems ADD COLUMN body TEXT NOT NULL DEFAULT ''")
     import_library(con)
     con.commit()
+    learn.init(con, REPO_ROOT)
 
 
 def import_library(con: sqlite3.Connection) -> int:
@@ -222,10 +256,133 @@ def sync_github(con: sqlite3.Connection) -> dict:
     return data
 
 
+# ---------------------------------------------------------------- library
+
+def safe_name(text: str, limit: int = 80) -> str:
+    """Same file naming as papers/download_papers.py."""
+    return re.sub(r"[^A-Za-z0-9]+", "_", text).strip("_")[:limit] or "paper"
+
+
+def local_pdfs() -> list[dict]:
+    if not PDF_DIR.is_dir():
+        return []
+    return [{"path": p.relative_to(PDF_DIR).as_posix(), "folder": p.parent.name,
+             "name": p.stem, "mb": round(p.stat().st_size / 1e6, 1)}
+            for p in sorted(PDF_DIR.rglob("*.pdf"))]
+
+
+def pdf_for(folder: str, title: str, year: str, pdfs_by_key: dict) -> str | None:
+    key = safe_name(title).lower()
+    for cand in (f"{folder}/{year}_{key}", f"00-textbooks/{key}"):
+        if cand in pdfs_by_key:
+            return pdfs_by_key[cand]
+    short = key[:40]  # files saved with a different length cap
+    for k, v in pdfs_by_key.items():
+        if k.startswith(f"{folder}/") and short and short in k:
+            return v
+    return None
+
+
+def textbooks() -> list[dict]:
+    if not TEXTBOOKS_CSV.exists():
+        return []
+    with TEXTBOOKS_CSV.open(newline="", encoding="utf-8") as f:
+        return [dict(r) for r in csv.DictReader(f)]
+
+
+def doc_list() -> list[dict]:
+    out = []
+    for p in sorted(DOCS_DIR.rglob("*.md")):
+        first = next((ln.lstrip("# ").strip() for ln in p.read_text(encoding="utf-8").splitlines()
+                      if ln.startswith("#")), p.stem)
+        out.append({"path": p.relative_to(REPO_ROOT).as_posix(), "title": first})
+    return out
+
+
+def search_docs(q: str, limit: int = 40) -> list[dict]:
+    """Case-insensitive search through docs/*.md, at most one hit per section."""
+    q = q.lower().strip()
+    if len(q) < 2:
+        return []
+    hits = []
+    for p in sorted(DOCS_DIR.rglob("*.md")):
+        section, done = "", False
+        for ln in p.read_text(encoding="utf-8").splitlines():
+            if ln.startswith("#"):
+                section, done = ln.lstrip("# ").strip(), False
+            elif not done and q in ln.lower():
+                i = ln.lower().index(q)
+                hits.append({"path": p.relative_to(REPO_ROOT).as_posix(), "section": section,
+                             "snippet": ln[max(0, i - 80): i + 120].strip()})
+                done = True
+                if len(hits) >= limit:
+                    return hits
+    return hits
+
+
+def scripts() -> list[dict]:
+    out = []
+    for d in RUN_DIRS:
+        for p in sorted((REPO_ROOT / d).glob("*.py")):
+            if p.name in ("common.py", "__init__.py"):
+                continue
+            doc = ""
+            for ln in p.read_text(encoding="utf-8").splitlines()[:15]:
+                s = ln.strip().strip('"').strip("'").strip()
+                if s and not s.startswith(("#!", "import", "from", "#")):
+                    doc = s
+                    break
+            out.append({"script": f"{d}/{p.name}", "doc": doc[:160]})
+    return out
+
+
+def run_script(con: sqlite3.Connection, script: str, args: str) -> int:
+    allowed = {s["script"] for s in scripts()}
+    if script not in allowed:
+        raise ValueError("unknown script")
+    argv = shlex.split(args or "")
+    target = " ".join(shlex.quote(a) for a in [script, *argv])
+    if RUNNER:
+        cmd = shlex.split(RUNNER.replace("{repo}", str(REPO_ROOT)).replace("{script}", target))
+    else:
+        cmd = [sys.executable, script, *argv]
+    with _db_lock:
+        cur = con.execute("INSERT INTO runs(script, args, started) VALUES (?,?,?)",
+                          (script, args or "", now()))
+        con.commit()
+    run_id = cur.lastrowid
+
+    def work():
+        try:
+            p = subprocess.run(cmd, cwd=REPO_ROOT, capture_output=True, text=True, timeout=1800,
+                               env={**os.environ, "MPLBACKEND": "Agg"})
+            out, rc = (p.stdout + ("\n" + p.stderr if p.stderr else "")), p.returncode
+        except subprocess.TimeoutExpired:
+            out, rc = "stopped after 30 minutes", -1
+        except Exception as e:  # noqa: BLE001
+            out, rc = f"could not start: {e}", -1
+        with _db_lock:
+            con.execute("UPDATE runs SET finished=?, rc=?, output=? WHERE id=?",
+                        (now(), rc, out[-200_000:], run_id))
+            con.commit()
+
+    threading.Thread(target=work, daemon=True).start()
+    return run_id
+
+
+def result_images() -> list[str]:
+    out = []
+    for d in ("sim/results", "stage0/results"):
+        base = REPO_ROOT / d
+        if base.is_dir():
+            out += [p.relative_to(REPO_ROOT).as_posix() for p in sorted(base.glob("*.png"))]
+    return out
+
+
 # ---------------------------------------------------------------- HTTP
 
 class Handler(BaseHTTPRequestHandler):
-    server_version = "PhDTracker/1"
+    server_version = "PhDTracker/2"
     con: sqlite3.Connection  # set in main()
 
     # --- helpers
@@ -271,9 +428,35 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
+    def serve_file(self, base: Path, rel: str, allowed=None):
+        rel = unquote(rel).lstrip("/")
+        if allowed and not any(rel == a or rel.startswith(a + "/") for a in allowed):
+            return self.send_error(HTTPStatus.NOT_FOUND)
+        path = (base / rel).resolve()
+        if base.resolve() not in path.parents or not path.is_file():
+            return self.send_error(HTTPStatus.NOT_FOUND)
+        ctype = mimetypes.guess_type(path.name)[0] or "application/octet-stream"
+        if path.suffix == ".md":
+            ctype = "text/plain"
+        if ctype.startswith("text/") or ctype.endswith(("javascript", "json")):
+            ctype += "; charset=utf-8"
+        size = path.stat().st_size
+        self.send_response(HTTPStatus.OK)
+        self.send_header("Content-Type", ctype)
+        self.send_header("Content-Length", str(size))
+        self.send_header("Cache-Control", "max-age=3600")
+        self.end_headers()
+        with path.open("rb") as f:
+            while chunk := f.read(1 << 16):
+                self.wfile.write(chunk)
+
     # --- routing
     def do_GET(self):
         u = urlparse(self.path)
+        if u.path.startswith("/pdf/"):
+            return self.serve_file(PDF_DIR, u.path[5:])
+        if u.path.startswith("/repo/"):
+            return self.serve_file(REPO_ROOT, u.path[6:], REPO_FILES)
         if not u.path.startswith("/api/"):
             return self.serve_static(u.path)
         q = {k: v[0] for k, v in parse_qs(u.query).items()}
@@ -285,6 +468,12 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         u = urlparse(self.path)
+        if u.path == "/api/run":
+            try:
+                b = self.read_json()
+                return self.send_json({"id": run_script(self.con, b["script"], b.get("args", ""))})
+            except (ValueError, KeyError) as e:
+                return self.send_json({"error": str(e)}, HTTPStatus.BAD_REQUEST)
         with _db_lock:
             try:
                 self.route_post(u.path, self.read_json())
@@ -319,6 +508,12 @@ class Handler(BaseHTTPRequestHandler):
                     "SELECT COALESCE(SUM(minutes),0) FROM log WHERE day>=?", (week_ago,)
                 ).fetchone()[0],
                 "streak": streak,
+                "learn": learn.stats(self.con),
+                "next_paper": (self.rows(
+                    "SELECT id, title, url, status, why FROM papers WHERE status='reading'"
+                    " ORDER BY updated DESC LIMIT 1") or self.rows(
+                    "SELECT id, title, url, status, why FROM papers WHERE status='to-read'"
+                    " ORDER BY length(priority) DESC, folder, id LIMIT 1") or [None])[0],
             })
         if path == "/api/log":
             limit = min(int(q.get("limit", 200)), 2000)
@@ -327,9 +522,58 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/papers":
             return self.send_json(self.rows(
                 "SELECT * FROM papers ORDER BY folder, priority DESC, title"))
+        if path == "/api/library":
+            pdfs = local_pdfs()
+            by_key = {p["path"][:-4].lower(): p["path"] for p in pdfs}
+            papers = self.rows("SELECT * FROM papers ORDER BY folder, priority DESC, title")
+            for p in papers:
+                p["pdf"] = pdf_for(p["folder"] or "", p["title"], p["year"] or "", by_key)
+            books = textbooks()
+            for b in books:
+                b["pdf"] = pdf_for("00-textbooks", b["title"], "", by_key)
+            linked = {p["pdf"] for p in papers + books if p["pdf"]}
+            return self.send_json({
+                "papers": papers, "textbooks": books, "docs": doc_list(),
+                "other_pdfs": [p for p in pdfs if p["path"] not in linked],
+                "pdf_dir": str(PDF_DIR), "pdf_count": len(pdfs),
+                "explainers": (REPO_ROOT / "explainers" / "index.html").exists(),
+            })
+        if path == "/api/search":
+            return self.send_json({"docs": search_docs(q.get("q", ""))})
+        if path == "/api/learn/stats":
+            return self.send_json(learn.stats(self.con))
+        if path == "/api/learn/queue":
+            return self.send_json(learn.queue(self.con, q.get("deck") or None))
+        if path == "/api/learn/quiz":
+            return self.send_json(learn.quiz(self.con, min(int(q.get("n", 10)), 50), q.get("deck") or None))
+        if path == "/api/learn/decks":
+            return self.send_json(learn.decks(self.con))
+        if path == "/api/learn/gaps":
+            return self.send_json(learn.gaps(self.con))
+        if path == "/api/learn/explanations":
+            return self.send_json(self.rows(
+                "SELECT * FROM explanations ORDER BY created DESC LIMIT 200"))
+        if path == "/api/learn/cards":
+            rows = self.rows("SELECT * FROM cards WHERE deck=? ORDER BY id", (q.get("deck", ""),))
+            for r in rows:
+                r["options"] = json.loads(r["options"] or "[]")
+            return self.send_json(rows)
+        if path == "/api/research":
+            return self.send_json({
+                "theorems": self.rows("SELECT * FROM theorems ORDER BY id"),
+                "scripts": scripts(),
+                "runs": self.rows("SELECT id, script, args, started, finished, rc,"
+                                  " substr(output, -4000) AS tail FROM runs ORDER BY id DESC LIMIT 30"),
+                "images": result_images(),
+                "runner": RUNNER or sys.executable,
+            })
+        if path == "/api/run":
+            r = self.con.execute("SELECT * FROM runs WHERE id=?", (int(q["id"]),)).fetchone()
+            return self.send_json(dict(r) if r else {})
         if path == "/api/export":
             out = {t: self.rows(f"SELECT * FROM {t}")
-                   for t in ("log", "papers", "deadlines", "theorems")}
+                   for t in ("log", "papers", "deadlines", "theorems", "cards", "reviews",
+                             "explanations", "runs")}
             out["exported"] = now()
             return self.send_json(out)
         self.send_json({"error": "not found"}, HTTPStatus.NOT_FOUND)
@@ -383,10 +627,63 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/theorems":
             if b.get("status") not in ("open", "sketch", "checked", "proved"):
                 raise ValueError("bad status")
-            c.execute("UPDATE theorems SET status=?, note=?, updated=? WHERE id=?",
-                      (b["status"], b.get("note", ""), now(), int(b["id"])))
+            c.execute("UPDATE theorems SET status=?, note=?, body=COALESCE(?, body), updated=?"
+                      " WHERE id=?",
+                      (b["status"], b.get("note", ""), b.get("body"), now(), int(b["id"])))
             c.commit()
             return self.send_json({"ok": True})
+        if path == "/api/theorems/add":
+            name = str(b["name"]).strip()
+            if not name:
+                raise ValueError("name is empty")
+            c.execute("INSERT OR IGNORE INTO theorems(name, status, note, updated) VALUES (?,?,?,?)",
+                      (name, "open", "", now()))
+            c.commit()
+            return self.send_json({"ok": True})
+        if path == "/api/learn/review":
+            return self.send_json(learn.review(c, int(b["id"]), int(b["grade"])))
+        if path == "/api/learn/card":
+            front, back = str(b.get("front", "")).strip(), str(b.get("back", "")).strip()
+            deck = str(b.get("deck") or "My cards").strip()[:80]
+            if not front:
+                raise ValueError("front is empty")
+            if b.get("id"):
+                c.execute("UPDATE cards SET deck=?, front=?, back=? WHERE id=?",
+                          (deck, front, back, int(b["id"])))
+            else:
+                c.execute("INSERT INTO cards(deck, kind, front, back, created) VALUES (?,?,?,?,?)",
+                          (deck, "basic", front, back, now()))
+            c.commit()
+            return self.send_json({"ok": True})
+        if path == "/api/learn/suspend":
+            c.execute("UPDATE cards SET suspended=? WHERE id=?",
+                      (int(bool(b.get("suspended", True))), int(b["id"])))
+            c.commit()
+            return self.send_json({"ok": True})
+        if path == "/api/learn/explain":
+            text = str(b.get("text", "")).strip()
+            if not text:
+                raise ValueError("text is empty")
+            if b.get("rating") not in ("", None, "got-it", "partly", "missed"):
+                raise ValueError("bad rating")
+            pid = b.get("paper_id")
+            cur = c.execute(
+                "INSERT INTO explanations(topic, paper_id, text, rating, created) VALUES (?,?,?,?,?)",
+                (str(b.get("topic", ""))[:300], int(pid) if pid else None, text,
+                 b.get("rating") or "", now()))
+            c.commit()
+            return self.send_json({"id": cur.lastrowid})
+        if path == "/api/learn/explain/rate":
+            c.execute("UPDATE explanations SET rating=? WHERE id=?", (b["rating"], int(b["id"])))
+            c.commit()
+            return self.send_json({"ok": True})
+        if path == "/api/learn/settings":
+            n = max(0, min(100, int(b["new_per_day"])))
+            c.execute("INSERT OR REPLACE INTO kv(k, v) VALUES ('new_per_day', ?)", (str(n),))
+            c.commit()
+            return self.send_json({"ok": True})
+        if path == "/api/learn/reseed":
+            return self.send_json({"added": learn.seed(c, REPO_ROOT)})
         if path == "/api/github/sync":
             return self.send_json(sync_github(c))
         self.send_json({"error": "not found"}, HTTPStatus.NOT_FOUND)

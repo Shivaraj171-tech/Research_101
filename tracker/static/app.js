@@ -1,8 +1,10 @@
 "use strict";
 
 const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) =>
   ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const nl2br = (s) => esc(s).replace(/\n/g, "<br>");
 
 async function api(path, body) {
   const opts = body === undefined ? {} : {
@@ -30,29 +32,89 @@ const daysUntil = (iso) => Math.round((new Date(iso + "T00:00:00") - new Date(to
 const fmtDate = (iso) => new Date(iso + "T00:00:00").toLocaleDateString(undefined,
   { weekday: "short", day: "numeric", month: "short", year: "numeric" });
 const debounce = (fn, ms = 600) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; };
+const topicName = (f) => String(f || "").replace(/^\d+-/, "").replace(/-/g, " ");
+const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
-// ------------------------------------------------------------------ dashboard
-async function loadDashboard() {
+// ------------------------------------------------------------------ navigation
+const VIEWS = { today: "Today", library: "Library", learn: "Learn", research: "Research" };
+const loaded = {};
+function show(view) {
+  if (!VIEWS[view]) view = "today";
+  $$(".view").forEach((v) => (v.hidden = v.id !== `view-${view}`));
+  $$("#tabs a").forEach((a) => a.classList.toggle("on", a.dataset.view === view));
+  $("#view-title").textContent = VIEWS[view];
+  const load = { today: loadToday, library: loadLibrary, learn: loadLearn, research: loadResearch }[view];
+  load().catch((e) => toast(e.message));
+  loaded[view] = true;
+  window.scrollTo(0, 0);
+}
+window.addEventListener("hashchange", () => show(location.hash.slice(1)));
+
+// reader dialog (docs, theorem pages, run output)
+const reader = $("#reader");
+$("#reader-close").onclick = () => reader.close();
+async function openDoc(path, anchor) {
+  const r = await fetch(`/repo/${path}`);
+  if (!r.ok) return toast("Could not open " + path);
+  $("#reader-title").textContent = path.split("/").pop();
+  $("#reader-body").innerHTML = md.render(await r.text(), path);
+  reader.showModal();
+  $("#reader-body").scrollTop = 0;
+  if (anchor) {
+    const h = $$("#reader-body h1, #reader-body h2, #reader-body h3").find((x) => x.textContent.trim() === anchor);
+    if (h) h.scrollIntoView();
+  }
+}
+$("#reader-body").addEventListener("click", (e) => {
+  const a = e.target.closest("a[data-md='1']");
+  if (!a) return;
+  e.preventDefault();
+  const [p, hash] = a.getAttribute("href").replace(/^\/repo\//, "").split("#");
+  openDoc(p, hash && decodeURIComponent(hash));
+});
+function openText(title, html) {
+  $("#reader-title").textContent = title;
+  $("#reader-body").innerHTML = html;
+  reader.showModal();
+}
+
+// ================================================================== TODAY
+async function loadToday() {
   const d = await api("/api/dashboard");
   const r = d.reading || {};
   const total = (r["to-read"] || 0) + (r.reading || 0) + (r.done || 0);
   const next = d.deadlines.find((x) => !x.done && daysUntil(x.due) >= 0);
+  const L = d.learn;
   $("#stats").innerHTML = [
-    [`${d.streak}`, "day log streak"],
-    [`${(d.week_minutes / 60).toFixed(1)} h`, "logged in last 7 days"],
+    [`${d.streak}`, "day streak"],
+    [`${(d.week_minutes / 60).toFixed(1)} h`, "logged, last 7 days"],
+    [`${L.due + L.new}`, "cards to study now"],
     [`${r.done || 0} / ${total}`, `papers read (${r.reading || 0} in progress)`],
     next ? [`${daysUntil(next.due)} d`, esc(next.title)] : ["–", "no upcoming deadline"],
   ].map(([b, s]) => `<div class="stat"><b>${b}</b><span>${s}</span></div>`).join("");
 
+  const p = d.next_paper;
+  $("#plan").innerHTML = `
+    <ol class="plan-list">
+      <li><a href="#learn">Review ${L.due + L.new ? `<b>${L.due + L.new}</b> cards` : "cards"}</a>
+        <span class="muted">${L.due} due, ${L.new} new · ${L.reviewed_today} done today</span></li>
+      ${p ? `<li>${p.status === "reading" ? "Keep reading" : "Start"}: <b>${esc(p.title)}</b>
+        <span class="muted">${esc(p.why || "")}</span>
+        <div class="row"><a href="#library" class="small-link">Open in library</a></div></li>` : ""}
+      <li>Explain one idea in your own words <a href="#learn" data-sub="explain" class="small-link">Explain it</a></li>
+      <li>Write what you did in the log below</li>
+    </ol>`;
+  $$("#plan a[data-sub]").forEach((a) => a.addEventListener("click", () => { pendingSub = a.dataset.sub; }));
+
   renderMilestones(d.github);
   renderDeadlines(d.deadlines);
-  renderTheorems(d.theorems);
+  loadLog();
 }
 
 function renderMilestones(gh) {
   const list = $("#milestone-list");
   if (!gh) {
-    $("#sync-info").textContent = "Not synced yet. Press Sync GitHub (needs GITHUB_TOKEN on the server for a private repo).";
+    $("#sync-info").textContent = "Not synced yet. Press Sync GitHub.";
     list.innerHTML = "";
     return;
   }
@@ -77,7 +139,7 @@ function renderDeadlines(items) {
     const label = x.done ? "done" : n < 0 ? `${-n} d ago` : n === 0 ? "today" : `${n} d`;
     return `<div class="card dl ${x.done ? "done" : ""}" data-id="${x.id}">
       <div><b>${esc(x.title)}</b><div class="muted">${fmtDate(x.due)}${x.note ? " · " + esc(x.note) : ""}</div></div>
-      <div class="row"><span class="days ${cls}">${label}</span>
+      <div class="row nowrap"><span class="days ${cls}">${label}</span>
         <button class="small ghost" data-act="toggle">${x.done ? "Undo" : "Done"}</button>
         <button class="small ghost" data-act="del" aria-label="Delete">✕</button></div></div>`;
   }).join("");
@@ -91,31 +153,12 @@ function renderDeadlines(items) {
     } else {
       await api("/api/deadlines", { ...x, done: !x.done });
     }
-    loadDashboard();
+    loadToday();
   };
 }
 
-function renderTheorems(items) {
-  const statuses = ["open", "sketch", "checked", "proved"];
-  $("#theorem-list").innerHTML = items.map((t) => `
-    <div class="card thm" data-id="${t.id}">
-      <b>${esc(t.name)}</b>
-      <select>${statuses.map((s) => `<option ${s === t.status ? "selected" : ""}>${s}</option>`).join("")}</select>
-      <textarea rows="2" placeholder="Note">${esc(t.note)}</textarea>
-    </div>`).join("");
-  document.querySelectorAll(".thm").forEach((el) => {
-    const save = async () => {
-      await api("/api/theorems", { id: +el.dataset.id, status: $("select", el).value, note: $("textarea", el).value });
-      toast("Saved");
-    };
-    $("select", el).onchange = save;
-    $("textarea", el).oninput = debounce(save);
-  });
-}
-
-// ------------------------------------------------------------------ log
 async function loadLog() {
-  const items = await api("/api/log?limit=300");
+  const items = await api("/api/log?limit=100");
   let html = "", lastDay = "";
   for (const e of items) {
     if (e.day !== lastDay) { html += `<div class="day-head">${fmtDate(e.day)}</div>`; lastDay = e.day; }
@@ -125,83 +168,422 @@ async function loadLog() {
       <button class="del" aria-label="Delete entry">✕</button></div><p>${esc(e.text)}</p></div>`;
   }
   $("#log-list").innerHTML = html || `<p class="muted">No entries yet.</p>`;
-  $("#log-list").onclick = async (ev) => {
-    const b = ev.target.closest(".del"); if (!b) return;
-    if (!confirm("Delete this entry?")) return;
-    await api("/api/log/delete", { id: +b.closest("[data-id]").dataset.id });
-    loadLog(); loadDashboard();
-  };
 }
-
+$("#log-list").onclick = async (ev) => {
+  const b = ev.target.closest(".del"); if (!b) return;
+  if (!confirm("Delete this entry?")) return;
+  await api("/api/log/delete", { id: +b.closest("[data-id]").dataset.id });
+  loadToday();
+};
 $("#log-form").onsubmit = async (e) => {
   e.preventDefault();
   const f = e.target;
   await api("/api/log", { text: f.text.value, day: f.day.value, minutes: f.minutes.value, tag: f.tag.value });
   f.text.value = ""; f.minutes.value = ""; f.tag.value = "";
   toast("Logged");
-  loadLog(); loadDashboard();
+  loadToday();
 };
-
 $("#deadline-form").onsubmit = async (e) => {
   e.preventDefault();
   const f = e.target;
   await api("/api/deadlines", { title: f.title.value, due: f.due.value });
   f.reset();
-  loadDashboard();
+  loadToday();
 };
-
 $("#sync").onclick = async () => {
   $("#sync").disabled = true;
-  try { await api("/api/github/sync", {}); toast("Synced"); loadDashboard(); }
+  try { await api("/api/github/sync", {}); toast("Synced"); loadToday(); }
   catch (err) { toast(err.message); }
   finally { $("#sync").disabled = false; }
 };
 
-// ------------------------------------------------------------------ reading
-let papers = [];
-async function loadPapers() {
-  papers = await api("/api/papers");
-  const folders = [...new Set(papers.map((p) => p.folder))];
-  const sel = $("#paper-folder");
+// ================================================================== LIBRARY
+let lib = null;
+async function loadLibrary() {
+  lib = await api("/api/library");
+  const folders = [...new Set(lib.papers.map((p) => p.folder))];
+  const sel = $("#lib-folder");
   if (sel.options.length === 1) sel.insertAdjacentHTML("beforeend",
-    folders.map((f) => `<option value="${esc(f)}">${esc(f.replace(/^\d+-/, "").replace(/-/g, " "))}</option>`).join(""));
-  renderPapers();
+    folders.map((f) => `<option value="${esc(f)}">${esc(topicName(f))}</option>`).join(""));
+  $("#lib-explainers").innerHTML = lib.explainers ? `
+    <a class="card banner" href="/repo/explainers/index.html" target="_blank" rel="noopener">
+      <b>Paper explainers</b><span class="muted">Story, quiz, try-it labs and the thesis map for the must-read papers</span></a>` : "";
+  renderLibrary();
 }
 
-function renderPapers() {
-  const q = $("#paper-search").value.toLowerCase();
-  const st = $("#paper-status").value, fo = $("#paper-folder").value;
-  const shown = papers.filter((p) => (!st || p.status === st) && (!fo || p.folder === fo) &&
-    (!q || `${p.title} ${p.authors} ${p.why} ${p.notes}`.toLowerCase().includes(q)));
-  $("#reading-count").textContent = `${shown.length} of ${papers.length}`;
-  $("#paper-list").innerHTML = shown.map((p) => `
-    <div class="card paper ${p.status}" data-id="${p.id}">
-      <div class="top"><h3>${p.url ? `<a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.title)}</a>` : esc(p.title)}</h3>
-        <select>${["to-read", "reading", "done"].map((s) => `<option ${s === p.status ? "selected" : ""}>${s}</option>`).join("")}</select></div>
-      <div class="sub">${esc(p.priority)} · ${esc(p.authors || "")} ${esc(p.year)} · ${esc(p.venue)}</div>
-      <p class="why">${esc(p.why)}</p>
-      <textarea rows="${p.notes ? 3 : 1}" placeholder="Your notes">${esc(p.notes)}</textarea>
-    </div>`).join("");
+function renderLibrary() {
+  if (!lib) return;
+  const q = $("#lib-search").value.toLowerCase().trim();
+  const kind = $("#lib-kind").value, st = $("#lib-status").value, fo = $("#lib-folder").value;
+  const onDev = $("#lib-pdf").checked;
+  const match = (s) => !q || s.toLowerCase().includes(q);
+  let items = [];
+  if (!kind || kind === "paper") items.push(...lib.papers
+    .filter((p) => (!st || p.status === st) && (!fo || p.folder === fo) && (!onDev || p.pdf) &&
+      match(`${p.title} ${p.authors} ${p.why} ${p.notes} ${p.venue}`))
+    .map((p) => ({ kind: "paper", ...p })));
+  if ((!kind || kind === "book") && !st && !fo) items.push(...lib.textbooks
+    .filter((b) => (!onDev || b.pdf) && match(`${b.title} ${b.authors} ${b.area} ${b.why_it_matters}`))
+    .map((b) => ({ kind: "book", ...b })));
+  if ((!kind || kind === "doc") && !st && !fo && !onDev) items.push(...lib.docs
+    .filter((d) => match(`${d.title} ${d.path}`)).map((d) => ({ kind: "doc", ...d })));
+
+  $("#lib-count").textContent = `${items.length} shown · ${lib.pdf_count} PDFs on this device`;
+  $("#lib-list").innerHTML = items.slice(0, 400).map(libItem).join("") || `<p class="muted">Nothing matches.</p>`;
+  searchDocs(q, kind);
 }
 
-$("#paper-list").addEventListener("change", async (e) => {
+function libItem(x) {
+  const pdf = x.pdf ? `<a class="btn small" href="/pdf/${x.pdf.split("/").map(encodeURIComponent).join("/")}" target="_blank" rel="noopener">PDF</a>` : "";
+  if (x.kind === "doc") return `<div class="card lib doc"><span class="kind">doc</span>
+      <a href="#" data-doc="${esc(x.path)}"><b>${esc(x.title)}</b></a> <span class="muted">${esc(x.path)}</span></div>`;
+  if (x.kind === "book") return `<div class="card lib book"><span class="kind">book</span>
+      <div class="top"><h3>${esc(x.title)}</h3><div class="row nowrap">${pdf}
+        ${x.url ? `<a class="btn small ghost" href="${esc(x.url)}" target="_blank" rel="noopener">Web</a>` : ""}</div></div>
+      <div class="sub">${esc(x.authors)} · ${esc(x.area)} · ${esc(x.access)}</div>
+      <p class="why">${esc(x.why_it_matters)}</p></div>`;
+  return `<div class="card lib paper ${x.status}" data-id="${x.id}"><span class="kind">${esc(topicName(x.folder))}</span>
+      <div class="top"><h3>${esc(x.title)}</h3>
+        <div class="row nowrap">${pdf}
+          ${x.url ? `<a class="btn small ghost" href="${esc(x.url)}" target="_blank" rel="noopener">Web</a>` : ""}
+          <select aria-label="Status">${["to-read", "reading", "done"].map((s) => `<option ${s === x.status ? "selected" : ""}>${s}</option>`).join("")}</select></div></div>
+      <div class="sub">${esc(x.priority)} · ${esc(x.authors || "")} ${esc(x.year)} · ${esc(x.venue)}</div>
+      <p class="why">${esc(x.why)}</p>
+      <textarea rows="${x.notes ? 3 : 1}" placeholder="Your notes">${esc(x.notes)}</textarea>
+      <div class="row"><button class="small ghost" data-explain="${x.id}">Explain it</button></div></div>`;
+}
+
+const searchDocs = debounce(async (q, kind) => {
+  const box = $("#lib-doc-hits");
+  if (q.length < 3 || (kind && kind !== "doc")) { box.innerHTML = ""; return; }
+  const r = await api(`/api/search?q=${encodeURIComponent(q)}`);
+  box.innerHTML = r.docs.length ? `<h2>In the docs</h2>` + r.docs.map((h) => `
+    <div class="card hit"><a href="#" data-doc="${esc(h.path)}" data-anchor="${esc(h.section)}"><b>${esc(h.section || h.path)}</b></a>
+      <span class="muted">${esc(h.path)}</span><p>…${esc(h.snippet)}…</p></div>`).join("") : "";
+}, 350);
+
+$("#view-library").addEventListener("click", (e) => {
+  const d = e.target.closest("[data-doc]");
+  if (d) { e.preventDefault(); openDoc(d.dataset.doc, d.dataset.anchor); return; }
+  const x = e.target.closest("[data-explain]");
+  if (x) { startExplain(+x.dataset.explain); }
+});
+$("#lib-list").addEventListener("change", async (e) => {
   if (e.target.tagName !== "SELECT") return;
   const id = +e.target.closest("[data-id]").dataset.id;
   await api("/api/papers/update", { id, status: e.target.value });
-  papers.find((p) => p.id === id).status = e.target.value;
-  e.target.closest(".paper").className = `card paper ${e.target.value}`;
-  toast("Saved"); loadDashboard();
+  lib.papers.find((p) => p.id === id).status = e.target.value;
+  e.target.closest(".paper").className = `card lib paper ${e.target.value}`;
+  toast("Saved");
 });
 const saveNote = debounce(async (el) => {
   const id = +el.closest("[data-id]").dataset.id;
   await api("/api/papers/update", { id, notes: el.value });
-  papers.find((p) => p.id === id).notes = el.value;
+  lib.papers.find((p) => p.id === id).notes = el.value;
   toast("Note saved");
 });
-$("#paper-list").addEventListener("input", (e) => { if (e.target.tagName === "TEXTAREA") saveNote(e.target); });
-["#paper-search", "#paper-status", "#paper-folder"].forEach((s) => $(s).addEventListener("input", renderPapers));
+$("#lib-list").addEventListener("input", (e) => { if (e.target.tagName === "TEXTAREA") saveNote(e.target); });
+["#lib-search", "#lib-kind", "#lib-status", "#lib-folder", "#lib-pdf"].forEach((s) => $(s).addEventListener("input", renderLibrary));
+
+// ================================================================== LEARN
+let pendingSub = null;
+async function loadLearn() {
+  const s = await api("/api/learn/stats");
+  $("#learn-stats").innerHTML = [
+    [s.due, "due now"], [s.new, "new today"], [s.reviewed_today, "reviewed today"],
+    [`${s.learned} / ${s.total}`, "cards learned"],
+  ].map(([b, t]) => `<div class="stat"><b>${b}</b><span>${t}</span></div>`).join("");
+  showSub(pendingSub || currentSub || "review");
+  pendingSub = null;
+}
+let currentSub = null;
+function showSub(sub) {
+  currentSub = sub;
+  $$("#learn-tabs button").forEach((b) => b.classList.toggle("on", b.dataset.sub === sub));
+  $$("#view-learn .sub").forEach((d) => (d.hidden = d.id !== `sub-${sub}`));
+  ({ review: startReview, quiz: setupQuiz, explain: loadExplain, gaps: loadGaps, decks: loadDecks })[sub]()
+    .catch((e) => toast(e.message));
+}
+$("#learn-tabs").onclick = (e) => { const b = e.target.closest("button"); if (b) showSub(b.dataset.sub); };
+
+// --- review (spaced repetition)
+let rq = [];
+async function startReview(deck) {
+  const q = await api(`/api/learn/queue${deck ? `?deck=${encodeURIComponent(deck)}` : ""}`);
+  rq = shuffle([...q.due]).concat(q.new);
+  nextCard();
+}
+function nextCard() {
+  const box = $("#review-box");
+  if (!rq.length) {
+    box.innerHTML = `<div class="card done-card"><h2>All done for now</h2>
+      <p class="muted">Cards come back on the day they are due. Try a quiz, explain a paper, or read.</p></div>`;
+    return;
+  }
+  const c = rq[0];
+  const isNew = c.due === null;
+  if (c.kind === "mcq") {
+    const order = shuffle(c.options.map((o, i) => i));
+    box.innerHTML = `<div class="card flash"><div class="deck">${esc(c.deck)}${isNew ? " · new" : ""} · ${rq.length} left</div>
+      <p class="front">${nl2br(c.front)}</p>
+      <div class="options">${order.map((i) => `<button class="opt ghost" data-i="${i}">${esc(c.options[i])}</button>`).join("")}</div>
+      <div id="mcq-after"></div></div>`;
+    $$(".opt", box).forEach((b) => (b.onclick = () => {
+      const ok = +b.dataset.i === c.answer;
+      $$(".opt", box).forEach((x) => { x.disabled = true; if (+x.dataset.i === c.answer) x.classList.add("right"); });
+      if (!ok) b.classList.add("wrong");
+      $("#mcq-after").innerHTML = `<p class="back">${nl2br(c.back)}</p>
+        <div class="grades">${ok ? gradeBtns([2, 3, 1]) : gradeBtns([0])}</div>`;
+      bindGrades(c);
+    }));
+  } else {
+    box.innerHTML = `<div class="card flash"><div class="deck">${esc(c.deck)}${isNew ? " · new" : ""} · ${rq.length} left</div>
+      <p class="front">${nl2br(c.front)}</p>
+      <p class="muted">Answer in your head (or out loud) first.</p>
+      <button id="reveal">Show answer</button><div id="answer"></div></div>`;
+    $("#reveal").onclick = () => {
+      $("#reveal").remove();
+      $("#answer").innerHTML = `<p class="back">${nl2br(c.back)}</p><div class="grades">${gradeBtns([0, 1, 2, 3])}</div>`;
+      bindGrades(c);
+    };
+  }
+}
+const GRADE = { 0: ["Again", "bad"], 1: ["Hard", "warn"], 2: ["Good", "good"], 3: ["Easy", "accent"] };
+const gradeBtns = (gs) => gs.map((g) => `<button class="grade ${GRADE[g][1]}" data-g="${g}">${GRADE[g][0]}</button>`).join("");
+function bindGrades(c) {
+  $$(".grade").forEach((b) => (b.onclick = async () => {
+    const g = +b.dataset.g;
+    await api("/api/learn/review", { id: c.id, grade: g });
+    rq.shift();
+    if (g === 0) rq.splice(Math.min(rq.length, 3), 0, { ...c, due: todayISO() }); // see it again soon
+    nextCard();
+    api("/api/learn/stats").then((s) => {
+      const b0 = $$("#learn-stats .stat b");
+      if (b0.length) { b0[0].textContent = s.due; b0[1].textContent = s.new; b0[2].textContent = s.reviewed_today; b0[3].textContent = `${s.learned} / ${s.total}`; }
+    });
+  }));
+}
+document.addEventListener("keydown", (e) => {
+  if ($("#view-learn").hidden || currentSub !== "review" || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+  if (e.key === " " && $("#reveal")) { e.preventDefault(); $("#reveal").click(); }
+  const g = { 1: 0, 2: 1, 3: 2, 4: 3 }[e.key];
+  if (g !== undefined) { const b = $(`.grade[data-g="${g}"]`); if (b) b.click(); }
+});
+
+// --- quiz
+async function setupQuiz() {
+  const decks = await api("/api/learn/decks");
+  const sel = $("#quiz-deck");
+  sel.innerHTML = `<option value="">All papers</option>` + decks.filter((d) => d.deck.startsWith("Paper: "))
+    .map((d) => `<option value="${esc(d.deck)}">${esc(d.deck.slice(7))}</option>`).join("");
+}
+$("#quiz-start").onclick = async () => {
+  const qs = await api(`/api/learn/quiz?n=10${$("#quiz-deck").value ? `&deck=${encodeURIComponent($("#quiz-deck").value)}` : ""}`);
+  let i = 0, score = 0;
+  const box = $("#quiz-box");
+  const ask = () => {
+    if (i >= qs.length) {
+      box.innerHTML = `<div class="card done-card"><h2>${score} / ${qs.length}</h2>
+        <p class="muted">Wrong answers were marked "Again", so those cards come back in your reviews.</p></div>`;
+      return;
+    }
+    const c = qs[i];
+    const order = shuffle(c.options.map((o, k) => k));
+    box.innerHTML = `<div class="card flash"><div class="deck">${esc(c.deck)} · ${i + 1} of ${qs.length}</div>
+      <p class="front">${nl2br(c.front)}</p>
+      <div class="options">${order.map((k) => `<button class="opt ghost" data-i="${k}">${esc(c.options[k])}</button>`).join("")}</div>
+      <div id="q-after"></div></div>`;
+    $$(".opt", box).forEach((b) => (b.onclick = async () => {
+      const ok = +b.dataset.i === c.answer;
+      if (ok) score++;
+      $$(".opt", box).forEach((x) => { x.disabled = true; if (+x.dataset.i === c.answer) x.classList.add("right"); });
+      if (!ok) b.classList.add("wrong");
+      await api("/api/learn/review", { id: c.id, grade: ok ? 2 : 0 });
+      $("#q-after").innerHTML = `<p class="back">${nl2br(c.back)}</p><button id="q-next">Next</button>`;
+      $("#q-next").onclick = () => { i++; ask(); };
+    }));
+  };
+  if (!qs.length) { box.innerHTML = `<p class="muted">No quiz questions yet.</p>`; return; }
+  ask();
+};
+
+// --- explain it (self-explanation)
+let explainPapers = [];
+async function loadExplain() {
+  if (!lib) lib = await api("/api/library");
+  explainPapers = lib.papers.filter((p) => p.status !== "to-read");
+  const others = lib.papers.filter((p) => p.status === "to-read");
+  const sel = $("#explain-paper");
+  const keep = sel.value;
+  sel.innerHTML = `<option value="">A paper…</option>` +
+    (explainPapers.length ? `<optgroup label="Reading or read">${explainPapers.map((p) => `<option value="${p.id}">${esc(p.title)}</option>`).join("")}</optgroup>` : "") +
+    `<optgroup label="Not started">${others.map((p) => `<option value="${p.id}">${esc(p.title)}</option>`).join("")}</optgroup>`;
+  sel.value = keep;
+  const items = await api("/api/learn/explanations");
+  $("#explain-list").innerHTML = items.map((x) => `
+    <details class="card"><summary><b>${esc(x.topic)}</b> <span class="muted">${new Date(x.created).toLocaleDateString()}</span>
+      ${x.rating ? `<span class="pill ${x.rating}">${esc(x.rating)}</span>` : ""}</summary>
+      <p class="pre">${esc(x.text)}</p></details>`).join("") || `<p class="muted">None yet.</p>`;
+}
+function startExplain(paperId) {
+  pendingSub = "explain";
+  location.hash = "#learn";
+  if (!$("#view-learn").hidden) showSub("explain");
+  setTimeout(() => { $("#explain-paper").value = String(paperId); $("#explain-text").focus(); }, 300);
+}
+$("#explain-save").onclick = async () => {
+  const pid = $("#explain-paper").value;
+  const paper = lib && lib.papers.find((p) => String(p.id) === pid);
+  const topic = paper ? paper.title : $("#explain-topic").value.trim();
+  const text = $("#explain-text").value.trim();
+  if (!topic) return toast("Pick a paper or type a concept");
+  if (!text) return toast("Write your explanation first");
+  const { id } = await api("/api/learn/explain", { topic, paper_id: paper ? paper.id : null, text });
+  const r = await api(`/api/search?q=${encodeURIComponent(paper ? paper.title.slice(0, 40) : topic)}`);
+  const ref = paper ? `<p><b>Why it matters (library):</b> ${esc(paper.why)}</p>` : "";
+  $("#explain-compare").innerHTML = `<div class="compare"><h3>Compare with the reference</h3>${ref}
+    ${r.docs.slice(0, 4).map((h) => `<p><a href="#" data-doc="${esc(h.path)}" data-anchor="${esc(h.section)}">${esc(h.section || h.path)}</a>
+      <span class="muted">${esc(h.path)}</span><br>…${esc(h.snippet)}…</p>`).join("") || (ref ? "" : `<p class="muted">No reference found in the docs; check the paper itself.</p>`)}
+    <p>How close was your explanation?</p>
+    <div class="row">${[["got-it", "Got it"], ["partly", "Partly"], ["missed", "Missed key points"]]
+      .map(([v, t]) => `<button class="small ghost" data-rate="${v}">${t}</button>`).join("")}</div></div>`;
+  $$("#explain-compare [data-rate]").forEach((b) => (b.onclick = async () => {
+    await api("/api/learn/explain/rate", { id, rating: b.dataset.rate });
+    toast(b.dataset.rate === "got-it" ? "Nice" : "Saved: it will show up in Gaps");
+    $("#explain-text").value = ""; $("#explain-compare").innerHTML = "";
+    loadExplain();
+  }));
+  $$("#explain-compare [data-doc]").forEach((a) => (a.onclick = (e) => { e.preventDefault(); openDoc(a.dataset.doc, a.dataset.anchor); }));
+};
+
+// --- gaps
+async function loadGaps() {
+  const g = await api("/api/learn/gaps");
+  const pct = (x) => (x == null ? "–" : `${Math.round(100 * x)}%`);
+  $("#gaps-box").innerHTML = `
+    <div class="card"><h2>Weakest decks (last 30 days)</h2>
+      ${g.weak_decks.length ? g.weak_decks.map((d) => `<div class="gap-row"><span>${esc(d.deck)}</span>
+        <span class="muted">${pct(d.recall)} recall · ${d.lapses} lapses</span>
+        <button class="small ghost" data-deck="${esc(d.deck)}">Review this deck</button></div>`).join("")
+        : `<p class="muted">Review some cards first.</p>`}</div>
+    <div class="card"><h2>Cards you keep forgetting</h2>
+      ${g.leeches.length ? g.leeches.map((c) => `<details><summary>${esc(c.front.split("\n").pop())} <span class="muted">${c.lapses}×</span></summary>
+        <p class="back">${nl2br(c.back)}</p></details>`).join("") : `<p class="muted">None so far.</p>`}</div>
+    <div class="card"><h2>Papers you've read but not explained</h2>
+      ${g.unexplained.length ? g.unexplained.map((p) => `<div class="gap-row"><span>${esc(p.title)}</span>
+        <button class="small ghost" data-explain="${p.id}">Explain it</button></div>`).join("")
+        : `<p class="muted">Mark papers as reading or done in the Library first.</p>`}</div>
+    <div class="card"><h2>Explanations you rated partly or missed</h2>
+      ${g.missed.length ? g.missed.map((m) => `<div class="gap-row"><span>${esc(m.topic)}</span>
+        <span class="muted">${new Date(m.created).toLocaleDateString()}</span></div>`).join("") : `<p class="muted">None.</p>`}</div>`;
+}
+$("#gaps-box").addEventListener("click", (e) => {
+  const d = e.target.closest("[data-deck]");
+  if (d) { showSub("review"); startReview(d.dataset.deck); return; }
+  const x = e.target.closest("[data-explain]");
+  if (x) startExplain(+x.dataset.explain);
+});
+
+// --- decks and your own cards
+async function loadDecks() {
+  const decks = await api("/api/learn/decks");
+  const pct = (x) => (x == null ? "–" : `${Math.round(100 * x)}%`);
+  $("#decks-box").innerHTML = `<div class="card"><table class="decks"><thead><tr><th>Deck</th><th>Cards</th><th>Unseen</th><th>Due</th><th>Recall</th><th></th></tr></thead><tbody>
+    ${decks.map((d) => `<tr><td>${esc(d.deck)}</td><td>${d.cards}</td><td>${d.unseen}</td><td>${d.due}</td><td>${pct(d.recall)}</td>
+      <td><button class="small ghost" data-deck="${esc(d.deck)}">Study</button></td></tr>`).join("")}</tbody></table></div>`;
+  $("#deck-names").innerHTML = decks.map((d) => `<option value="${esc(d.deck)}">`).join("");
+  $("#new-per-day").value = (await api("/api/learn/stats")).new_per_day;
+}
+$("#decks-box").addEventListener("click", (e) => {
+  const d = e.target.closest("[data-deck]");
+  if (d) { showSub("review"); startReview(d.dataset.deck); }
+});
+$("#card-form").onsubmit = async (e) => {
+  e.preventDefault();
+  const f = e.target;
+  await api("/api/learn/card", { deck: f.deck.value, front: f.front.value, back: f.back.value });
+  f.front.value = ""; f.back.value = "";
+  toast("Card added");
+  loadDecks();
+};
+$("#new-per-day").onchange = async (e) => {
+  await api("/api/learn/settings", { new_per_day: +e.target.value });
+  toast("Saved");
+};
+
+// ================================================================== RESEARCH
+let research = null, pollTimer = null;
+async function loadResearch() {
+  research = await api("/api/research");
+  const statuses = ["open", "sketch", "checked", "proved"];
+  $("#theorem-list").innerHTML = research.theorems.map((t) => `
+    <div class="card thm" data-id="${t.id}">
+      <b>${esc(t.name)}</b>
+      <select>${statuses.map((s) => `<option ${s === t.status ? "selected" : ""}>${s}</option>`).join("")}</select>
+      <textarea rows="2" placeholder="One-line status">${esc(t.note)}</textarea>
+      <details class="thm-page"><summary>Page: statement, proof notes, open steps</summary>
+        <textarea class="body" rows="10" placeholder="Markdown. Statement, assumptions, proof sketch, what is still open, links to sim results…">${esc(t.body || "")}</textarea>
+        <button class="small ghost" data-preview>Preview</button></details>
+    </div>`).join("");
+  $$(".thm").forEach((el) => {
+    const t = research.theorems.find((x) => x.id === +el.dataset.id);
+    const save = async () => {
+      await api("/api/theorems", { id: t.id, status: $("select", el).value, note: $("textarea", el).value, body: $(".body", el).value });
+      toast("Saved");
+    };
+    $("select", el).onchange = save;
+    $$("textarea", el).forEach((ta) => (ta.oninput = debounce(save, 900)));
+    $("[data-preview]", el).onclick = () => openText(t.name, md.render($(".body", el).value || "*Empty*", "docs/x.md"));
+  });
+
+  $("#runner-info").textContent = `Scripts run with: ${research.runner}`;
+  $("#script-list").innerHTML = research.scripts.map((s) => `
+    <div class="card script" data-script="${esc(s.script)}">
+      <div><b>${esc(s.script)}</b><div class="muted">${esc(s.doc)}</div></div>
+      <div class="row nowrap">${s.script.endsWith("analysis.py") ? `<input class="args" placeholder="arguments, e.g. force hold.csv">` : ""}
+        <button class="small" data-run>Run</button></div></div>`).join("");
+  renderRuns();
+  $("#image-list").innerHTML = research.images.map((p) => `
+    <a href="/repo/${esc(p)}" target="_blank" rel="noopener"><img loading="lazy" src="/repo/${esc(p)}" alt="${esc(p)}"><span>${esc(p.split("/").pop())}</span></a>`).join("")
+    || `<p class="muted">No figures yet.</p>`;
+}
+function renderRuns() {
+  $("#run-list").innerHTML = research.runs.map((r) => {
+    const st = r.finished == null ? `<span class="pill">running…</span>` :
+      `<span class="pill ${r.rc === 0 ? "got-it" : "missed"}">${r.rc === 0 ? "ok" : "exit " + r.rc}</span>`;
+    return `<div class="card run" data-run-id="${r.id}"><div><b>${esc(r.script)}</b> ${esc(r.args)} ${st}
+      <div class="muted">${new Date(r.started).toLocaleString()}</div></div><button class="small ghost" data-out>Output</button></div>`;
+  }).join("") || `<p class="muted">No runs yet. stage0/selftest.py is a good first check (it should print ALL PASS).</p>`;
+  clearTimeout(pollTimer);
+  if (research.runs.some((r) => r.finished == null) && !$("#view-research").hidden) {
+    pollTimer = setTimeout(async () => { research = await api("/api/research"); renderRuns(); }, 3000);
+  }
+}
+$("#script-list").addEventListener("click", async (e) => {
+  if (!e.target.matches("[data-run]")) return;
+  const card = e.target.closest("[data-script]");
+  const args = $(".args", card) ? $(".args", card).value : "";
+  try {
+    await api("/api/run", { script: card.dataset.script, args });
+    toast("Started");
+    research = await api("/api/research");
+    renderRuns();
+  } catch (err) { toast(err.message); }
+});
+$("#run-list").addEventListener("click", async (e) => {
+  if (!e.target.matches("[data-out]")) return;
+  const id = +e.target.closest("[data-run-id]").dataset.runId;
+  const r = await api(`/api/run?id=${id}`);
+  openText(`${r.script} ${r.args}`, `<pre><code>${esc(r.output || "(no output yet)")}</code></pre>`);
+});
+$("#theorem-form").onsubmit = async (e) => {
+  e.preventDefault();
+  await api("/api/theorems/add", { name: e.target.name.value });
+  e.target.reset();
+  loadResearch();
+};
 
 // ------------------------------------------------------------------ start
 $("#log-form").day.value = todayISO();
-Promise.all([loadDashboard(), loadLog(), loadPapers()]).catch((e) => toast(e.message));
+show(location.hash.slice(1) || "today");
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});

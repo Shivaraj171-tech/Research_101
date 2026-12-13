@@ -59,6 +59,17 @@ On the phone itself, open the page in Chrome and use **Add to Home screen**. On 
 - **Battery.** A phone that is always plugged in can have its battery swell over months. If your phone has a charging limit ("Protect battery", "Adaptive charging" or similar), turn it on, keep the phone somewhere cool and uncovered, and check it now and then for bulging. Stop using it if the back or screen starts lifting.
 - **Backups.** The server writes a copy of the database every day to `PhD-backups/` in the phone's shared storage (the last 30 days are kept). That still lives on the same phone, so copy the folder off now and then, or use **Export all data (JSON)** at the bottom of the page and save the file somewhere else. To restore, stop the server and copy a backup over `tracker/data/phd.sqlite3`.
 
+## v2: a learning platform (Today, Library, Learn, Research)
+
+The page now has four tabs (a bottom bar on phones and tablets):
+
+- **Today**: streak, hours, cards due, next deadline, a short plan for the day (review, next paper, explain one idea, log), deadlines, GitHub milestones and the daily log.
+- **Library**: every paper in `library/library.csv`, the textbooks in `library/textbooks.csv` and all `docs/*.md` in one search. Papers whose PDF is on the device get a **PDF** button (files from `papers/download_papers.py` or `scripts/fetch_pdfs.py`, in `PHD_PDF_DIR`). Docs open in a reader with working links, and a search also lists matching sections inside the docs. The paper explainers page opens from the top card.
+- **Learn**: flashcards with spaced repetition (an SM-2 schedule close to Anki's: Again / Hard / Good / Easy, keys 1-4, space to reveal). Cards are seeded from `scripts/paper_quiz.py` (multiple choice per paper, glossary) and from each paper's "why it matters"; you can write your own. 15 new cards a day by default (change it under Decks). **Quiz** asks 10 multiple-choice questions; wrong answers come back in reviews. **Explain it** asks you to write a paper or concept in your own words, then shows the library note and matching doc sections to compare and rate yourself. **Gaps** lists your weakest decks, cards you keep forgetting, papers read but never explained, and explanations you rated "partly" or "missed".
+- **Research**: a page per theorem (status, one-line note and a Markdown page for statement, proof notes and open steps), a runner for `stage0/` and `sim/` scripts with their output kept, and the figures in `sim/results/`.
+
+Seeding is idempotent: new questions added to the repo appear after a restart and never reset your review history.
+
 ## Settings
 
 | Variable | Default | Meaning |
@@ -70,6 +81,8 @@ On the phone itself, open the page in Chrome and use **Add to Home screen**. On 
 | `PHD_BACKUP_KEEP` | `30` | Daily backups to keep |
 | `PHD_REPO` | `Shivaraj171-tech/Research_101` | Repo for milestones and issues |
 | `GITHUB_TOKEN` | none | Needed to sync issues from a private repo |
+| `PHD_PDF_DIR` | `library/pdfs` (the Termux script uses `~/storage/shared/PhD-papers`) | Downloaded PDFs, one folder per library topic |
+| `PHD_RUNNER` | this Python | Command for `stage0/` and `sim/` scripts, with `{repo}` and `{script}` placeholders. The Termux script runs them in Debian (proot-distro), where numpy and scipy are installed |
 
 ## What's in v1, and what's next
 

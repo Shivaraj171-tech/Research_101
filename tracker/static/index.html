@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#14161a">
-<title>PhD tracker</title>
+<title>PhD</title>
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/icon.svg">
@@ -12,20 +12,25 @@
 </head>
 <body>
 <header>
-  <h1>PhD tracker</h1>
-  <nav>
-    <a href="#today">Today</a>
-    <a href="#milestones">Milestones</a>
-    <a href="#deadlines">Deadlines</a>
-    <a href="#theory">Theory</a>
-    <a href="#log">Log</a>
-    <a href="#reading">Reading</a>
+  <h1 id="view-title">Today</h1>
+  <nav id="tabs" aria-label="Sections">
+    <a href="#today" data-view="today"><span aria-hidden="true">◎</span>Today</a>
+    <a href="#library" data-view="library"><span aria-hidden="true">▤</span>Library</a>
+    <a href="#learn" data-view="learn"><span aria-hidden="true">✎</span>Learn</a>
+    <a href="#research" data-view="research"><span aria-hidden="true">∑</span>Research</a>
   </nav>
 </header>
 
 <main>
-  <section id="today">
-    <div class="stats" id="stats"></div>
+<!-- ============================================================ TODAY -->
+<section class="view" id="view-today">
+  <div class="stats" id="stats"></div>
+
+  <div class="grid2">
+    <div class="card plan">
+      <h2>Today's plan</h2>
+      <div id="plan"></div>
+    </div>
     <form id="log-form" class="card">
       <h2>Log today</h2>
       <textarea name="text" rows="3" placeholder="What did you do, learn or get stuck on?" required></textarea>
@@ -35,64 +40,137 @@
         <select name="tag" aria-label="Tag">
           <option value="">Tag</option>
           <option>reading</option><option>theory</option><option>coding</option>
-          <option>experiment</option><option>writing</option><option>meeting</option>
+          <option>experiment</option><option>writing</option><option>meeting</option><option>review</option>
         </select>
         <button type="submit">Save</button>
       </div>
     </form>
-  </section>
+  </div>
 
-  <section id="milestones">
-    <div class="section-head">
-      <h2>Milestones</h2>
-      <button id="sync" class="ghost">Sync GitHub</button>
-    </div>
-    <p class="muted" id="sync-info"></p>
-    <div id="milestone-list"></div>
-  </section>
+  <h2>Deadlines</h2>
+  <div id="deadline-list"></div>
+  <form id="deadline-form" class="row">
+    <input name="title" placeholder="New deadline" required>
+    <input name="due" type="date" required>
+    <button type="submit">Add</button>
+  </form>
 
-  <section id="deadlines">
-    <h2>Deadlines</h2>
-    <div id="deadline-list"></div>
-    <form id="deadline-form" class="row">
-      <input name="title" placeholder="New deadline" required>
-      <input name="due" type="date" required>
-      <button type="submit">Add</button>
-    </form>
-  </section>
+  <div class="section-head"><h2>Milestones</h2><button id="sync" class="ghost small">Sync GitHub</button></div>
+  <p class="muted" id="sync-info"></p>
+  <div id="milestone-list"></div>
 
-  <section id="theory">
-    <h2>Theory status</h2>
-    <div id="theorem-list"></div>
-  </section>
-
-  <section id="log">
-    <h2>Daily log</h2>
-    <div id="log-list"></div>
-  </section>
-
-  <section id="reading">
-    <div class="section-head">
-      <h2>Reading</h2>
-      <span class="muted" id="reading-count"></span>
-    </div>
-    <div class="row filters">
-      <input id="paper-search" type="search" placeholder="Search title, author, why">
-      <select id="paper-status">
-        <option value="">All</option><option value="to-read">To read</option>
-        <option value="reading">Reading</option><option value="done">Done</option>
-      </select>
-      <select id="paper-folder"><option value="">All topics</option></select>
-    </div>
-    <div id="paper-list"></div>
-  </section>
+  <h2>Daily log</h2>
+  <div id="log-list"></div>
 
   <footer class="muted">
     <a href="/api/export" download="phd-tracker-export.json">Export all data (JSON)</a>
   </footer>
+</section>
+
+<!-- ============================================================ LIBRARY -->
+<section class="view" id="view-library" hidden>
+  <div class="row filters">
+    <input id="lib-search" type="search" placeholder="Search papers, books, notes and docs">
+    <select id="lib-kind" aria-label="Show">
+      <option value="">Everything</option><option value="paper">Papers</option>
+      <option value="book">Textbooks</option><option value="doc">Docs</option>
+    </select>
+    <select id="lib-status" aria-label="Status">
+      <option value="">Any status</option><option value="to-read">To read</option>
+      <option value="reading">Reading</option><option value="done">Done</option>
+    </select>
+    <select id="lib-folder" aria-label="Topic"><option value="">All topics</option></select>
+    <label class="check"><input type="checkbox" id="lib-pdf"> On this device</label>
+  </div>
+  <p class="muted" id="lib-count"></p>
+  <div id="lib-explainers"></div>
+  <div id="lib-list"></div>
+  <div id="lib-doc-hits"></div>
+</section>
+
+<!-- ============================================================ LEARN -->
+<section class="view" id="view-learn" hidden>
+  <div class="stats" id="learn-stats"></div>
+  <div class="subtabs" id="learn-tabs">
+    <button data-sub="review" class="on">Review</button>
+    <button data-sub="quiz">Quiz</button>
+    <button data-sub="explain">Explain it</button>
+    <button data-sub="gaps">Gaps</button>
+    <button data-sub="decks">Decks</button>
+  </div>
+
+  <div class="sub" id="sub-review">
+    <div id="review-box"></div>
+  </div>
+
+  <div class="sub" id="sub-quiz" hidden>
+    <div class="row">
+      <select id="quiz-deck"><option value="">All papers</option></select>
+      <button id="quiz-start">Start 10 questions</button>
+    </div>
+    <div id="quiz-box"></div>
+  </div>
+
+  <div class="sub" id="sub-explain" hidden>
+    <div class="card">
+      <h2>Explain it in your own words</h2>
+      <p class="muted">Pick a paper or a concept, write what it does and why it matters as if to a new lab mate, then compare with the reference and rate yourself. Writing it out shows you what you don't know yet.</p>
+      <div class="row">
+        <select id="explain-paper"><option value="">A paper you are reading or have read…</option></select>
+        <input id="explain-topic" placeholder="…or type a concept (e.g. ACI, SPRT, HOCBF)">
+      </div>
+      <textarea id="explain-text" rows="7" placeholder="The problem it solves… the key idea… what it assumes… how I would test it…"></textarea>
+      <button id="explain-save">Save and compare</button>
+      <div id="explain-compare"></div>
+    </div>
+    <h2>Your explanations</h2>
+    <div id="explain-list"></div>
+  </div>
+
+  <div class="sub" id="sub-gaps" hidden><div id="gaps-box"></div></div>
+
+  <div class="sub" id="sub-decks" hidden>
+    <div id="decks-box"></div>
+    <form id="card-form" class="card">
+      <h2>Write a card</h2>
+      <input name="deck" placeholder="Deck (default: My cards)" list="deck-names">
+      <datalist id="deck-names"></datalist>
+      <textarea name="front" rows="2" placeholder="Question" required></textarea>
+      <textarea name="back" rows="3" placeholder="Answer"></textarea>
+      <div class="row"><button type="submit">Add card</button>
+        <label class="muted">New cards per day <input id="new-per-day" type="number" min="0" max="100" style="width:70px"></label></div>
+    </form>
+  </div>
+</section>
+
+<!-- ============================================================ RESEARCH -->
+<section class="view" id="view-research" hidden>
+  <h2>Theory</h2>
+  <div id="theorem-list"></div>
+  <form id="theorem-form" class="row">
+    <input name="name" placeholder="Add a result (e.g. Lemma 5)" required>
+    <button type="submit">Add</button>
+  </form>
+
+  <h2>Run experiments</h2>
+  <p class="muted" id="runner-info"></p>
+  <div id="script-list"></div>
+  <h2>Recent runs</h2>
+  <div id="run-list"></div>
+
+  <h2>Result figures</h2>
+  <div id="image-list" class="images"></div>
+</section>
 </main>
 
+<!-- reader for docs, theorem pages and run output -->
+<dialog id="reader">
+  <div class="reader-head"><b id="reader-title"></b><button class="ghost small" id="reader-close">Close</button></div>
+  <div id="reader-body" class="md"></div>
+</dialog>
+
 <div id="toast" role="status"></div>
+<script src="/md.js"></script>
 <script src="/app.js"></script>
 </body>
 </html>
