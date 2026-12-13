@@ -88,7 +88,9 @@ public class MainActivity extends Activity {
         s.setBuiltInZoomControls(true);
         s.setDisplayZoomControls(false);
         web.setBackgroundColor(Color.parseColor("#14161A"));
-        s.setUserAgentString(s.getUserAgentString() + " PhDOS/1.4");
+        String ver = "?";
+        try { ver = getPackageManager().getPackageInfo(getPackageName(), 0).versionName; } catch (Exception ignored) { }
+        s.setUserAgentString(s.getUserAgentString() + " PhDOS/" + ver);
         web.setWebViewClient(new Client());
         web.setWebChromeClient(new WebChromeClient() {
             // lets the platform's "+ PDF" button pick a file from the tablet
