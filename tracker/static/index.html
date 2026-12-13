@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#14161a">
-<title>PhD</title>
+<title>Lumen</title>
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/icon.svg">
@@ -260,6 +260,27 @@
 <dialog id="reader">
   <div class="reader-head"><b id="reader-title"></b><button class="ghost small" id="reader-close">Close</button></div>
   <div id="reader-body" class="md"></div>
+</dialog>
+
+<!-- study assistant (on-device model) -->
+<button id="ask-fab" class="fab" aria-label="Ask your papers" title="Ask your papers">
+  <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>
+  <span>Ask</span>
+</button>
+<dialog id="ask-dlg" class="sheet">
+  <div class="sheet-head">
+    <div><b>Ask your papers</b><span class="muted" id="ask-scope">Answers come only from your papers and notes, on this tablet.</span></div>
+    <button class="ghost small" id="ask-close">Close</button>
+  </div>
+  <div id="ask-thread" class="ask-thread">
+    <div class="ask-hint muted">Try: <a href="#" data-q="What is a control barrier function?">What is a control barrier function?</a> ·
+      <a href="#" data-q="How does conformal prediction give guarantees?">How does conformal prediction give guarantees?</a> ·
+      <a href="#" data-q="What do my notes say about force control?">What do my notes say about force control?</a></div>
+  </div>
+  <form id="ask-form" class="ask-form">
+    <textarea name="q" rows="1" placeholder="Ask about your papers, notes or a concept" required></textarea>
+    <button type="submit">Ask</button>
+  </form>
 </dialog>
 
 <div id="toast" role="status"></div>

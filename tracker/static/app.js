@@ -548,8 +548,16 @@ async function loadSystem() {
     ["Latest change", esc(rest.slice(2).join(" "))],
     ["Updates waiting", s.behind === "0" ? "none, up to date" : esc(s.behind)],
     ["GitHub", s.github ? "signed in, syncing every 30 min" : "not signed in"],
-    ["PhD OS app", app ? `version ${esc(app)}` : "not running inside PhD OS"],
+    ["Lumen app", app ? `version ${esc(app)}` : "not running inside the Lumen app"],
+    ["Assistant", `<span id="ai-line" class="muted">checking…</span>`],
   ].map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("");
+  api("/api/ai/status").then((a) => {
+    $("#ai-line").outerHTML = !a.model ? "model not installed"
+      : `${esc(a.model.replace(/\.gguf$/, ""))}, on this tablet, offline · ${a.building ? "reading your papers…" : `${a.documents} papers and docs indexed`}
+         <button class="small ghost" id="ai-reindex">Re-read papers</button>`;
+    const b = $("#ai-reindex");
+    if (b) b.onclick = async () => { await api("/api/ai/reindex", {}); toast("Re-reading your papers in the background"); };
+  }).catch(() => {});
   const sec = [
     [s.host_only, "The platform only answers on this tablet, not on the Wi-Fi"],
     [true, "Websites can't send commands to it (cross-site protection)"],
@@ -562,13 +570,13 @@ async function loadSystem() {
     `<li class="${ok === null ? "todo" : ok ? "ok" : "warn"}"><span class="mark">${ok === null ? "!" : ok ? "✓" : "✕"}</span>${t}</li>`).join("");
   const m = s.maint;
   $("#sys-tasks").innerHTML = Object.entries(s.tasks).map(([k, t]) => `
-    <div class="maint-row"><div><b>${{ update: "Update the platform", upgrade: "Upgrade all software", "build-os": "Rebuild the PhD OS app" }[k]}</b>
+    <div class="maint-row"><div><b>${{ update: "Update the platform", upgrade: "Upgrade all software", "build-os": "Rebuild the Lumen app" }[k]}</b>
       <span class="muted">${esc(t.label)}${k === "build-os" ? ". Then tap Install it, and Install on Android's screen." : ""}</span></div>
       <button data-task="${k}" ${!t.available || m.running ? "disabled" : ""}>${m.running === k ? "Running…" : "Run"}</button></div>`).join("");
   $("#sys-status").textContent = m.running ? `${m.running} running since ${m.started.slice(11, 16)}`
     : m.rc === null ? "" : m.rc === 0 ? "Last task finished OK" : `Last task ended with errors (code ${m.rc})`;
   if (!m.running && m.rc === 0 && /PhD-OS\.apk/.test(s.maint_log || "") && app) {
-    $("#sys-status").innerHTML = `New PhD OS app ready <a class="btn" href="phdos://install">Install it</a>`;
+    $("#sys-status").innerHTML = `New Lumen app ready <a class="btn" href="phdos://install">Install it</a>`;
   }
   const log = s.maint_log || s.sync_log;
   $("#sys-log").hidden = !log;
@@ -588,6 +596,80 @@ $("#sys-tasks").addEventListener("click", async (e) => {
   catch (err) { toast(err.message); }
   loadSystem().catch(() => {});
 });
+
+// ================================================================== ASSISTANT
+// Streams newline-delimited JSON from /api/ai/ask: {sources}, then {t: text} pieces, then {done}.
+async function askStream(body, onSources, onText) {
+  const r = await fetch("/api/ai/ask", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || r.statusText);
+  const reader = r.body.getReader(), dec = new TextDecoder();
+  let buf = "";
+  for (;;) {
+    const { value, done } = await reader.read();
+    if (done) break;
+    buf += dec.decode(value, { stream: true });
+    let i;
+    while ((i = buf.indexOf("\n")) >= 0) {
+      const line = buf.slice(0, i); buf = buf.slice(i + 1);
+      if (!line.trim()) continue;
+      const m = JSON.parse(line);
+      if (m.sources) onSources(m.sources);
+      if (m.t) onText(m.t);
+      if (m.error) throw new Error(m.error);
+    }
+  }
+}
+function sourceLink(s, i) {
+  const label = `[${i + 1}] ${esc(s.title || s.doc)}${s.page ? `, p. ${s.page}` : ""}`;
+  if (s.doc.startsWith("repo:")) return `<a href="#" class="src" data-doc="${esc(s.doc.slice(5))}" title="${esc(s.text)}">${label}</a>`;
+  if (s.doc.endsWith(".pdf")) return `<a class="src" href="${readerUrl(s.doc)}#p${s.page}" title="${esc(s.text)}">${label}</a>`;
+  return `<span class="src" title="${esc(s.text)}">${label}</span>`;
+}
+const askDlg = $("#ask-dlg");
+$("#ask-fab").onclick = async () => {
+  askDlg.showModal();
+  $("#ask-form").q.focus();
+  try {
+    const st = await api("/api/ai/status");
+    $("#ask-scope").textContent = !st.model ? "The on-device model isn't installed yet."
+      : st.building ? `Reading your papers… (${st.documents} done so far)`
+      : `Answers come only from your ${st.documents} papers and notes, on this tablet. ${st.running ? "" : "First answer takes ~20 s while the model wakes up."}`;
+  } catch { /* offline */ }
+};
+$("#ask-close").onclick = () => askDlg.close();
+$("#ask-thread").addEventListener("click", (e) => {
+  const q = e.target.closest("[data-q]");
+  if (q) { e.preventDefault(); $("#ask-form").q.value = q.dataset.q; $("#ask-form").requestSubmit(); }
+  const d = e.target.closest("a.src[data-doc]");
+  if (d) { e.preventDefault(); askDlg.close(); openDoc(d.dataset.doc); }
+});
+$("#ask-form").q.addEventListener("keydown", (e) => {
+  if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); $("#ask-form").requestSubmit(); }
+});
+$("#ask-form").onsubmit = async (e) => {
+  e.preventDefault();
+  const f = e.target, q = f.q.value.trim();
+  if (!q) return;
+  f.q.value = "";
+  f.querySelector("button").disabled = true;
+  $(".ask-hint")?.remove();
+  const th = $("#ask-thread");
+  th.insertAdjacentHTML("beforeend", `<div class="msg me">${esc(q)}</div>
+    <div class="msg bot"><div class="ans"><span class="typing">Searching your papers…</span></div><div class="srcs"></div></div>`);
+  const bot = th.lastElementChild, ans = $(".ans", bot);
+  let text = "";
+  th.scrollTop = th.scrollHeight;
+  try {
+    await askStream({ question: q, mode: "ask" },
+      (srcs) => {
+        $(".srcs", bot).innerHTML = srcs.map(sourceLink).join("");
+        if (srcs.length) ans.innerHTML = `<span class="typing">Thinking…</span>`;
+      },
+      (t) => { text += t; ans.innerHTML = md.render(text); th.scrollTop = th.scrollHeight; });
+  } catch (err) {
+    ans.innerHTML = `<p class="bad">${esc(err.message)}</p>`;
+  } finally { f.querySelector("button").disabled = false; }
+};
 
 // ================================================================== LEARN
 let pendingSub = null;

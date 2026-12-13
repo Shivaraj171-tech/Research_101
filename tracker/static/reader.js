@@ -357,6 +357,9 @@ selBar.addEventListener("click", async (e) => {
   } else if (b.dataset.act === "note") {
     const note = await askNote("Note on highlight", s.text);
     if (note !== null) { await addAnnotation({ ...s, color: lastColor, kind: "highlight", note }); clearSel(); }
+  } else if (b.dataset.act === "explain") {
+    clearSel();
+    runAI({ mode: "explain", selection: s.text, page: s.page }, `Explaining the passage on p. ${s.page}…`, s);
   } else if (b.dataset.act === "card") {
     makeCard("", `${s.text}\n\n(${shortTitle()}, p. ${s.page})`);
   } else if (b.dataset.act === "copy") {
@@ -521,6 +524,77 @@ $("#export-md").onclick = async () => {
   }
   await navigator.clipboard.writeText(lines.join("\n")).catch(() => {});
   toast("All highlights copied as Markdown");
+};
+
+// ---------- on-device assistant ----------
+async function askStream(body, onSources, onText) {
+  const r = await fetch("/api/ai/ask", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || r.statusText);
+  const rd = r.body.getReader(), dec = new TextDecoder();
+  let buf = "";
+  for (;;) {
+    const { value, done } = await rd.read();
+    if (done) break;
+    buf += dec.decode(value, { stream: true });
+    let i;
+    while ((i = buf.indexOf("\n")) >= 0) {
+      const line = buf.slice(0, i); buf = buf.slice(i + 1);
+      if (!line.trim()) continue;
+      const m = JSON.parse(line);
+      if (m.sources) onSources(m.sources);
+      if (m.t) onText(m.t);
+      if (m.error) throw new Error(m.error);
+    }
+  }
+}
+let aiBusy = false;
+async function runAI(body, waiting, sel) {
+  if (aiBusy) return toast("The assistant is still answering");
+  aiBusy = true;
+  openPanel();
+  const out = $("#ai-out");
+  out.hidden = false;
+  out.innerHTML = `<div class="ans"><span class="typing">${esc(waiting)} The first answer takes ~20 s while the model wakes up.</span></div><div class="srcs"></div><div class="acts"></div>`;
+  $("#panel").scrollTop = 0;
+  let text = "";
+  try {
+    await askStream({ ...body, doc: DOC, title: paper?.title || $("#doc-title").textContent },
+      (srcs) => {
+        $(".srcs", out).innerHTML = srcs.map((x, i) => `<span class="src" data-doc="${esc(x.doc)}" data-page="${x.page}" title="${esc(x.text)}">[${i + 1}] ${esc(x.title)}${x.page ? `, p. ${x.page}` : ""}</span>`).join("");
+      },
+      (t) => { text += t; $(".ans", out).innerHTML = window.md.render(text); });
+    const acts = $(".acts", out);
+    if (body.mode === "explain" && sel) {
+      acts.innerHTML = `<button class="small" data-ai="note">Save as note</button><button class="small ghost" data-ai="cards">Make 3 flashcards</button>`;
+      acts.onclick = async (e) => {
+        const k = e.target.dataset.ai;
+        if (k === "note") { await addAnnotation({ ...sel, color: lastColor, kind: "highlight", note: text.trim() }); acts.innerHTML = "Saved as a note on the highlight."; }
+        if (k === "cards") { aiBusy = false; runAI({ mode: "cards", selection: sel.text, page: sel.page }, "Writing flashcards…", null); }
+      };
+    }
+    if (body.mode === "cards") {
+      const cards = [...text.matchAll(/Q:\s*(.+?)\s*\n\s*A:\s*([\s\S]+?)(?=\n\s*Q:|$)/g)].map((m) => ({ front: m[1].trim(), back: m[2].trim() }));
+      acts.innerHTML = cards.length ? `<button class="small">Add ${cards.length} cards to Learn</button>` : "";
+      acts.onclick = async () => {
+        for (const c of cards) await api("/api/learn/card", { ...c, back: `${c.back}\n\n(${shortTitle()}, p. ${body.page})`, deck: shortTitle() });
+        acts.innerHTML = `${cards.length} cards added to Learn.`;
+      };
+    }
+  } catch (e) {
+    $(".ans", out).innerHTML = `<span class="bad">${esc(e.message)}</span>`;
+  } finally { aiBusy = false; }
+}
+$("#ai-out").addEventListener("click", (e) => {
+  const s = e.target.closest(".src");
+  if (!s) return;
+  if (s.dataset.doc === DOC && +s.dataset.page) goTo(+s.dataset.page);
+  else if (s.dataset.doc.endsWith(".pdf")) location.href = `/reader.html?doc=${encodeURIComponent(s.dataset.doc)}#p${s.dataset.page}`;
+});
+$("#ai-summary").onclick = () => runAI({ mode: "summary" }, "Reading the paper…");
+$("#ai-ask").onsubmit = (e) => {
+  e.preventDefault();
+  const q = e.target.q.value.trim();
+  if (q) runAI({ mode: "ask", question: q }, "Searching this paper…");
 };
 
 init().catch((e) => { pagesEl.innerHTML = `<div class="loading-msg">Error: ${esc(e.message)}</div>`; });

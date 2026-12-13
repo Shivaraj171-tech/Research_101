@@ -43,6 +43,7 @@ from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlparse
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import assistant
 import inbox
 import learn  # noqa: E402  (tracker/learn.py)
 
@@ -50,6 +51,7 @@ HERE = Path(__file__).resolve().parent
 REPO_ROOT = HERE.parent
 STATIC = HERE / "static"
 DB_PATH = Path(os.environ.get("PHD_DB", HERE / "data" / "phd.sqlite3"))
+INDEX_PATH = DB_PATH.with_name("search.sqlite3")   # assistant's passage index (rebuildable, not backed up)
 LIBRARY_CSV = REPO_ROOT / "library" / "library.csv"
 BACKUP_DIR = Path(os.environ.get("PHD_BACKUP_DIR", HERE / "backups"))
 BACKUP_KEEP = int(os.environ.get("PHD_BACKUP_KEEP", 30))
@@ -392,6 +394,26 @@ def start_maint(task: str) -> dict:
     return {"started": task}
 
 
+def paper_titles(con) -> dict:
+    """PDF path -> paper title, for nicer source names in the assistant."""
+    by_key = {p["path"][:-4].lower(): p["path"] for p in local_pdfs()}
+    out = {}
+    for folder, title, year in con.execute("SELECT folder, title, year FROM papers"):
+        pdf = pdf_for(folder or "", title, year or "", by_key)
+        if pdf:
+            out[pdf] = title
+    return out
+
+
+def reindex(con) -> None:
+    """Refresh the assistant's search index in the background."""
+    with _db_lock:
+        titles = paper_titles(con)
+    docs = [d["path"] for d in doc_list()]
+    threading.Thread(target=assistant.build_index, args=(DB_PATH, INDEX_PATH, PDF_DIR, REPO_ROOT, docs, titles),
+                     daemon=True).start()
+
+
 def with_pdf(paper: dict | None) -> dict | None:
     """Add the local PDF path (if downloaded) to a papers row."""
     if paper:
@@ -627,6 +649,14 @@ class Handler(BaseHTTPRequestHandler):
         u = urlparse(self.path)
         if not self.post_ok("application/pdf" if u.path == "/api/papers/pdf" else "application/json"):
             return None
+        if u.path == "/api/ai/ask":   # streams the answer; the model is slow, so no DB lock while it writes
+            try:
+                return self.ai_ask(self.read_json())
+            except (ValueError, KeyError) as e:
+                return self.send_json({"error": str(e)}, HTTPStatus.BAD_REQUEST)
+        if u.path == "/api/ai/reindex":
+            reindex(self.con)
+            return self.send_json({"started": True})
         if u.path == "/api/system/run":
             try:
                 return self.send_json(start_maint(self.read_json()["task"]))
@@ -670,6 +700,45 @@ class Handler(BaseHTTPRequestHandler):
             h["in_library"] = h["title"].lower() in have
         return self.send_json({"query": query, "papers": hits})
 
+    def ai_ask(self, b):
+        mode = b.get("mode", "ask")
+        q = str(b.get("question", "")).strip()[:600]
+        sel = str(b.get("selection", "")).strip()[:1500]
+        doc, page, title = b.get("doc") or None, int(b.get("page") or 0), str(b.get("title", ""))[:200]
+        if mode not in assistant.PROMPTS or not (q or sel or mode == "summary"):
+            raise ValueError("Ask a question or select some text")
+        icon = assistant.connect_index(INDEX_PATH)
+        if True:
+            if mode == "summary":
+                sources = assistant.search(icon, f"{title} abstract contribution propose result conclusion",
+                                           k=4, doc=doc) or assistant.search(icon, title, k=4)
+            elif mode == "cards":
+                sources = []
+            elif mode == "explain":
+                sources = assistant.search(icon, sel, k=2)
+            else:
+                sources = assistant.search(icon, q, k=4, doc=doc)
+        self.send_response(HTTPStatus.OK)
+        self.send_header("Content-Type", "application/x-ndjson; charset=utf-8")
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        out = lambda obj: (self.wfile.write((json.dumps(obj) + "\n").encode()), self.wfile.flush())  # noqa: E731
+        out({"sources": [{k: s[k] for k in ("title", "doc", "page", "kind")} | {"text": s["text"][:300]}
+                         for s in sources]})
+        if mode == "ask" and not sources:
+            out({"t": "I couldn't find anything about that in your papers or notes. Try other words, "
+                      "or add the paper to your library first."})
+            return out({"done": True})
+        try:
+            msgs = assistant.build_messages(mode, q, sources, sel, title, page)
+            for piece in assistant.stream_answer(msgs, 420 if mode == "summary" else 320):
+                out({"t": piece})
+        except (BrokenPipeError, ConnectionResetError):
+            return None
+        except Exception as e:  # noqa: BLE001
+            out({"error": str(e)})
+        return out({"done": True})
+
     def upload_pdf(self, pid: int):
         n = int(self.headers.get("Content-Length") or 0)
         if not 0 < n <= 200 * 1024 * 1024:
@@ -685,6 +754,7 @@ class Handler(BaseHTTPRequestHandler):
         dest = PDF_DIR / folder / f"{row[2] or 'nd'}_{safe_name(row[1])}.pdf"
         dest.parent.mkdir(parents=True, exist_ok=True)
         dest.write_bytes(data)
+        reindex(self.con)
         return self.send_json({"pdf": dest.relative_to(PDF_DIR).as_posix()})
 
     def add_paper(self, b):
@@ -717,6 +787,8 @@ class Handler(BaseHTTPRequestHandler):
                      str(b.get("why") or meta.get("abstract", "")[:400]), "to-read", "", now())).lastrowid
                 self.con.commit()
         pdf = dest.relative_to(PDF_DIR).as_posix() if got_pdf else None
+        if got_pdf:
+            reindex(self.con)
         return self.send_json({"id": pid, "title": title, "existed": existed, "pdf": pdf, "note": note})
 
     def route_get(self, path, q):
@@ -833,6 +905,8 @@ class Handler(BaseHTTPRequestHandler):
                 r = self.con.execute("SELECT * FROM reading_pos WHERE doc=?", (q["doc"],)).fetchone()
                 return self.send_json(dict(r) if r else {})
             return self.send_json(self.rows("SELECT * FROM reading_pos ORDER BY updated DESC LIMIT 20"))
+        if path == "/api/ai/status":
+            return self.send_json(assistant.status(assistant.connect_index(INDEX_PATH)))
         if path == "/api/system":
             return self.send_json(system_info())
         if path == "/api/bibtex":
@@ -1005,6 +1079,7 @@ def main():
     init_db(con)
     Handler.con = con
     threading.Thread(target=backup_loop, args=(con,), daemon=True).start()
+    reindex(con)
     host = os.environ.get("PHD_HOST", "0.0.0.0")
     port = int(os.environ.get("PHD_PORT", 8765))
     srv = ThreadingHTTPServer((host, port), Handler)

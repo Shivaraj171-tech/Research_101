@@ -177,7 +177,7 @@ public class MainActivity extends Activity {
                     : "<p>Starting the study platform\u2026</p>";
                 web.loadDataWithBaseURL(null, "<html><body style='background:#14161a;color:#e8e9ec;font-family:sans-serif;"
                     + "display:flex;align-items:center;justify-content:center;height:90vh;text-align:center'><div>"
-                    + "<h1 style='font-weight:600'>PhD OS</h1>" + extra + "</div></body></html>", "text/html", "utf-8", null);
+                    + "<h1 style='font-weight:600'>Lumen</h1>" + extra + "</div></body></html>", "text/html", "utf-8", null);
                 handler.postDelayed(this::openPlatform, 3000);
             });
         }).start();
@@ -190,7 +190,7 @@ public class MainActivity extends Activity {
             .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
         for (ResolveInfo r : getPackageManager().queryIntentActivities(i, 0))   // skip the "Open with" chooser
             if (r.activityInfo.packageName.contains("packageinstaller")) { i.setPackage(r.activityInfo.packageName); break; }
-        try { startActivity(i); Toast.makeText(this, "Tap Install to update PhD OS", Toast.LENGTH_LONG).show(); }
+        try { startActivity(i); Toast.makeText(this, "Tap Install to update Lumen", Toast.LENGTH_LONG).show(); }
         catch (ActivityNotFoundException e) { Toast.makeText(this, "Couldn't open the installer", Toast.LENGTH_LONG).show(); }
     }
 
@@ -258,7 +258,7 @@ public class MainActivity extends Activity {
             intents.add(new Intent("org.phdos.ALL"));
         }
         new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-            .setTitle(all ? "All apps" : "PhD OS")
+            .setTitle(all ? "All apps" : "Lumen")
             .setItems(labels.toArray(new String[0]), (d, w) -> {
                 Intent i = intents.get(w);
                 if (i == null) { web.loadUrl(HOME); return; }

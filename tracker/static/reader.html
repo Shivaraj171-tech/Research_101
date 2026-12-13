@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#14161a">
-<title>Reader</title>
+<title>Reader · Lumen</title>
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/vendor/pdfjs/pdf_viewer.css">
 <link rel="stylesheet" href="/style.css">
@@ -34,6 +34,11 @@
         <button class="small ghost" id="export-md" title="Copy all as Markdown">Copy all</button>
       </div>
       <textarea id="paper-notes" rows="3" placeholder="Your notes on this paper (same as in the Library)"></textarea>
+      <div class="ai-box">
+        <div class="row"><b>✦ Assistant</b><button class="small ghost" id="ai-summary">Summarise this paper</button></div>
+        <form id="ai-ask" class="row"><input name="q" placeholder="Ask about this paper" required><button class="small">Ask</button></form>
+        <div id="ai-out" hidden></div>
+      </div>
     </div>
     <div id="ann-list"></div>
   </aside>
@@ -46,6 +51,7 @@
   <button data-color="blue" class="sw blue" title="Highlight blue"></button>
   <button data-color="pink" class="sw pink" title="Highlight pink"></button>
   <button data-act="note">Note</button>
+  <button data-act="explain" title="Explain with the on-device assistant">✦ Explain</button>
   <button data-act="card">Card</button>
   <button data-act="copy">Copy</button>
 </div>
@@ -69,6 +75,7 @@
 </dialog>
 
 <div id="toast" role="status"></div>
+<script src="/md.js"></script>
 <script type="module" src="/reader.js"></script>
 </body>
 </html>
