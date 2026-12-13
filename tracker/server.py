@@ -380,6 +380,9 @@ def start_maint(task: str) -> dict:
             log.flush()
             try:
                 rc = subprocess.run([exe], stdout=log, stderr=subprocess.STDOUT, timeout=3600).returncode
+                if task == "update":  # phd-sync writes its own log; copy its last run here
+                    run = _tail(Path.home() / "phd-sync.log", 60).split("\n== ")[-1]
+                    log.write(run.split("\n", 1)[-1] + "\n")
             except Exception as e:  # noqa: BLE001
                 log.write(f"failed: {e}\n")
                 rc = -1
