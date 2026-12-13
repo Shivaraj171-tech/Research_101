@@ -1,0 +1,32 @@
+1
+00:00:00,000 --> 00:00:09,575
+Make reinforcement learning safe in contact by limiting the power it can inject.
+
+2
+00:00:09,625 --> 00:00:18,888
+Reinforcement learning (PPO) learns residual updates to the ProMP weights.
+
+3
+00:00:18,938 --> 00:00:30,388
+Better (and P95 wrench 8.5 vs 11.2 N), but trial counts are missing and overload still happens 2.3% of the time.
+
+4
+00:00:30,438 --> 00:00:38,456
+w is the 6-D wrench (forces and torques), ẋ the twist (linear and angular velocity).
+
+5
+00:00:38,506 --> 00:00:43,450
+Power is how fast energy flows into the environment.
+
+6
+00:00:43,500 --> 00:01:04,013
+Overload persists, real-world trial counts are not reported, and the baseline gets extra regularisation that PPT does not.
+
+7
+00:01:04,063 --> 00:01:13,138
+A frequency bound with a measured rate, like Thm 4's, is the honest form.
+
+8
+00:01:13,188 --> 00:01:26,013
+Energy tanks are an alternative to our force CBF; cite as related, and note we bound force, not energy.
+

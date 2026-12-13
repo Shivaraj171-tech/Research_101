@@ -1,0 +1,84 @@
+1
+00:00:00,000 --> 00:00:08,950
+Fix VLA actions that would hit obstacles without derailing the task.
+
+2
+00:00:09,000 --> 00:00:19,513
+The pretrained VLA predicts a short chunk of actions from image and instruction.
+
+3
+00:00:19,563 --> 00:00:32,575
+The chunk is integrated into a path; if it is blocked, left and right detour routes are built and scored.
+
+4
+00:00:32,625 --> 00:00:45,013
+A QP stays close to the VLA action, is pulled toward the detour, and keeps a hard barrier constraint.
+
+5
+00:00:45,063 --> 00:00:54,638
+Small average gains over AEGIS, worse on the Goal suite, and 7.8% slower.
+
+6
+00:00:54,688 --> 00:01:04,263
++2.5 points on average, but worse on the Goal suite, and no variance is given.
+
+7
+00:01:04,313 --> 00:01:13,784
+Stay close to the VLA's action, be pulled toward the detour with weight λ_r, and never violate the barrier h.
+
+8
+00:01:13,834 --> 00:01:19,200
+Schematic form of the description; λ_r and α are not reported.
+
+9
+00:01:19,250 --> 00:01:33,825
+Sample size per arm to detect a difference with 80% power (z = 0.84) at the 5% level (z = 1.96); q = 1 − p.
+
+10
+00:01:33,875 --> 00:01:40,825
+The episode time increases by 7.8%.
+
+11
+00:01:40,875 --> 00:01:57,325
+Read each claim, then ask: what evidence would I need to believe it? The next scenes check that evidence.
+
+12
+00:01:57,375 --> 00:02:19,138
+No variance or episode totals, ablation gaps of under 2 points, and the 'recovery' claim rests on one example.
+
+13
+00:02:19,188 --> 00:02:24,234
+A 2.5-point average gain is small.
+
+14
+00:02:24,284 --> 00:02:39,075
+Without episode totals or variance, we cannot compute an interval, so the gain may be within noise.
+
+15
+00:02:39,125 --> 00:02:59,950
+A method that is worse on one suite and slower overall has a trade-off, not a uniform improvement; the abstract should say so.
+
+16
+00:03:00,000 --> 00:03:12,716
+A single example can illustrate recovery but cannot show how often it happens.
+
+17
+00:03:12,766 --> 00:03:19,263
+Missing gains also prevent reproduction.
+
+18
+00:03:19,313 --> 00:03:36,388
+Each fix answers one of the flaws: more trials and intervals for small samples, a matched baseline for a confounded comparison, a stated assumption for a missing condition.
+
+19
+00:03:36,438 --> 00:03:42,941
+Obstacles are known ellipsoids with no delay or contact;
+
+20
+00:03:42,991 --> 00:03:47,270
+Thm 4 handles the contact-force side.
+
+21
+00:03:47,320 --> 00:03:58,388
+Closest 'CBF under a VLA' work; it is kinematic only, so our force-shield claim stays distinct.
+

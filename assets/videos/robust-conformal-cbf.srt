@@ -1,0 +1,48 @@
+1
+00:00:00,000 --> 00:00:09,263
+Keep conformal safety guarantees valid when the controller itself changes the data.
+
+2
+00:00:09,313 --> 00:00:22,638
+They show that a conformal CBF policy shifts the very distribution it was calibrated on, and give an example where safety fails.
+
+3
+00:00:22,688 --> 00:00:34,138
+Each episode recalibrates the margin with adversarially robust conformal prediction plus a budget for the policy-induced shift.
+
+4
+00:00:34,188 --> 00:00:44,388
+Under Lipschitz and i.i.d.-per-episode assumptions, the probabilistic guarantee transfers to the next episode, with convergence conditions.
+
+5
+00:00:44,438 --> 00:00:54,638
+In simulation the robust update meets target coverage where calibrate-once and naive updates fail.
+
+6
+00:00:54,688 --> 00:01:04,575
+Only the robust update reaches the target, and it over-covers (0.998), a sign of conservative margins.
+
+7
+00:01:04,625 --> 00:01:10,786
+Λ is a Lipschitz constant of the closed loop and T the horizon.
+
+8
+00:01:10,836 --> 00:01:18,575
+Errors can grow like e^{ΛT} over an episode, so the robustness budget does too.
+
+9
+00:01:18,625 --> 00:01:32,263
+Reaching the target is the goal; far exceeding it means the margins are larger than needed, so the robot is more cautious than it has to be.
+
+10
+00:01:32,313 --> 00:01:50,638
+There is no within-episode adaptation and the shift constant grows exponentially with the horizon, which is vacuous for a 30,000-step contact task.
+
+11
+00:01:50,688 --> 00:02:04,585
+Our margin adapts every control step with no horizon blow-up; the price is a frequency guarantee.
+
+12
+00:02:04,635 --> 00:02:12,638
+Cite their example as the reason calibration must adapt.
+

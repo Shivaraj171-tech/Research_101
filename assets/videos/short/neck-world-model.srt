@@ -1,0 +1,32 @@
+1
+00:00:00,000 --> 00:00:10,513
+Guide a probe to standard neck views by learning how images change when the probe moves.
+
+2
+00:00:10,563 --> 00:00:22,638
+A latent diffusion transformer predicts the future ultrasound image given the current one and a probe motion.
+
+3
+00:00:22,688 --> 00:00:31,950
+Prediction is weakest at short horizons (30% at 0.5 s), where the controller acts.
+
+4
+00:00:32,000 --> 00:00:41,358
+ρ is the correlation between two frames an elevational distance Δ apart, σ_e the beam's elevational width (Gaussian-beam model).
+
+5
+00:00:41,408 --> 00:00:50,325
+Moving up or down by the same amount gives the same correlation, so one frame pair cannot tell the direction (our Prop 2).
+
+6
+00:00:50,375 --> 00:01:10,888
+Experts identified the action from predicted images only 30% of the time at 0.5 s, exactly where control acts; there is no force or safety layer.
+
+7
+00:01:10,938 --> 00:01:28,309
+Prop 1 and 2: from a single frame, out-of-plane motion is sign-blind and unobservable at rest; a known dither or image history is needed.
+
+8
+00:01:28,359 --> 00:01:32,888
+Thm 4 adds the missing force shield.
+

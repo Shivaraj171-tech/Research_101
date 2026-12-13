@@ -1,0 +1,40 @@
+1
+00:00:00,000 --> 00:00:12,075
+Automate central-line placement: find the neck vein with a robot and guide a needle into it, without CT or an expert.
+
+2
+00:00:12,125 --> 00:00:25,138
+A UR10e holding a convex probe sweeps the region under hybrid force-position control at 5 N and reconstructs the vessels in 3-D.
+
+3
+00:00:25,188 --> 00:00:36,325
+Robot and expert are close, but n = 5 per block with no test, and vein-vs-artery accuracy is never scored.
+
+4
+00:00:36,375 --> 00:00:40,681
+A_v(f) is the vein's cross-sectional area at probe force f.
+
+5
+00:00:40,731 --> 00:00:48,063
+A_v⁰ is the area with no force, A_∞ the fully collapsed area, and f_v sets how quickly it collapses.
+
+6
+00:00:48,113 --> 00:00:53,231
+An artery keeps its area, so the difference in collapse is the signal.
+
+7
+00:00:53,281 --> 00:00:58,325
+This is our model (docs/09), used to analyse AURA-CVC's 5→10 N press.
+
+8
+00:00:58,375 --> 00:01:20,325
+The labelling step is never scored on its own, and with 0 failures in 10 runs the one-sided 95% upper bound on the failure rate is 25.9%.
+
+9
+00:01:20,375 --> 00:01:38,517
+We turn their heuristic into a bound: the number of compressions needed for error epsilon, the optimal force step under the safety margin, and how margin costs information.
+
+10
+00:01:38,567 --> 00:01:42,325
+Their fixed ramp is our P4 baseline.
+

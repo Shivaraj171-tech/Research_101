@@ -1,0 +1,32 @@
+1
+00:00:00,000 --> 00:00:09,575
+Make discrete-time barrier functions solvable as QPs and combine safe sets with logic.
+
+2
+00:00:09,625 --> 00:00:26,075
+For systems where part of the state does not depend on the input, a 'partially control-affine' barrier makes the constraint affine in the control, so a QP can solve it.
+
+3
+00:00:26,125 --> 00:00:34,450
+Results section not visible in our read; no numbers were extracted.
+
+4
+00:00:34,500 --> 00:00:38,030
+h(x) ≥ 0 defines the safe set.
+
+5
+00:00:38,080 --> 00:00:46,263
+Each step, h may shrink by at most a fraction γ of its current value.
+
+6
+00:00:46,313 --> 00:01:08,263
+The condition uses a supremum over inputs, which is not guaranteed to be attained unless the input set is compact, and the QP claim needs it convex.
+
+7
+00:01:08,313 --> 00:01:18,763
+Thm 4's input box is compact and convex, and when the QP is infeasible we apply a retract input, with a proof of what follows.
+
+8
+00:01:18,813 --> 00:01:30,263
+Cite it for the discrete-time CBF form h(k+1) ≥ (1−γ)h(k) that Thm 4 uses; our feasibility condition is exact and our input box is stated.
+

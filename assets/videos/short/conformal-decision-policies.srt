@@ -1,0 +1,32 @@
+1
+00:00:00,000 --> 00:00:09,888
+Keep a robot safe among pedestrians predicted by a black-box model, learning caution online.
+
+2
+00:00:09,938 --> 00:00:21,075
+Each period, lambda moves by eta times (target loss minus observed loss), like adaptive conformal inference.
+
+3
+00:00:21,125 --> 00:00:31,013
+Safety depends strongly on the target setting, and goal time rises from 13.9 to 19.2 s.
+
+4
+00:00:31,063 --> 00:00:40,241
+ℓ_t is the observed loss at step t (for example, a missed prediction), ε the target, η the step size.
+
+5
+00:00:40,291 --> 00:00:47,825
+As written in the paper's description, λ moves by η times (target − observed loss).
+
+6
+00:00:47,875 --> 00:01:09,825
+The theorem bounds the average loss; the paper itself says it does not guarantee collision avoidance; n = 1 per setting and table/text mismatches.
+
+7
+00:01:09,875 --> 00:01:21,796
+Our Thm 4 ties the conformal event directly to the barrier, so the frequency bound is on violations themselves.
+
+8
+00:01:21,846 --> 00:01:31,825
+Closest in spirit to our ACI use; our bound links miscoverage to barrier violation through R.
+

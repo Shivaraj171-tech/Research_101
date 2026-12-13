@@ -1,0 +1,88 @@
+1
+00:00:00,000 --> 00:00:09,888
+Stay safe when another agent's motion depends on yours (a car and a pedestrian).
+
+2
+00:00:09,938 --> 00:00:21,388
+A one-dimensional vehicle crosses an 84 m road with a pedestrian whose motion depends on the car's state.
+
+3
+00:00:21,438 --> 00:00:31,013
+A neural network predicts the pedestrian's next position from the joint state.
+
+4
+00:00:31,063 --> 00:00:41,263
+Conformal prediction over the augmented joint state gives a confidence region for the pedestrian.
+
+5
+00:00:41,313 --> 00:00:51,513
+A barrier-function filter uses the region to keep the car safe.
+
+6
+00:00:51,563 --> 00:00:59,888
+Results section not visible in our read; no numbers were extracted.
+
+7
+00:00:59,938 --> 00:01:08,143
+A_j is the event that coordinate j is inside its interval, each with probability 1 − α.
+
+8
+00:01:08,193 --> 00:01:15,450
+The union (Bonferroni) bound only guarantees 1 − dα for all of them together.
+
+9
+00:01:15,500 --> 00:01:22,581
+Over H steps the same bound gives only 1 − Hα, which shrinks fast.
+
+10
+00:01:22,631 --> 00:01:28,200
+A long-horizon statement needs a different argument.
+
+11
+00:01:28,250 --> 00:01:43,450
+Read each claim, then ask: what evidence would I need to believe it? The next scenes check that evidence.
+
+12
+00:01:43,500 --> 00:02:05,450
+Prop 2 covers only the next step while the problem asks for all future times, and per-coordinate 1-alpha regions are combined without a correction.
+
+13
+00:02:05,500 --> 00:02:15,580
+The problem statement asks for safety at all future times, but the proof covers only the next step.
+
+14
+00:02:15,630 --> 00:02:27,450
+One-step safety does not imply long-run safety, because a miss can lead to states from which recovery is impossible.
+
+15
+00:02:27,500 --> 00:02:40,841
+If each of d coordinates is covered with probability 1 − α, the joint region can be covered with probability as low as 1 − dα.
+
+16
+00:02:40,891 --> 00:02:49,450
+A Bonferroni correction (use α/d per coordinate) or joint calibration fixes this.
+
+17
+00:02:49,500 --> 00:02:57,468
+Exchangeability means calibration and test data are interchangeable.
+
+18
+00:02:57,518 --> 00:03:11,263
+A pedestrian who reacts to the car changes the data once the controller acts, so this assumption is broken by design.
+
+19
+00:03:11,313 --> 00:03:32,450
+One agent with 1-D dynamics is a narrow test, and we could not read the results section, so we cannot judge the experimental support.
+
+20
+00:03:32,500 --> 00:03:49,263
+Each fix answers one of the flaws: more trials and intervals for small samples, a matched baseline for a confounded comparison, a stated assumption for a missing condition.
+
+21
+00:03:49,313 --> 00:03:59,563
+State the horizon guarantee honestly, as Thm 4 does with a frequency bound and R.
+
+22
+00:03:59,613 --> 00:04:11,263
+Another one-step guarantee; our recovery bound (Thm 4 iii) covers what happens after a miss.
+

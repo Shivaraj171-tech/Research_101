@@ -1,0 +1,88 @@
+1
+00:00:00,000 --> 00:00:08,012
+Pretrain a general-purpose ultrasound image encoder without labels.
+
+2
+00:00:08,063 --> 00:00:16,700
+OpenUS-46: public ultrasound datasets, overlays removed and resized.
+
+3
+00:00:16,750 --> 00:00:25,388
+A ViT encoder learns to reconstruct masked patches, for 100 epochs.
+
+4
+00:00:25,438 --> 00:00:34,075
+Breast, ovarian tumour and GIST datasets are used for fine-tuning.
+
+5
+00:00:34,125 --> 00:00:42,763
+It beats CNN and ViT baselines on two of three tasks.
+
+6
+00:00:42,813 --> 00:00:52,388
+Loses on one of three tasks, and the test datasets appear in its pretraining list.
+
+7
+00:00:52,438 --> 00:00:57,723
+f is the fraction of test images also seen in pretraining.
+
+8
+00:00:57,773 --> 00:01:05,450
+Seen images score higher, so the reported number overstates performance on new data.
+
+9
+00:01:05,500 --> 00:01:09,017
+P is precision and R recall.
+
+10
+00:01:09,067 --> 00:01:15,388
+UltraSam leads on BUS-BRA by 87.5 − 81.6 = 5.9 F1.
+
+11
+00:01:15,438 --> 00:01:30,325
+Read each claim, then ask: what evidence would I need to believe it? The next scenes check that evidence.
+
+12
+00:01:30,375 --> 00:01:47,138
+BUS-BRA, MMOTU-2D and GIST514-DB are listed as pretraining sources, contradicting 'no downstream data used'.
+
+13
+00:01:47,188 --> 00:01:57,754
+If the test datasets were seen during pretraining, the model may have learned those exact images.
+
+14
+00:01:57,804 --> 00:02:03,665
+Scores on them then overstate performance on new data.
+
+15
+00:02:03,715 --> 00:02:09,137
+This is the most serious kind of evaluation error.
+
+16
+00:02:09,188 --> 00:02:27,513
+Single runs with gaps of about 5 F1 points and no intervals cannot show which differences are real.
+
+17
+00:02:27,563 --> 00:02:43,075
+'Consistently' means every time; losing one of three tasks contradicts it.
+
+18
+00:02:43,125 --> 00:02:48,320
+MAE usually masks most patches.
+
+19
+00:02:48,370 --> 00:03:02,700
+Masking only 25% is a big change from that default and needs a reason or an ablation.
+
+20
+00:03:02,750 --> 00:03:19,200
+Each fix answers one of the flaws: more trials and intervals for small samples, a matched baseline for a confounded comparison, a stated assumption for a missing condition.
+
+21
+00:03:19,250 --> 00:03:31,683
+For us: any encoder in P1 must be checked for overlap with our phantom data.
+
+22
+00:03:31,733 --> 00:03:40,388
+Candidate encoder for P1 only after an overlap check.
+

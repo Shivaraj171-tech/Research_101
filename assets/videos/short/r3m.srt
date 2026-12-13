@@ -1,0 +1,40 @@
+1
+00:00:00,000 --> 00:00:08,950
+Build one reusable visual encoder for robot learning from human videos.
+
+2
+00:00:09,000 --> 00:00:18,888
+Losses pull nearby frames together, align video with language, and keep features sparse.
+
+3
+00:00:18,938 --> 00:00:28,513
+R3M wins in simulation; best checkpoints were chosen on the evaluation score, which is optimistic.
+
+4
+00:00:28,563 --> 00:00:34,659
+K checkpoints with the same true success p, each scored on n episodes.
+
+5
+00:00:34,709 --> 00:00:42,825
+Reporting the best one adds the expected maximum of K standard normals Z_j times the noise σ.
+
+6
+00:00:42,875 --> 00:01:04,825
+Model selection on the evaluation score is optimistic, and real-world results have no variance and one baseline.
+
+7
+00:01:04,875 --> 00:01:12,158
+Encoder swaps change representation, not observability;
+
+8
+00:01:12,208 --> 00:01:15,492
+P1 tests that on our rig.
+
+9
+00:01:15,542 --> 00:01:20,425
+The canonical 'better encoder' paper;
+
+10
+00:01:20,475 --> 00:01:26,825
+Prop 1 states when a better encoder cannot help.
+

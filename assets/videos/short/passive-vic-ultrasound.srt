@@ -1,0 +1,36 @@
+1
+00:00:00,000 --> 00:00:09,575
+Control probe force on a body with varying stiffness while staying passive (energy-safe).
+
+2
+00:00:09,625 --> 00:00:21,075
+Tissue parameters are fitted from force data and interpolated across the body with a Gaussian process.
+
+3
+00:00:21,125 --> 00:00:29,763
+No trial counts or controller-comparison numbers were visible; only tissue-model fit residuals.
+
+4
+00:00:29,813 --> 00:00:38,139
+x is indentation depth, ẋ its rate, k a stiffness-like and λ a damping-like coefficient, n an exponent.
+
+5
+00:00:38,189 --> 00:00:44,075
+The authors note the fitted values are not true elasticity and viscosity.
+
+6
+00:00:44,125 --> 00:01:06,075
+The constant-stiffness baseline used much lower gains, so the comparison is confounded, and no repeats or variance are visible.
+
+7
+00:01:06,125 --> 00:01:16,812
+Tune baselines to equal performance, repeat trials, and measure the energy flow that passivity claims.
+
+8
+00:01:16,862 --> 00:01:23,549
+Closest ultrasound force-control setup to ours (UR, F/T sensor);
+
+9
+00:01:23,599 --> 00:01:28,075
+P5 can use VS-CF as an additional baseline.
+

@@ -1,0 +1,88 @@
+1
+00:00:00,000 --> 00:00:08,012
+Explain when ultrasound speckle stops following Rayleigh statistics.
+
+2
+00:00:08,063 --> 00:00:17,638
+A Gaussian-enveloped 2.5 MHz pulse is convolved with random scatterer trains.
+
+3
+00:00:17,688 --> 00:00:27,575
+Few scatterers per pulse width, or a coherent periodic component, are added.
+
+4
+00:00:27,625 --> 00:00:38,138
+At least about five scatterers per pulse width give Rayleigh statistics; otherwise the envelope deviates.
+
+5
+00:00:38,188 --> 00:00:48,075
+Processing changes the histogram shape; one clinical liver scan is compared.
+
+6
+00:00:48,125 --> 00:00:57,075
+A modelling paper: its results are histogram shapes, not a single headline number.
+
+7
+00:00:57,125 --> 00:01:07,071
+Each of N scatterers in a resolution cell returns an echo with amplitude a_j and random phase φ_j.
+
+8
+00:01:07,121 --> 00:01:09,825
+The detected envelope is A.
+
+9
+00:01:09,875 --> 00:01:18,878
+For large N, the real and imaginary parts are approximately Gaussian (central limit theorem), so the envelope is Rayleigh.
+
+10
+00:01:18,928 --> 00:01:21,697
+Its mean-to-SD ratio is fixed at 1.91.
+
+11
+00:01:21,747 --> 00:01:27,263
+The paper finds this needs roughly five or more scatterers per pulse width.
+
+12
+00:01:27,313 --> 00:01:33,373
+s is the coherent (regular) component and I₀ a modified Bessel function.
+
+13
+00:01:33,423 --> 00:01:35,495
+Mean/SD rises above 1.91.
+
+14
+00:01:35,545 --> 00:01:42,200
+This is the likely reason our Prop 2 Gaussian-noise formula is off by 1.2–1.5×.
+
+15
+00:01:42,250 --> 00:02:01,513
+Read each claim, then ask: what evidence would I need to believe it? The next scenes check that evidence.
+
+16
+00:02:01,563 --> 00:02:21,450
+No diffraction or elevational beam; correlation (second-order) statistics are not studied.
+
+17
+00:02:21,500 --> 00:02:34,748
+Real probes have a 3-D beam with diffraction, and our Prop 2 depends on how speckle correlates between frames (second-order statistics).
+
+18
+00:02:34,798 --> 00:02:43,450
+A 1-D, first-order study tells us when the envelope is Rayleigh, not how it decorrelates.
+
+19
+00:02:43,500 --> 00:02:57,763
+One clinical scan shows the effect can occur in tissue, not how often.
+
+20
+00:02:57,813 --> 00:03:14,263
+Each fix answers one of the flaws: more trials and intervals for small samples, a matched baseline for a confounded comparison, a stated assumption for a missing condition.
+
+21
+00:03:14,313 --> 00:03:26,766
+Our simulation found the Gaussian-noise formula off by 1.2–1.5x; envelope statistics like these are the likely cause, so derive Prop 2 for Rayleigh envelopes.
+
+22
+00:03:26,816 --> 00:03:36,263
+Directly relevant to Prop 2's revised noise model and the open task in docs/11 (Rayleigh-envelope correlation variance).
+

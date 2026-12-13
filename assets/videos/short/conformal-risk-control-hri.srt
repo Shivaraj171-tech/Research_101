@@ -1,0 +1,40 @@
+1
+00:00:00,000 --> 00:00:08,638
+Plan robot motion around humans with a calibrated safety margin.
+
+2
+00:00:08,688 --> 00:00:18,575
+Non-exchangeable conformal risk control sizes a margin on the barrier prediction error.
+
+3
+00:00:18,625 --> 00:00:28,513
+A big improvement, but still three times the 1% the guarantee promises; safety violations reach 53%.
+
+4
+00:00:28,563 --> 00:00:35,586
+L is a bounded loss (here, an unsafe step) and λ̂ a calibrated margin parameter.
+
+5
+00:00:35,636 --> 00:00:44,075
+Conformal risk control (Angelopoulos et al., 2022) chooses λ̂ so the expected loss is at most α.
+
+6
+00:00:44,125 --> 00:01:06,075
+Safety violations of 53.2% (multi-agent) and collisions of 2–3% are far above alpha = 0.01, and the LSTM margin is not itself calibrated.
+
+7
+00:01:06,125 --> 00:01:11,922
+If a learned model sets the margin, recalibrate its output;
+
+8
+00:01:11,972 --> 00:01:16,084
+P5 reports realised against nominal rates.
+
+9
+00:01:16,134 --> 00:01:22,327
+A clear example of a guarantee that the experiment contradicts;
+
+10
+00:01:22,377 --> 00:01:28,075
+P5's falsification criterion exists to avoid exactly this.
+

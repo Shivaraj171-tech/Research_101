@@ -1,0 +1,80 @@
+1
+00:00:00,000 --> 00:00:08,638
+Navigate a probe to the sacrum using only ultrasound images.
+
+2
+00:00:08,688 --> 00:00:18,888
+A KUKA robot records sweeps; frames are mapped to an 11 × 15 grid.
+
+3
+00:00:18,938 --> 00:00:28,825
+Each grid cell holds five frames; moving between cells replays recorded images.
+
+4
+00:00:28,875 --> 00:00:38,450
+MS-DQN adds frame and action memory and a binary stop network.
+
+5
+00:00:38,500 --> 00:00:47,763
+In 5 unseen subjects' grid worlds, from 165 starts each.
+
+6
+00:00:47,813 --> 00:00:57,075
+Best result, but only MS-DQN gets the stop classifier, so the comparison is confounded.
+
+7
+00:00:57,125 --> 00:01:03,443
+Only MS-DQN gets the stop classifier, which raises the second factor.
+
+8
+00:01:03,493 --> 00:01:08,888
+Comparing it with baselines that lack it mixes two effects.
+
+9
+00:01:08,938 --> 00:01:17,575
+Against the classifier baseline the gain is 23.27 points, or 39% relative.
+
+10
+00:01:17,625 --> 00:01:33,450
+Read each claim, then ask: what evidence would I need to believe it? The next scenes check that evidence.
+
+11
+00:01:33,500 --> 00:01:51,825
+No closed-loop robot run, and the gain is confounded because only MS-DQN has the stop classifier.
+
+12
+00:01:51,875 --> 00:02:04,583
+Moving between recorded frames on a grid is not the same as moving a probe on a body.
+
+13
+00:02:04,633 --> 00:02:12,388
+Real contact, pressure and motion change the images.
+
+14
+00:02:12,438 --> 00:02:28,353
+If only the proposed method gets the stop classifier, part of its gain may come from the classifier, not the navigation policy.
+
+15
+00:02:28,403 --> 00:02:34,388
+Each component should be compared one at a time.
+
+16
+00:02:34,438 --> 00:02:53,075
+82.91 − 59.64 = 23.27 points, which is below the claimed 40–60% range when measured against the classifier baseline.
+
+17
+00:02:53,125 --> 00:03:08,638
+Five test subjects with no variance give little information about how results vary across people.
+
+18
+00:03:08,688 --> 00:03:25,138
+Each fix answers one of the flaws: more trials and intervals for small samples, a matched baseline for a confounded comparison, a stated assumption for a missing condition.
+
+19
+00:03:25,188 --> 00:03:35,802
+For us: compare like with like, one component at a time (the Dual-Rate design).
+
+20
+00:03:35,853 --> 00:03:45,388
+Early RL-for-ultrasound reference; shows the replay-vs-closed-loop gap.
+

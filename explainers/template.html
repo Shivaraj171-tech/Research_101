@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paper explainers · PhD hub</title>
+<style>
+:root{--ink:#111827;--muted:#6b7280;--line:#e5e7eb;--bg:#f8fafc;--card:#fff;--blue:#1d4ed8;--red:#c0262d;--green:#15803d;--amber:#b45309;--grey:#9ca3af}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+header{background:#0f172a;color:#f8fafc;padding:12px 20px;display:flex;align-items:center;gap:16px;position:sticky;top:0;z-index:5}
+header h1{font-size:18px;margin:0;font-weight:700}header .sp{flex:1}
+.prog{width:180px;height:8px;background:#334155;border-radius:4px;overflow:hidden}.prog i{display:block;height:100%;background:#60a5fa;width:0}
+.layout{display:grid;grid-template-columns:290px 1fr;min-height:calc(100vh - 52px)}
+nav{border-right:1px solid var(--line);background:#fff;padding:12px;overflow:auto}
+nav button{display:block;width:100%;text-align:left;border:0;background:none;padding:10px 12px;border-radius:10px;cursor:pointer;font:inherit;color:inherit}
+nav button:hover{background:#f1f5f9}nav button.on{background:#e0e7ff}nav small{display:block;color:var(--muted);font-size:12px}
+.grp{font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);font-weight:700;padding:14px 12px 4px}.badges{float:right;font-size:12px;letter-spacing:2px}
+main{padding:20px 28px;max-width:1150px}
+.tabs{display:flex;gap:6px;margin:6px 0 16px;flex-wrap:wrap}.tabs button{border:1px solid var(--line);background:#fff;padding:8px 14px;border-radius:999px;cursor:pointer;font:inherit}
+.tabs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
+.scene{display:grid;grid-template-columns:1.1fr 1fr;gap:22px;min-height:380px}
+.head.long{font-size:21px}.kicker{font-size:13px;letter-spacing:3px;font-weight:700}.head{font-size:26px;font-weight:700;line-height:1.25;margin:4px 0 14px}
+.vis{background:var(--bg);border:1px solid var(--line);border-radius:14px;display:flex;align-items:center;justify-content:center;padding:12px;min-height:320px}
+.txt{border-left:4px solid var(--blue);padding-left:18px;font-size:19px}
+.txt p{margin:0 0 12px;opacity:0;transform:translateX(-8px);animation:fin .5s ease-out forwards}
+@keyframes fin{to{opacity:1;transform:none}}
+.draw path{stroke-dasharray:1;stroke-dashoffset:1;animation:dr 1.6s ease-out forwards}@keyframes dr{to{stroke-dashoffset:0}}
+.ctrl{display:flex;align-items:center;gap:10px;margin-top:16px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 14px;cursor:pointer;font:inherit}.btn.pri{background:var(--blue);color:#fff;border-color:var(--blue)}
+.dots{display:flex;gap:6px;flex:1;justify-content:center;flex-wrap:wrap}.dots span{width:11px;height:11px;border-radius:50%;border:2px solid var(--blue);cursor:pointer}
+.dots span.on{background:var(--blue)}.dots span.f{border-color:var(--red)}.dots span.f.on{background:var(--red)}.dots span.x{border-color:var(--green)}.dots span.x.on{background:var(--green)}
+.boxes{display:grid;gap:14px;width:100%}.box{background:#fff;border:2px solid var(--grey);border-radius:12px;padding:12px 16px}.box b{display:block;font-size:12px;letter-spacing:1.5px;margin-bottom:4px}
+.sim{display:grid;grid-template-columns:300px 1fr;gap:20px}.sl{margin-bottom:14px}.sl label{display:flex;justify-content:space-between;font-size:14px}.sl input{width:100%}
+.readout{background:var(--bg);border-radius:12px;padding:12px 14px;font-size:15px;margin-top:8px}.readout b{font-size:20px}
+.note{color:var(--muted);font-size:13px;margin-top:10px}
+svg text{font-family:inherit}
+.q{margin-bottom:18px}.q .opt{display:block;width:100%;text-align:left;margin:6px 0;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;cursor:pointer;font:inherit}
+.q .opt.ok{border-color:var(--green);background:#ecfdf5}.q .opt.no{border-color:var(--red);background:#fef2f2}.q .ex{font-size:14px;color:var(--muted);margin-top:4px}
+abbr.g{text-decoration:underline dotted var(--blue);text-underline-offset:3px;cursor:help;position:relative}
+#pop{position:fixed;max-width:320px;background:#0f172a;color:#f8fafc;font-size:14px;padding:10px 12px;border-radius:10px;display:none;z-index:20;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.legend{display:flex;gap:14px;font-size:13px;margin-top:6px;flex-wrap:wrap}.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.src{font-size:12px;color:var(--muted)}
+body.video nav,body.video .tabs,body.video .ctrl .btn,body.video .note,body.video #pop{display:none!important}
+body.video .layout{grid-template-columns:1fr;min-height:0}body.video main{max-width:none;padding:18px 40px}body.video .txt{font-size:22px}body.video .scene{min-height:420px}body.video .vis{min-height:400px}body.video .head{font-size:28px}body.video .head.long{font-size:23px}body.video .box{font-size:18px}
+@media (max-width:820px){.eq{font-size:15px;padding:4px 8px}.wex{font-size:14px}.scene .txt{order:-1}.vis{min-height:0}.scene{min-height:0}.layout{grid-template-columns:1fr}nav{border-right:0;border-bottom:1px solid var(--line);max-height:180px}.scene,.sim{grid-template-columns:1fr}main{padding:14px}.head{font-size:21px}.txt{font-size:17px}.prog{width:70px}header{padding:10px 14px;gap:10px}header h1{font-size:16px;white-space:nowrap}#ptxt{white-space:nowrap}}
+/*__KATEX_CSS__*/
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chip{border:1.5px solid;border-radius:999px;padding:2px 10px;font-size:13px;background:#fff}
+.lesson .part{margin-top:18px}.lesson h3{margin:0 0 6px}.lesson .why{font-size:18px;color:#374151}
+.maprow{padding:8px 0;border-bottom:1px solid var(--line)}.maprow a{margin-left:8px;font-weight:600;color:var(--ink)}
+.bib{width:100%;min-height:180px;font:12px/1.4 ui-monospace,Menlo,monospace;margin-top:8px;border:1px solid var(--line);border-radius:8px;padding:8px}
+.flash{border:2px solid var(--line);border-radius:14px;padding:18px;margin-top:10px}.flash small{color:var(--muted)}.flash .front{font-size:20px;margin:6px 0}.flash .back{font-size:18px;border-top:1px dashed var(--line);padding-top:10px;margin-top:10px}
+main{min-width:0}.card{min-width:0;max-width:100%}.mathvis{min-width:0;max-width:100%;width:100%;display:flex;flex-direction:column;gap:12px;justify-content:center}
+.eq{max-width:100%;background:#fff;border:2px solid #ddd6fe;border-radius:12px;padding:6px 14px;font-size:20px;overflow-x:auto;opacity:0;animation:fin .6s forwards}
+.eq .katex-display{margin:.4em 0}.wex{background:#faf5ff;border:2px dashed #a78bfa;border-radius:12px;padding:8px 14px;font-size:17px;overflow-x:auto;opacity:0;animation:fin .6s forwards}
+.wex b{display:block;font-size:12px;letter-spacing:1.5px;color:#7c3aed}.wex .katex-display{margin:.25em 0;text-align:left}.wex .katex-display>.katex{text-align:left}
+.wex .wl{opacity:0;animation:fin .5s forwards}@keyframes pl{0%{box-shadow:0 0 0 0 rgba(124,58,237,.6)}100%{box-shadow:0 0 0 14px rgba(124,58,237,0)}}.eq.pulse{animation:fin .6s forwards,pl 1.2s .1s}.pipe{width:100%}.fig{width:100%}.fig svg{max-height:330px!important}.fig svg:not(:only-of-type){max-height:170px!important}.scene.wide{grid-template-columns:1fr!important;gap:10px;min-height:0!important}.scene.wide .vis{min-height:0!important;padding:6px}.scene.wide .txt{font-size:17px}.scene.wide .txt p{font-size:inherit}.scene.wide .pfig img{max-height:260px}.pfig{margin:0;width:100%;text-align:center;overflow:hidden}.pfig img{max-width:100%;max-height:420px;border:1px solid #e5e7eb;border-radius:6px;background:#fff;animation:fin .6s forwards,kb 9s ease-out forwards;transform-origin:50% 40%}@keyframes kb{from{transform:scale(1)}to{transform:scale(1.04)}}.pfig figcaption{font-size:13px;color:var(--muted);margin-top:6px}body.video .pfig img{max-height:360px}.fig .cap{font-size:13px;color:var(--muted);text-align:center;margin-top:4px}
+.mathtab .step{margin-bottom:22px}.mathtab h3{margin:0 0 6px;color:#7c3aed}.mathtab p{margin:6px 0 0}
+.sev{display:flex;gap:6px;margin-bottom:10px}.sev span{flex:1;height:14px;border-radius:7px;background:#e5e7eb}
+body.video .eq{font-size:22px}body.video .wex{font-size:19px}
+</style>
+</head>
+<body>
+<header><h1>📚 Paper explainers</h1><span class="sp"></span><span id="ptxt" style="font-size:13px;color:#cbd5e1"></span><div class="prog"><i id="pbar"></i></div></header>
+<div class="layout"><nav id="nav"></nav><main id="main"></main></div>
+<div id="pop"></div>
+<script>
+const DATA = __DATA__;
+const $ = (s, r=document) => r.querySelector(s);
+const el = (t, a={}, h="") => { const e=document.createElement(t); for (const k in a) e.setAttribute(k,a[k]); e.innerHTML=h; return e; };
+const NS="http://www.w3.org/2000/svg";
+const C={them:"#1d4ed8",base:"#9ca3af",warn:"#c0262d"};
+const store = JSON.parse(localStorage.getItem("explainers")||"{}");
+const save = () => { localStorage.setItem("explainers", JSON.stringify(store)); renderNav(); };
+const QS=new URLSearchParams(location.search), VIDEO=QS.has("video");
+let cur = QS.get("p")||"c:"+DATA.concepts[0].id, tab="story", sceneIx=0, timer=null;
+
+// ---------- glossary
+const terms = Object.keys(DATA.glossary).sort((a,b)=>b.length-a.length);
+function gloss(s){ let out=s.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+  for (const t of terms){ const re=new RegExp("(^|[^\\w>])("+t.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+")(?=[^\\w<]|$)");
+    out=out.replace(re,(m,a,b)=>a+'<abbr class="g" data-t="'+t+'">'+b+'</abbr>'); } return out; }
+document.addEventListener("click",e=>{const p=$("#pop"); const a=e.target.closest("abbr.g");
+  if(a){p.textContent=DATA.glossary[a.dataset.t]; const r=a.getBoundingClientRect(); p.style.display="block";
+    p.style.left=Math.min(r.left, innerWidth-340)+"px"; p.style.top=(r.bottom+8)+"px"; e.stopPropagation();} else p.style.display="none";});
+
+// ---------- nav and progress
+function renderNav(){ const n=$("#nav"); n.innerHTML="";
+  let done=0, total=DATA.papers.length*3;
+  n.appendChild(el("div",{class:"grp"},`Learn (${DATA.concepts.length} lessons)`));
+  for (const c of DATA.concepts){ const k="c:"+c.id, s=store[k]||{}; total++; done+=s.quiz!=null?1:0;
+    const b=el("button",{class:cur===k?"on":""},`<span class="badges">${s.quiz!=null?"✅":"·"}</span>${c.title}`); b.onclick=()=>{cur=k;render();}; n.appendChild(b); }
+  const due=reviewQueue().length;
+  for (const [k,l,sub] of [["__review",`🃏 Daily review${due?` <b style="color:#c0262d">(${due} due)</b>`:""}`,"Flashcards that come back just before you'd forget"],["__map","🎓 Thesis map","Which paper supports or challenges which of our results, plus BibTeX"],["__lab","📊 Stats lab","Confidence intervals, small n, comparing two rates"]]){
+    const b=el("button",{class:cur===k?"on":""},`${l}<small>${sub}</small>`); b.onclick=()=>{cur=k;render();}; n.appendChild(b); }
+  let grp=null;
+  for (const p of DATA.papers){ const s=store[p.slug]||{}; if(p.group!==grp){grp=p.group; n.appendChild(el("div",{class:"grp"},`${grp} (${DATA.papers.filter(x=>x.group===grp).length})`));} done+=(s.story?1:0)+(s.sim?1:0)+(s.quiz!=null?1:0);
+    const b=el("button",{class:p.slug===cur?"on":""},`<span class="badges">${s.story?"📖":"·"}${s.sim?"🧪":"·"}${s.quiz!=null?"✅":"·"}</span>${p.title}<small>${p.cite}</small>`);
+    b.onclick=()=>{cur=p.slug;sceneIx=0;render();}; n.appendChild(b); }
+  $("#pbar").style.width=(100*done/total)+"%"; $("#ptxt").textContent=`${done}/${total} done`; }
+
+// ---------- small SVG helpers
+function svg(w,h){const s=document.createElementNS(NS,"svg"); s.setAttribute("viewBox",`0 0 ${w} ${h}`); s.style.width="100%"; s.style.maxHeight="420px"; return s;}
+function add(s,t,a,txt){const e=document.createElementNS(NS,t); for(const k in a) e.setAttribute(k,a[k]); if(txt!=null) e.textContent=txt; s.appendChild(e); return e;}
+function lineplot(s,{x0=60,y0=20,w=420,h=230,xs,series,xl="",yl="",xmin,xmax,ymin,ymax,refs=[],marks=[],logy=false}){
+  const tf=v=>logy?Math.log10(Math.max(v,1e-9)):v;
+  const X=v=>x0+(v-xmin)/(xmax-xmin)*w, Y=v=>y0+h-(tf(v)-tf(ymin))/(tf(ymax)-tf(ymin))*h;
+  add(s,"path",{d:`M${x0} ${y0} V${y0+h} H${x0+w}`,stroke:"#111827",fill:"none","stroke-width":1.5});
+  for(let i=0;i<=4;i++){const v=xmin+(xmax-xmin)*i/4; add(s,"text",{x:X(v),y:y0+h+18,"font-size":12,"text-anchor":"middle",fill:"#6b7280"},+v.toPrecision(3));}
+  for(let i=0;i<=4;i++){const v=logy?10**(tf(ymin)+(tf(ymax)-tf(ymin))*i/4):ymin+(ymax-ymin)*i/4; add(s,"text",{x:x0-6,y:Y(v)+4,"font-size":12,"text-anchor":"end",fill:"#6b7280"},+v.toPrecision(2));}
+  add(s,"text",{x:x0+w/2,y:y0+h+38,"font-size":13,"text-anchor":"middle"},xl); add(s,"text",{x:14,y:y0+h/2,"font-size":13,"text-anchor":"middle",transform:`rotate(-90 14 ${y0+h/2})`},yl);
+  for(const r of refs){ if(r.y!=null){add(s,"line",{x1:x0,x2:x0+w,y1:Y(r.y),y2:Y(r.y),stroke:r.c||"#b45309","stroke-dasharray":"6 4","stroke-width":2}); add(s,"text",{x:x0+w-4,y:Y(r.y)-6,"font-size":12,"text-anchor":"end",fill:r.c||"#b45309"},r.label);}
+    if(r.band){add(s,"rect",{x:x0,width:w,y:Y(r.band[1]),height:Math.max(0,Y(r.band[0])-Y(r.band[1])),fill:r.c||"#fde68a",opacity:.45});}
+    if(r.x!=null){add(s,"line",{y1:y0,y2:y0+h,x1:X(r.x),x2:X(r.x),stroke:r.c||"#b45309","stroke-dasharray":"6 4","stroke-width":2}); add(s,"text",{x:X(r.x)+4,y:y0+14,"font-size":12,fill:r.c||"#b45309"},r.label);} }
+  for(const se of series){ const d=se.xs.map((v,i)=>`${i?"L":"M"}${X(v).toFixed(1)} ${Y(Math.min(Math.max(se.ys[i],ymin),ymax)).toFixed(1)}`).join(" ");
+    add(s,"path",{d,stroke:se.c,fill:"none","stroke-width":se.w||2.5,"stroke-dasharray":se.dash||""}); }
+  for(const m of marks) add(s,"circle",{cx:X(m.x),cy:Y(Math.min(Math.max(m.y,ymin),ymax)),r:6,fill:m.c||"#1d4ed8"});
+  return {X,Y}; }
+function slider(box,id,label,min,max,step,val,fmt=v=>v){ const d=el("div",{class:"sl"},`<label><span>${label}</span><b id="${id}v"></b></label><input type="range" id="${id}" min="${min}" max="${max}" step="${step}" value="${val}">`);
+  box.appendChild(d); const i=$("#"+id,d), o=$("#"+id+"v",d); const upd=()=>o.textContent=fmt(+i.value); upd(); i.addEventListener("input",upd); return i; }
+const rnd=(seed=>()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646;})(7);
+const gauss=()=>{let u=0,v=0;while(!u)u=rnd();while(!v)v=rnd();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);};
+
+// ---------- story
+const SEV={"🔴":["SERIOUS","It undermines a headline claim","#c0262d"],"🟠":["IMPORTANT","It weakens the evidence for a claim","#c2410c"],"🟡":["MINOR","Worth fixing, but the main result survives","#a16207"]};
+const TAG={C:"We recomputed this from the paper's own numbers [Checked]",E:"Read from the paper's text; verify against the PDF [Extracted]",G:"A gap in what we could read, not proof of an error [Gap]"};
+function sceneList(p){ const L0=fullList(p); return SHORT?shortList(L0):L0; }
+function fullList(p){ const L=[{k:"GOAL",h:"What they want to do",t:[p.goal],icon:"target"}];
+  p.scenes.forEach((s,i)=>L.push({k:`STEP ${i+1} OF 4`,h:s[1],t:[s[2]],icon:s[0],step:i}));
+  L.push({k:"RESULTS",h:"What they found",t:[p.results?p.results.takeaway:p.nonum],res:p.results});
+  (p.figs||[]).forEach(f=>{ const K=f.kind==="table"?"Table":"Figure"; L.push({k:`THEIR ${K.toUpperCase()}`,h:`${f.num!=null?K+" "+f.num:"A "+K.toLowerCase()} from the paper (page ${f.page})`,t:[(()=>{const c=f.caption.replace(/\s+/g," ").replace(/^\s*(fig\.?|figure|table)\s*\w+\s*[:.|]?\s*/i,""); return "Their caption: “"+(c.length>280?c.slice(0,280).replace(/\s+\S*$/,"")+"…":c)+"”";})(),f.note?f.note:"This is the authors' own image; the review checks whether it supports their claim."],img:f}); });
+  (p.math||[]).forEach((m,i,arr)=>L.push({k:`THE MATH · STEP ${i+1} OF ${arr.length}`,h:m.t,t:[m.say],math:m,c:"#7c3aed"}));
+  const a=p.audit;
+  if(a){ L.push({k:"THEIR CLAIMS",h:`What the paper says it achieved`,t:["Read each claim, then ask: what evidence would I need to believe it? The next scenes check that evidence."],boxes:a.claims.map((c,i)=>[`Claim ${i+1}`,c,"#1d4ed8"])}); }
+  L.push({k:"MAIN FLAW",h:p.flaw[0],t:[p.flaw[1]],fig:true,boxes:[["What they claim",p.claim,"#6b7280"],["What the evidence shows",p.flaw[0],"#c0262d"]],c:"#c0262d"});
+  if(a){ a.flaws.forEach((fl,i)=>{const sv=SEV[fl[0]]||SEV["🟡"]; L.push({k:`FLAW ${i+1} OF ${a.flaws.length} · ${sv[0]}`,sev:fl[0],h:fl[1],t:[(a.why||[])[i]||""],boxes:[[`${fl[0]} ${sv[0]}`,sv[1]+".",sv[2]],["How we know",TAG[fl[2]]||"","#6b7280"]],c:sv[2]});});
+    L.push({k:"HOW TO FIX THE PAPER",h:"What the authors should do",t:["Each fix answers one of the flaws: more trials and intervals for small samples, a matched baseline for a confounded comparison, a stated assumption for a missing condition."],boxes:a.fixes.map((x,i)=>[`Fix ${i+1}`,x,"#111827"]),c:"#15803d"}); }
+  L.push({k:a?"WHAT IT MEANS FOR US":"FIX",h:p.fix[0],t:a?[p.fix[1],a.us]:[p.fix[1]],boxes:a?[["Our fix",p.fix[1],"#15803d"],["How we use this paper",a.us,"#1d4ed8"]]:[["Fix for the paper",p.paperfix,"#111827"],["Try it yourself","Open the 🧪 Try it tab to move the sliders and see the effect, then check yourself in ✅ Quiz.","#6b7280"]],c:"#15803d"});
+  return L; }
+const SHORT=QS.has("short");
+function chapterOf(k){ return /^GOAL/.test(k)?"Goal":/^STEP/.test(k)?"Method":/^RESULTS|^THEIR (FIGURE|TABLE)/.test(k)?"Results":/MATH/.test(k)?"The math":/CLAIMS/.test(k)?"Their claims":/FLAW/.test(k)?"Flaws":/HOW TO FIX|^FIX/.test(k)?"Fixes":/MEANS/.test(k)?"What it means for us":k; }
+function shortList(L){ const pick=[L.find(s=>s.k==="GOAL"), L.find(s=>s.step===1)||L.find(s=>s.step!=null), L.find(s=>s.k==="RESULTS"), L.find(s=>s.img), L.find(s=>s.math), L.find(s=>s.k==="MAIN FLAW"), L[L.length-1]]; return pick.filter((s,i,a)=>s&&a.indexOf(s)===i); }
+function animSecs(sc){ return sc.fig?7.6 : sc.img?6 : sc.math?Math.min(12,.8+STEP_S()*mathSteps(sc.math)+.8) : 2.5; }
+function dwell(sc){ const txt=[sc.h,...sc.t,...(sc.boxes||[]).map(b=>b[1])].join(" "); const w=txt.split(/\s+/).length; const base=Math.max(7,Math.min(22,4+w/3.2)); return 1000*(VIDEO?Math.max(base,animSecs(sc)+4):base); }
+function barchart(r){ const s=svg(560,360); const vals=r.bars.map(b=>b[1]).concat(r.ref?[r.ref[0]]:[]);
+  const vmax=Math.max(...vals,0)*1.15||1, vmin=Math.min(r.ymin??0,...vals,0); const x0=50,y0=40,w=480,h=230;
+  const Y=v=>y0+h-(v-vmin)/(vmax-vmin)*h; add(s,"text",{x:x0,y:22,"font-size":15,"font-weight":600},r.title+(r.unit?` (${r.unit})`:""));
+  add(s,"path",{d:`M${x0} ${y0} V${y0+h} M${x0} ${Y(0)} H${x0+w}`,stroke:"#111827",fill:"none","stroke-width":1.5});
+  const slot=w/r.bars.length, bw=Math.min(70,slot*.6);
+  r.bars.forEach((b,i)=>{const cx=x0+slot*(i+.5), v=b[1], top=v>=0?Y(v):Y(0), hh=Math.abs(Y(v)-Y(0));
+    const rect=add(s,"rect",{x:cx-bw/2,y:top,width:bw,height:Math.max(hh,1.5),rx:4,fill:C[b[2]]}); rect.style.transformBox="fill-box"; rect.style.transformOrigin=v>=0?"bottom":"top";
+    rect.animate([{transform:"scaleY(0)"},{transform:"scaleY(1)"}],{duration:700,delay:150*i,easing:"cubic-bezier(.2,.8,.2,1)",fill:"backwards"});
+    add(s,"title",{},`${b[0]}: ${b[1]}`).parentNode; rect.appendChild(add(s,"title",{},`${b[0]}: ${b[1]} ${r.unit}`));
+    add(s,"text",{x:cx,y:v>=0?top-6:top+hh+16,"font-size":14,"font-weight":700,"text-anchor":"middle",fill:b[2]==="base"?"#6b7280":C[b[2]]},b[1]);
+    b[0].match(/.{1,14}(\s|$)/g).slice(0,3).forEach((ln,j)=>add(s,"text",{x:cx,y:y0+h+18+j*15,"font-size":12,"text-anchor":"middle"},ln.trim())); });
+  if(r.ref){add(s,"line",{x1:x0,x2:x0+w,y1:Y(r.ref[0]),y2:Y(r.ref[0]),stroke:"#b45309","stroke-dasharray":"6 4","stroke-width":2});}
+  const wrap=el("div"); wrap.appendChild(s);
+  const kinds=[...new Set(r.bars.map(b=>b[2]))]; const lg=el("div",{class:"legend"});
+  kinds.forEach(k=>lg.appendChild(el("span",{},`<i style="background:${C[k]}"></i>${{them:"their method",base:"baseline / comparison",warn:"the problem number"}[k]}`)));
+  if(r.ref) lg.appendChild(el("span",{style:"color:#b45309"},`- - ${r.ref[1]}`));
+  wrap.appendChild(lg); wrap.appendChild(el("div",{class:"src"},`Redrawn from the paper's reported numbers: ${r.source}. Hover a bar for its value.`)); return wrap; }
+function iconSvg(key,color){ const s=svg(100,70); s.style.maxWidth="320px"; s.classList.add("draw");
+  const p=add(s,"path",{d:DATA.icons[key],fill:"none",stroke:color,"stroke-width":1.6,"stroke-linecap":"round","stroke-linejoin":"round",pathLength:1}); return s; }
+let SILENT=false;
+function wrapLines(t,n){ return (t.match(new RegExp(`.{1,${n}}(\\s|$)`,"g"))||[t]).map(x=>x.trim()); }
+function pipeline(p,idx,col){ const w=el("div",{class:"pipe"}); const s=svg(560,130); const bw=118,gap=22;
+  p.scenes.forEach((sc,i)=>{ const x=6+i*(bw+gap), on=i===idx, done=i<idx;
+    add(s,"rect",{x,y:10,width:bw,height:96,rx:12,fill:on?col:done?"#e0e7ff":"#fff",stroke:on?col:"#c7d2fe","stroke-width":2});
+    add(s,"text",{x:x+12,y:30,"font-size":12,"font-weight":700,fill:on?"#fff":"#6b7280"},`STEP ${i+1}`);
+    wrapLines(sc[1],18).slice(0,4).forEach((ln,j)=>add(s,"text",{x:x+12,y:50+j*15,"font-size":11.5,fill:on?"#fff":"#111827"},ln));
+    if(i<3) add(s,"path",{d:`M${x+bw+4} 58 h${gap-10} m-6 -5 l6 5 l-6 5`,stroke:"#94a3b8",fill:"none","stroke-width":2}); });
+  w.appendChild(s); const ic=iconSvg(p.scenes[idx][0],col); ic.style.maxWidth="300px"; ic.style.display="block"; ic.style.margin="6px auto 0"; w.appendChild(ic); return w; }
+function figure(p,cap){ if(!SIMS[p.slug]) return null; const L=el("div"), Rr=el("div",{class:"fig"}); SILENT=true; try{SIMS[p.slug](L,Rr);}catch(e){SILENT=false;return null;} SILENT=false;
+  Rr.appendChild(el("div",{class:"cap"},VIDEO?"Live figure: the first slider sweeps through its range":cap));
+  if(VIDEO){ const inp=L.querySelector('input[type=range]'); if(inp){ const lo=+inp.min, hi=+inp.max, v0=+inp.value, st=+inp.step||1; const path=[]; const N=20;
+      for(let i=0;i<=N;i++) path.push(v0+(lo-v0)*i/N); for(let i=0;i<=2*N;i++) path.push(lo+(hi-lo)*i/(2*N)); for(let i=0;i<=N;i++) path.push(hi+(v0-hi)*i/N);
+      let j=0; const tm=setInterval(()=>{ if(!Rr.isConnected||j>=path.length){clearInterval(tm);return;} SILENT=true; inp.value=Math.round(path[j++]/st)*st; inp.dispatchEvent(new Event("input")); SILENT=false; },90); } }
+  return Rr; }
+const STEP_S=()=>VIDEO?1.4:.5;
+function mathVis(m){ const d=el("div",{class:"mathvis"}), st=STEP_S(); let k=0; (m.texh||[]).forEach((h,i)=>{const e=el("div",{class:"eq"+(VIDEO?" pulse":""),style:`animation-delay:${.2+st*k++}s`},h); d.appendChild(e);});
+  if(m.exh&&m.exh.length){ const e=el("div",{class:"wex",style:`animation-delay:${.2+st*k}s`},"<b>WORKED EXAMPLE</b>"); m.exh.forEach((h,j)=>{ e.appendChild(el("div",{class:"wl",style:`animation-delay:${.2+st*(k+j)+.3}s`},h)); }); d.appendChild(e);} return d; }
+function mathSteps(m){ return (m.texh||[]).length+(m.exh||[]).length; }
+function sevVis(sv,tag){ const order=["🟡","🟠","🔴"], k=order.indexOf(sv), cols=["#a16207","#c2410c","#c0262d"]; const d=el("div",{style:"width:100%"});
+  const bar=el("div",{class:"sev"}); order.forEach((_,i)=>bar.appendChild(el("span",{style:i<=k?`background:${cols[k]}`:""}))); d.appendChild(el("div",{style:"font-size:13px;color:#6b7280;margin-bottom:4px"},"How serious: minor → important → serious")); d.appendChild(bar); return d; }
+function renderStory(p,box){ const L=sceneList(p); const sc=L[sceneIx]; const col=sc.c||"#1d4ed8";
+  const card=el("div",{class:"card"}); card.innerHTML=`<div class="kicker" style="color:${col}">${sc.k}</div><div class="head${sc.h.length>90?" long":""}" style="color:${sc.c||"#111827"}">${gloss(sc.h)}</div>`;
+  const g=el("div",{class:"scene"}); const vis=el("div",{class:"vis"});
+  let fig=null;
+  if(sc.math) vis.appendChild(mathVis(sc.math));
+  else if(sc.step!=null) vis.appendChild(pipeline(p,sc.step,col));
+  else if(sc.img){ const fg=el("figure",{class:"pfig"}); const im=el("img",{src:sc.img.src,alt:sc.h}); im.onerror=()=>{fg.innerHTML='<div style="color:#6b7280">Image not found: '+sc.img.src+'<br>Run scripts/figures_pipeline.sh</div>';}; const a=el("a",{href:sc.img.src,target:"_blank",title:"Open full size"}); a.appendChild(im); fg.appendChild(a); fg.appendChild(el("figcaption",{},`${sc.img.kind==="table"?"Table":"Fig."}${sc.img.num!=null?" "+sc.img.num:""}, p. ${sc.img.page} · © the authors`)); vis.appendChild(fg); }
+  else if(sc.fig && (fig=figure(p,"Live figure from the 🧪 Try it tab, at default settings"))) vis.appendChild(fig);
+  else if(sc.res) vis.appendChild(barchart(sc.res)); else if(sc.boxes){ if(sc.sev) vis.appendChild(sevVis(sc.sev)); const bx=el("div",{class:"boxes"});
+    sc.boxes.forEach((b,i)=>{const d=el("div",{class:"box",style:`border-color:${b[2]};opacity:0;animation:fin .5s ${.3+.6*i}s forwards`},`<b style="color:${b[2]}">${b[0].toUpperCase()}</b>${gloss(b[1])}`); bx.appendChild(d);}); vis.appendChild(bx);}
+  else if(sc.k==="RESULTS") vis.appendChild(el("div",{style:"color:#6b7280;font-size:18px;text-align:center"},"📉<br>No headline numbers to plot"));
+  else vis.appendChild(iconSvg(sc.icon,sc.k==="GOAL"?"#111827":col));
+  const tx=el("div",{class:"txt",style:`border-color:${col}`}); sc.t.forEach((t,i)=>{ t.split(/(?<=[.;:])\s+(?=[A-Z0-9'"(])/).forEach((sen,j)=>tx.appendChild(el("p",{style:`animation-delay:${.2+.35*j}s`},gloss(sen.trim())))); });
+  if(fig&&sc.boxes){ const bx=el("div",{class:"boxes",style:"margin-top:8px"}); sc.boxes.forEach((b,i)=>bx.appendChild(el("div",{class:"box",style:`border-color:${b[2]};opacity:0;animation:fin .5s ${.6+.5*i}s forwards;font-size:15px`},`<b style="color:${b[2]}">${b[0].toUpperCase()}</b>${gloss(b[1])}`))); tx.appendChild(bx); }
+  if(sc.img&&sc.img.w&&sc.img.w/sc.img.h>1.8) g.classList.add("wide");  // wide tables/figures: image on top, text below
+  g.appendChild(vis); g.appendChild(tx); card.appendChild(g);
+  const ctrl=el("div",{class:"ctrl"}); const prev=el("button",{class:"btn"},"← Back"), next=el("button",{class:"btn pri"},sceneIx===L.length-1?"Done ✓":"Next →"), auto=el("button",{class:"btn"},timer?"⏸ Pause":"▶ Autoplay");
+  const dots=el("div",{class:"dots"}); L.forEach((s,i)=>{const d=el("span",{class:(i===sceneIx?"on ":"")+(/FLAW/.test(s.k)?"f":/FIX|MEANS/.test(s.k)?"x":""),title:s.k}); d.onclick=()=>{sceneIx=i;stop();render();}; dots.appendChild(d);});
+  prev.onclick=()=>{if(sceneIx>0){sceneIx--;stop();render();}}; next.onclick=()=>{ if(sceneIx<L.length-1){sceneIx++;render();} else {mark("story");stop();tab="sim";render();} };
+  auto.onclick=()=>{ if(timer){stop();render();} else {startAuto(L);} };
+  ctrl.append(prev,dots,auto,next); card.appendChild(ctrl); box.appendChild(card);
+  box.appendChild(el("p",{class:"note"},`Read the full audit: ${p.auditdoc}. Paper: <a href="${p.url}" target="_blank" rel="noopener">${p.url}</a>`)); }
+function startAuto(L){ const tick=()=>{ timer=setTimeout(()=>{ if(sceneIx<L.length-1){sceneIx++;render();tick();} else {mark("story");stop();render();window.__videoDone=true;} },dwell(L[sceneIx])); }; timer=1; render(); clearTimeout(timer); tick(); }
+function stop(){ if(timer){clearTimeout(timer);timer=null;} }
+function mark(k,v=true){ if(SILENT) return; store[cur]=store[cur]||{}; store[cur][k]=v; save(); }
+
+// ---------- simulations (one per paper)
+const SIMS = {
+ "aura-cvc": (L,R)=>{ L.innerHTML="<p>Press harder and watch the vein collapse while the artery stays round. The readout uses <b>our Thm 3</b> to say how many presses you'd need to tell them apart.</p>";
+   const f=slider(L,"f","Peak force f₀+Δ (N)",5,15,.5,10), fv=slider(L,"fv","Vein collapse scale f_v (N)",1,6,.5,2.5), sa=slider(L,"sa","Area noise σ_A (mm²)",.2,3,.1,1), ep=slider(L,"ep","Allowed error ε",.01,.2,.01,.05);
+   const out=el("div",{class:"readout"}); L.appendChild(out); L.appendChild(el("div",{class:"note"},"Illustrative values: A_v⁰ = 12 mm², A_∞ = 1 mm², artery 10 mm², f₀ = 5 N. The 5→10 N ramp is AURA-CVC's; the bound is ours (docs/09, Thm 3)."));
+   const draw=()=>{ R.innerHTML=""; const A0=12,Ai=1,Aa=10, F=+f.value, FV=+fv.value, s=+sa.value, e=+ep.value;
+     const Av=x=>Ai+(A0-Ai)*Math.exp(-x/FV); const s1=svg(560,200); const rA=Math.sqrt(Aa/Math.PI)*14, a=Math.sqrt(Av(F)/Math.PI)*14;
+     add(s1,"text",{x:10,y:20,"font-size":14,"font-weight":600},`Cross-section at ${F} N`); add(s1,"path",{d:"M10 60 Q280 40 550 60",stroke:"#111827",fill:"none","stroke-width":2});
+     add(s1,"circle",{cx:180,cy:125,r:rA,fill:"#fecaca",stroke:"#c0262d","stroke-width":2}); add(s1,"text",{x:180,y:195,"text-anchor":"middle","font-size":13},"artery (stays round)");
+     const sq=Math.max(.12,Av(F)/A0); add(s1,"ellipse",{cx:380,cy:125,rx:Math.sqrt(A0/Math.PI)*14/Math.sqrt(sq),ry:Math.sqrt(A0/Math.PI)*14*sq,fill:"#bfdbfe",stroke:"#1d4ed8","stroke-width":2});
+     add(s1,"text",{x:380,y:195,"text-anchor":"middle","font-size":13},`vein: ${Av(F).toFixed(1)} mm²`); R.appendChild(s1);
+     const s2=svg(560,300); const xs=[...Array(61).keys()].map(i=>i/4);
+     lineplot(s2,{xs,series:[{xs,ys:xs.map(Av),c:"#1d4ed8"},{xs,ys:xs.map(()=>Aa),c:"#c0262d",dash:"5 4"}],xl:"probe force (N)",yl:"lumen area (mm²)",xmin:0,xmax:15,ymin:0,ymax:13,refs:[{x:5,label:"f₀ = 5 N"}],marks:[{x:F,y:Av(F)}]}); R.appendChild(s2);
+     const mu=Av(5)-Av(F), KL=mu*mu/(4*s*s), n=KL>0?(1-2*e)*Math.log((1-e)/e)/KL:Infinity;
+     out.innerHTML=`Area change from 5 N: <b>${mu.toFixed(2)} mm²</b><br>Information per press KL = μ²/4σ² = <b>${KL.toFixed(2)}</b><br>Presses needed (lower bound): <b>${isFinite(n)?Math.max(n,0).toFixed(2):"∞"}</b>`; mark("sim"); };
+   [f,fv,sa,ep].forEach(i=>i.addEventListener("input",draw)); draw(); },
+ "guarding-force": (L,R)=>{ L.innerHTML="<p>A robot pushes into a spring. The barrier uses a <b>prior stiffness of 200 N/m</b>; the true stiffness may differ. The margin depends on the bound β the paper never quantifies.</p>";
+   const k=slider(L,"k","True stiffness k (N/m)",100,1200,50,600), beta=slider(L,"b","Assumed bound β (margin)",0,3,.1,.3), l=slider(L,"l","Barrier gain l",1,20,1,8);
+   const out=el("div",{class:"readout"}); L.appendChild(out); L.appendChild(el("div",{class:"note"},"Simplified 1-D model for intuition (not the paper's exact equations): observer with a lag, margin σ = β, limit 5 N."));
+   const draw=()=>{ R.innerHTML=""; const K=+k.value,B=+beta.value,Lg=+l.value, kp=200, Fm=5, dt=.002, vn=.03; let x=0,dh=0,ts=[],Fs=[],viol=0,peak=0;
+     for(let i=0;i<1500;i++){ const F=Math.max(0,K*x), b=Fm-F; const dtrue=(K-kp)*vn; dh+=dt*15*(dtrue-dh);
+       let v=Math.min(vn,(Lg*b-dh-B)/kp); x+=v*dt; const Fn=Math.max(0,K*x); if(Fn>Fm+1e-6)viol++; peak=Math.max(peak,Fn); if(i%10==0){ts.push(i*dt);Fs.push(Fn);} }
+     const s=svg(560,320); lineplot(s,{xs:ts,series:[{xs:ts,ys:Fs,c:"#1d4ed8"}],xl:"time (s)",yl:"contact force (N)",xmin:0,xmax:3,ymin:0,ymax:Math.max(7,peak*1.1),refs:[{y:5,label:"force limit 5 N",c:"#c0262d"}]}); R.appendChild(s);
+     out.innerHTML=`Peak force: <b>${peak.toFixed(2)} N</b><br>Steps above the limit: <b>${viol}</b> of 1500<br>${viol?"⚠️ The margin was too small for this stiffness mismatch.":"✓ Safe here, but only because β happened to be large enough."}`; mark("sim"); };
+   [k,beta,l].forEach(i=>i.addEventListener("input",draw)); draw(); },
+ "acp-cbf": (L,R)=>{ L.innerHTML="<p>Adaptive conformal inference tracks a target miss rate α. The guarantee holds <b>on average over H steps</b>, with slack that shrinks only as H grows. The noise triples halfway through.</p>";
+   const a=slider(L,"a","Target α",.01,.2,.01,.05), eta=slider(L,"eta","Step size η",.001,.05,.001,.01), H=slider(L,"H","Window H (steps)",8,2000,8,200);
+   const out=el("div",{class:"readout"}); L.appendChild(out);
+   const draw=()=>{ R.innerHTML=""; const A=+a.value,E=+eta.value,Hh=+H.value, T=4000; let at=A, res=[], miss=[];
+     for(let t=0;t<T;t++){ const sc=t<T/2?1:3; const r=Math.abs(gauss()*sc); res.push(r); }
+     const q=(arr,p)=>{const s=[...arr].sort((x,y)=>x-y); return s[Math.min(s.length-1,Math.max(0,Math.floor(p*s.length)))];};
+     for(let t=50;t<T;t++){ const hist=res.slice(Math.max(0,t-200),t); const rad=at<=0?Infinity:at>=1?0:q(hist,1-at); const err=res[t]>rad?1:0; miss.push(err); at+=E*(A-err); }
+     const xs=[],ys=[]; for(let t=Hh;t<=miss.length;t+=Math.max(1,Math.floor(Hh/4))){ const w=miss.slice(t-Hh,t); xs.push(t); ys.push(w.reduce((p,c)=>p+c,0)/Hh); }
+     const slack=(Math.max(A,1-A)+E)/(E*Hh); const s=svg(560,320);
+     lineplot(s,{xs,series:[{xs,ys,c:"#1d4ed8"}],xl:"time step",yl:`miss rate over last H`,xmin:0,xmax:miss.length,ymin:0,ymax:Math.max(.3,A*3),refs:[{band:[Math.max(0,A-slack),A+slack]},{y:A,label:`target α = ${A}`},{x:T/2-50,label:"noise ×3"}]}); R.appendChild(s);
+     out.innerHTML=`Guaranteed band: α ± <b>${slack.toFixed(3)}</b> (shaded)<br>Realised overall miss rate: <b>${(miss.reduce((p,c)=>p+c,0)/miss.length).toFixed(3)}</b><br>${slack>A?"With this H the band is wider than α itself: the guarantee says little.":"Larger H: tighter band."}`; mark("sim"); };
+   [a,eta,H].forEach(i=>i.addEventListener("input",draw)); draw(); },
+ "mca-cqr": (L,R)=>{ L.innerHTML="<p>When prediction errors are skewed, a symmetric band wastes margin on the side that never happens. Quantile regression gives a lopsided band. For contact force only the <b>upper</b> edge matters (our A4).</p>";
+   const sk=slider(L,"sk","Skew of the error",0,2,.1,1), cov=slider(L,"cov","Coverage 1 − α",.8,.99,.01,.9);
+   const out=el("div",{class:"readout"}); L.appendChild(out);
+   const draw=()=>{ R.innerHTML=""; const S=+sk.value,Cv=+cov.value; const e=[]; for(let i=0;i<4000;i++){ const g=gauss(); e.push(S>0?(Math.exp(S*g)-Math.exp(S*S/2))/Math.max(S,.3):g);} e.sort((a,b)=>a-b);
+     const q=p=>e[Math.min(e.length-1,Math.floor(p*e.length))]; const lo=q((1-Cv)/2),hi=q((1+Cv)/2); const ab=[...e].map(Math.abs).sort((a,b)=>a-b); const sym=ab[Math.floor(Cv*ab.length)];
+     const bins=40,mn=q(.005),mx=q(.995),hs=Array(bins).fill(0); e.forEach(v=>{const b=Math.floor((v-mn)/(mx-mn)*bins); if(b>=0&&b<bins)hs[b]++;});
+     const xs=hs.map((_,i)=>mn+(i+.5)*(mx-mn)/bins); const s=svg(560,320);
+     lineplot(s,{xs,series:[{xs,ys:hs,c:"#111827"}],xl:"prediction error",yl:"count",xmin:mn,xmax:mx,ymin:0,ymax:Math.max(...hs)*1.15,refs:[{x:-sym,label:"sym",c:"#9ca3af"},{x:sym,label:"symmetric",c:"#9ca3af"},{x:lo,label:"CQR low",c:"#1d4ed8"},{x:hi,label:"CQR high",c:"#1d4ed8"}]}); R.appendChild(s);
+     out.innerHTML=`Symmetric band: ±<b>${sym.toFixed(2)}</b> (width ${(2*sym).toFixed(2)})<br>Asymmetric band: [<b>${lo.toFixed(2)}</b>, <b>${hi.toFixed(2)}</b>] (width ${(hi-lo).toFixed(2)})<br>Upper margin saved: <b>${(sym-hi).toFixed(2)}</b>`; mark("sim"); };
+   [sk,cov].forEach(i=>i.addEventListener("input",draw)); draw(); },
+ "geng-force-seg": (L,R)=>{ L.innerHTML="<p>Slide through the video. The paper's key frames are the min and max force over the <b>whole</b> video, so early on they point into the future. A causal rule uses only what has happened so far.</p>";
+   const t=slider(L,"t","Current frame",0,199,1,40); const out=el("div",{class:"readout"}); L.appendChild(out);
+   const Fv=[...Array(200).keys()].map(i=>3+2.5*Math.sin(i/22)+1.5*Math.sin(i/7+1)+ (i>120?2:0));
+   const draw=()=>{ R.innerHTML=""; const T=+t.value; const gmin=Fv.indexOf(Math.min(...Fv)), gmax=Fv.indexOf(Math.max(...Fv)); const past=Fv.slice(0,T+1); const cmin=past.indexOf(Math.min(...past)), cmax=past.indexOf(Math.max(...past));
+     const xs=[...Array(200).keys()]; const s=svg(560,320);
+     lineplot(s,{xs,series:[{xs,ys:Fv,c:"#9ca3af"},{xs:xs.slice(0,T+1),ys:past,c:"#111827"}],xl:"frame",yl:"probe force (N)",xmin:0,xmax:199,ymin:0,ymax:10,refs:[{x:T,label:"now",c:"#111827"}],
+       marks:[{x:gmin,y:Fv[gmin],c:gmin>T?"#c0262d":"#1d4ed8"},{x:gmax,y:Fv[gmax],c:gmax>T?"#c0262d":"#1d4ed8"},{x:cmin,y:Fv[cmin],c:"#15803d"},{x:cmax,y:Fv[cmax],c:"#15803d"}]}); R.appendChild(s);
+     const fut=(gmin>T)+(gmax>T); out.innerHTML=`Paper's key frames: ${gmin} and ${gmax} ${fut?`<br>⚠️ <b>${fut}</b> of them are in the future at frame ${T}`:"<br>✓ both in the past now"}<br><span style="color:#15803d">Causal key frames: ${cmin} and ${cmax}</span>`; mark("sim"); };
+   t.addEventListener("input",draw); draw(); },
+ "dual-rate": (L,R)=>{ L.innerHTML="<p>Tilting the probe changes the contact force. The paper caps the tilt rate so the force excursion over 100 ms stays inside a <b>0.5 N budget</b>. But their force <b>estimate</b> has 0.41 N error.</p>";
+   const w=slider(L,"w","Tilt rate ω (rad/s)",0,.4,.01,.15), g=slider(L,"g","Tilt-to-force gain (N/rad)",10,40,1,26), er=slider(L,"er","Force-estimate error (N, RMS)",0,.6,.01,.41);
+   const out=el("div",{class:"readout"}); L.appendChild(out); L.appendChild(el("div",{class:"note"},"Simplified: excursion ≈ gain × ω × 0.1 s, ignoring the force loop's rejection credit that the paper adds."));
+   const draw=()=>{ R.innerHTML=""; const W=+w.value,G=+g.value,E=+er.value, Th=.1; const ws=[...Array(41).keys()].map(i=>i/100); const s=svg(560,320);
+     lineplot(s,{xs:ws,series:[{xs:ws,ys:ws.map(x=>G*x*Th),c:"#1d4ed8"}],xl:"tilt rate ω (rad/s)",yl:"force excursion (N)",xmin:0,xmax:.4,ymin:0,ymax:1.6,refs:[{band:[Math.max(0,.5-E),.5+E],c:"#fecaca"},{y:.5,label:"0.5 N budget",c:"#c0262d"}],marks:[{x:W,y:G*W*Th}]}); R.appendChild(s);
+     const cap=.5/(G*Th); out.innerHTML=`Excursion at ω: <b>${(G*W*Th).toFixed(2)} N</b><br>Rate cap ω* = budget / (g·T): <b>${cap.toFixed(2)} rad/s</b><br>Shaded red: inside the estimator's error, you can't tell if you're within budget.`; mark("sim"); };
+   [w,g,er].forEach(i=>i.addEventListener("input",draw)); draw(); },
+ "robust-conformal-cbf": (L,R)=>{ L.innerHTML="<p>Their shift constant β_T contains <b>e^(ΛT) − 1</b>. Drag the horizon toward a 60-second contact task and watch it explode (log scale).</p>";
+   const lam=slider(L,"lam","Growth rate Λ (1/s)",.1,2,.1,.5), T=slider(L,"T","Horizon T (s)",1,60,1,5); const out=el("div",{class:"readout"}); L.appendChild(out);
+   L.appendChild(el("div",{class:"note"},"Lipschitz constants set to 1 for illustration; their maze used T = 12 s."));
+   const draw=()=>{ R.innerHTML=""; const Lm=+lam.value,TT=+T.value; const b=t=>1+2*(1/Lm)*(Math.exp(Lm*t)-1); const ts=[...Array(120).keys()].map(i=>.5+i*.5); const s=svg(560,320);
+     lineplot(s,{xs:ts,series:[{xs:ts,ys:ts.map(b),c:"#c0262d"}],xl:"horizon T (s)",yl:"β_T (log scale)",xmin:0,xmax:60,ymin:1,ymax:1e12,logy:true,refs:[{x:12,label:"their maze",c:"#6b7280"}],marks:[{x:TT,y:b(TT)}]}); R.appendChild(s);
+     out.innerHTML=`β_T at T = ${TT} s: <b>${b(TT).toExponential(2)}</b><br>Our ACI shield has no horizon constant: its slack shrinks like 1/K.`; mark("sim"); };
+   [lam,T].forEach(i=>i.addEventListener("input",draw)); draw(); },
+ "neck-world-model": (L,R)=>{ L.innerHTML="<p>Speckle correlation depends only on |Δ|, so moving the probe up or down by the same amount looks identical (<b>our Prop 2</b>). A known two-sided dither ±d breaks the tie.</p>";
+   const D=slider(L,"D","Out-of-plane offset Δ (σₑ units)",-3,3,.05,.8), d=slider(L,"d","Dither amplitude d (σₑ)",.1,2,.05,.6); const out=el("div",{class:"readout"}); L.appendChild(out);
+   const draw=()=>{ R.innerHTML=""; const x=+D.value,dd=+d.value, rho=v=>Math.exp(-v*v/2); const xs=[...Array(121).keys()].map(i=>-3+i*.05);
+     const s=svg(560,300); lineplot(s,{xs,series:[{xs,ys:xs.map(rho),c:"#111827"},{xs,ys:xs.map(v=>rho(v+dd)-rho(v-dd)),c:"#1d4ed8",dash:"6 4"}],xl:"offset Δ (or e)",yl:"correlation",xmin:-3,xmax:3,ymin:-1,ymax:1.05,marks:[{x:x,y:rho(x),c:"#c0262d"},{x:-x,y:rho(-x),c:"#c0262d"},{x:x,y:rho(x+dd)-rho(x-dd),c:"#1d4ed8"}]}); R.appendChild(s);
+     const diff=rho(x+dd)-rho(x-dd); out.innerHTML=`ρ(+Δ) = <b>${rho(x).toFixed(3)}</b>, ρ(−Δ) = <b>${rho(-x).toFixed(3)}</b> → identical: sign is invisible<br><span style="color:#1d4ed8">With dither: ρ(e+d) − ρ(e−d) = <b>${diff.toFixed(3)}</b> → sign(e) = ${diff<0?"+":diff>0?"−":"?"}</span>`; mark("sim"); };
+   [D,d].forEach(i=>i.addEventListener("input",draw)); draw(); },
+};
+// ---------- simulations for the 25 must-read papers
+const erf=x=>{const t=1/(1+.3275911*Math.abs(x)),y=1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-.284496736)*t+.254829592)*t*Math.exp(-x*x);return x>=0?y:-y;};
+const Phi=z=>.5*(1+erf(z/Math.SQRT2));
+const pct=v=>(100*v).toFixed(1)+"%";
+function ciBars(R,rows,title){ const s=svg(560,60+rows.length*80); add(s,"text",{x:10,y:22,"font-size":14,"font-weight":600},title); const X=v=>40+v*480;
+  rows.forEach(([lab,p,ci,c],i)=>{const y=70+i*80; add(s,"line",{x1:X(ci[0]),x2:X(ci[1]),y1:y,y2:y,stroke:c,"stroke-width":12,"stroke-linecap":"round",opacity:.4}); add(s,"circle",{cx:X(p),cy:y,r:9,fill:c});
+    add(s,"text",{x:40,y:y-18,"font-size":13,"font-weight":600},`${lab}: ${pct(p)}  (95% CI ${pct(ci[0])} to ${pct(ci[1])})`);});
+  const yb=40+rows.length*80; add(s,"path",{d:`M40 ${yb} H520`,stroke:"#111827"}); [0,.25,.5,.75,1].forEach(v=>add(s,"text",{x:X(v),y:yb+16,"font-size":12,"text-anchor":"middle",fill:"#6b7280"},(v*100)+"%")); R.appendChild(s); return {s,X}; }
+function rateSim(c){ return (L,R)=>{ L.innerHTML=`<p>${c.intro}</p>`;
+  const n=slider(L,"n","Trials per method (n)",5,1000,1,c.n0), pa=slider(L,"pa",c.a[0]+" (%)",0,100,.1,c.a[1]), pb=slider(L,"pb",c.b[0]+" (%)",0,100,.1,c.b[1]);
+  const out=el("div",{class:"readout"}); L.appendChild(out); L.appendChild(el("div",{class:"note"},c.note));
+  const draw=()=>{ R.innerHTML=""; const N=+n.value, A=Math.round(N*pa.value/100), B=Math.round(N*pb.value/100), ca=wilson(A,N), cb=wilson(B,N);
+    ciBars(R,[[c.a[0],A/N,ca,"#1d4ed8"],[c.b[0],B/N,cb,"#9ca3af"]],`${A}/${N} vs ${B}/${N}`);
+    let need=null; for(let m=5;m<=20000;m=Math.ceil(m*1.03)){const x=wilson(Math.round(m*pa.value/100),m),y=wilson(Math.round(m*pb.value/100),m); if(x[0]>y[1]||y[0]>x[1]){need=m;break;}}
+    const ov=Math.min(ca[1],cb[1])-Math.max(ca[0],cb[0]);
+    out.innerHTML=`${ov>0?"⚠️ Intervals overlap: these trials can't separate the methods.":"✓ Intervals separate at this n."}<br>Trials per method needed before the 95% intervals stop overlapping: <b>${need?need:"> 20,000"}</b>`; mark("sim"); };
+  [n,pa,pb].forEach(i=>i.addEventListener("input",draw)); draw(); }; }
+function promiseSim(c){ return (L,R)=>{ L.innerHTML=`<p>${c.intro}</p>`;
+  const a=slider(L,"al","Promised rate α (%)",0,20,.1,c.alpha), ob=slider(L,"ob","Observed rate (%)",0,60,.1,c.obs), n=slider(L,"n","Number of trials n",10,5000,10,c.n0);
+  const out=el("div",{class:"readout"}); L.appendChild(out); L.appendChild(el("div",{class:"note"},c.note));
+  const draw=()=>{ R.innerHTML=""; const N=+n.value,K=Math.round(N*ob.value/100),ci=wilson(K,N),A=a.value/100; const {s,X}=ciBars(R,[["Observed",K/N,ci,"#c0262d"]],`${K} of ${N} trials`);
+    add(s,"line",{x1:X(A),x2:X(A),y1:30,y2:110,stroke:"#15803d","stroke-width":3,"stroke-dasharray":"6 4"}); add(s,"text",{x:X(A)+5,y:104,"font-size":12,fill:"#15803d"},`promised ${pct(A)}`);
+    out.innerHTML=ci[0]>A?`❌ Even the low end of the interval (<b>${pct(ci[0])}</b>) is above the promise: the data contradict the guarantee.`:`✓ The data are consistent with the promise at this n.`; mark("sim"); };
+  [a,ob,n].forEach(i=>i.addEventListener("input",draw)); draw(); }; }
+Object.assign(SIMS,{
+ "vidp": rateSim({intro:"VIDP reports 70% vs 40% on the pulley task from <b>20 rollouts each</b>. Drag n to see how many rollouts it takes before the two 95% intervals separate.",a:["VIDP",70],b:["Compliant baseline",40],n0:20,note:"Rates from the paper; intervals are Wilson 95%. Successes are rounded to whole rollouts."}),
+ "fr-vla": rateSim({intro:"FR-VLA reports 58.3% mean success vs about 37.5% for the best baseline, with <b>20 trials per cell</b>. How sure can we be?",a:["FR-VLA",58.3],b:["Best baseline (implied)",37.5],n0:20,note:"Treats each cell as independent trials; the mean over six stages is a simplification."}),
+ "ppt-contact-safe-rl": rateSim({intro:"PPT reports 89% vs 60% in the real maze, but <b>the number of trials is not reported</b>. Move n to see how the conclusion depends on it.",a:["PPT",89],b:["Step-wise baseline",60],n0:10,note:"n is unknown; the slider explores possibilities."}),
+ "route-guided-cbf-repair": rateSim({intro:"Average SafeSuccess rises from 47.19% to 49.69% with <b>unreported episode totals</b>. How many episodes would make a 2.5-point gain believable?",a:["Route-guided (theirs)",49.69],b:["AEGIS",47.19],n0:200,note:"Episode totals are not given in the paper, so n is a free choice here."}),
+ "libero-pro": rateSim({intro:"Under object-position changes, pi0.5 keeps 38% and OpenVLA drops to 0%, with <b>50 episodes per task</b>. Zero of 50 still allows a true rate up to about 7%.",a:["pi0.5",38],b:["OpenVLA",0],n0:50,note:"Per-task episode count from the paper; pooled tasks would give more episodes."}),
+ "libero-plus": rateSim({intro:"OpenVLA drops from 76.5% to 1.1% when the camera moves. A gap this big is clear even with few episodes. The flaw is elsewhere: the <b>language claim rests on one model</b>.",a:["Original LIBERO",76.5],b:["Camera perturbed",1.1],n0:50,note:"Episode count is illustrative."}),
+ "us-quality-fm": rateSim({intro:"Clinician agreement is 72.8% vs 47.2%, but <b>the number of judgements is not stated</b>. Try small and large n.",a:["Their metric",72.8],b:["VGG-LPIPS",47.2],n0:30,note:"n is unknown; treats judgements as independent, which repeated raters violate."}),
+ "conformal-risk-control-hri": promiseSim({intro:"The method promises at most <b>1% unsafe steps</b> (α = 0.01). Multi-agent collisions were 3.0% over 500 runs and safety violations 53.2%. Set the observed rate and see whether the promise survives.",alpha:1,obs:3,n0:500,note:"Simplification: treats each run as one trial; the guarantee is per step."}),
+ "time-aware-cp-planning": (L,R)=>{ L.innerHTML="<p>Each step is covered with probability 1 − α. The union bound says all k steps are covered with probability at least <b>1 − kα</b>. Watch it go negative.</p>";
+   const k=slider(L,"k","Horizon k (steps)",1,100,1,50), a=slider(L,"a","Per-step miss α",.001,.2,.001,.05); const out=el("div",{class:"readout"}); L.appendChild(out);
+   const draw=()=>{ R.innerHTML=""; const K=+k.value,A=+a.value, xs=[...Array(100).keys()].map(i=>i+1); const s=svg(560,300);
+     lineplot(s,{xs,series:[{xs,ys:xs.map(x=>1-x*A),c:"#c0262d"},{xs,ys:xs.map(x=>Math.pow(1-A,x)),c:"#1d4ed8",dash:"6 4"}],xl:"horizon k",yl:"P(all steps covered)",xmin:1,xmax:100,ymin:-1.5,ymax:1,refs:[{y:0,label:"0: no information",c:"#6b7280"},{x:K,label:`k = ${K}`}],marks:[{x:K,y:1-K*A,c:"#c0262d"}]}); R.appendChild(s);
+     R.appendChild(el("div",{class:"legend"},'<span><i style="background:#c0262d"></i>union bound 1 − kα (what Thm 1 uses)</span><span><i style="background:#1d4ed8"></i>(1 − α)^k if misses were independent</span>'));
+     out.innerHTML=`Union bound: <b>${(1-K*A).toFixed(3)}</b>${1-K*A<0?" → vacuous":""}<br>Per-step α needed for 95% over ${K} steps: <b>${(0.05/K).toFixed(4)}</b><br>A long-run frequency bound (our Thm 4) instead says the <i>fraction</i> of missed steps tends to α.`; mark("sim"); };
+   [k,a].forEach(i=>i.addEventListener("input",draw)); draw(); },
+ "sparc": (L,R)=>{ L.innerHTML="<p>SPARC covers each coordinate of the pedestrian's position at 1 − α, then treats the box as jointly covered at 1 − α. With d coordinates the honest guarantee is only <b>1 − dα</b>. A simulation with independent errors shows the gap.</p>";
+   const d=slider(L,"d","Coordinates d",1,6,1,2), a=slider(L,"a","α",.01,.2,.01,.1); const out=el("div",{class:"readout"}); L.appendChild(out);
+   const draw=()=>{ R.innerHTML=""; const D=+d.value,A=+a.value, q=(()=>{let lo=0,hi=6;for(let i=0;i<50;i++){const m=(lo+hi)/2; if(2*Phi(m)-1<1-A)lo=m; else hi=m;}return hi;})();
+     let hit=0,T=4000; for(let t=0;t<T;t++){let ok=true; for(let j=0;j<D;j++) if(Math.abs(gauss())>q) ok=false; if(ok)hit++;}
+     const qb=(()=>{let lo=0,hi=6;for(let i=0;i<50;i++){const m=(lo+hi)/2; if(2*Phi(m)-1<1-A/D)lo=m; else hi=m;}return hi;})(); let hb=0; for(let t=0;t<T;t++){let ok=true; for(let j=0;j<D;j++) if(Math.abs(gauss())>qb) ok=false; if(ok)hb++;}
+     ciBars(R,[["Claimed joint coverage",1-A,[1-A,1-A],"#9ca3af"],["Actual, per-coordinate",hit/T,wilson(hit,T),"#c0262d"],["Bonferroni (α/d each)",hb/T,wilson(hb,T),"#15803d"]],`Joint coverage over ${T} simulated steps`);
+     out.innerHTML=`Claimed: <b>${pct(1-A)}</b> · actual: <b>${pct(hit/T)}</b> · worst-case bound 1 − dα = <b>${pct(Math.max(0,1-D*A))}</b><br>Using α/d per coordinate restores ≥ ${pct(1-A)}.`; mark("sim"); };
+   [d,a].forEach(i=>i.addEventListener("input",draw)); draw(); },
+ "soft-robot-contact-cbf": (L,R)=>{ L.innerHTML="<p>h is the signed clearance (negative = inside the obstacle). Their barrier is <b>b = h² − r²</b>; a signed one is <b>h − r</b>. Move the robot into the obstacle and compare.</p>";
+   const h=slider(L,"h","Clearance h (mm)",-30,30,.5,-20), r=slider(L,"r","Safety radius r (mm)",1,15,.5,5); const out=el("div",{class:"readout"}); L.appendChild(out);
+   const draw=()=>{ R.innerHTML=""; const H=+h.value,Rr=+r.value, xs=[...Array(121).keys()].map(i=>-30+i/2); const s=svg(560,300);
+     lineplot(s,{xs,series:[{xs,ys:xs.map(x=>(x*x-Rr*Rr)/30),c:"#c0262d"},{xs,ys:xs.map(x=>x-Rr),c:"#15803d"}],xl:"clearance h (mm)",yl:"barrier value (scaled)",xmin:-30,xmax:30,ymin:-40,ymax:30,refs:[{y:0,label:"b ≥ 0 means 'safe'",c:"#6b7280"},{x:0,label:"surface"}],marks:[{x:H,y:(H*H-Rr*Rr)/30,c:"#c0262d"},{x:H,y:H-Rr,c:"#15803d"}]}); R.appendChild(s);
+     R.appendChild(el("div",{class:"legend"},'<span><i style="background:#c0262d"></i>h² − r² (theirs, scaled ÷30)</span><span><i style="background:#15803d"></i>h − r (signed)</span>'));
+     const b1=H*H-Rr*Rr,b2=H-Rr; out.innerHTML=`Their barrier: <b>${b1.toFixed(0)}</b> → ${b1>=0?"says SAFE":"says unsafe"}<br>Signed barrier: <b>${b2.toFixed(1)}</b> → ${b2>=0?"safe":"unsafe"}<br>${H<-Rr&&b1>=0?"❌ The robot is "+(-H).toFixed(1)+" mm inside the obstacle and their barrier certifies it as safe.":""}`; mark("sim"); };
+   [h,r].forEach(i=>i.addEventListener("input",draw)); draw(); },
+ "dt-cbf-compositions": (L,R)=>{ L.innerHTML="<p>A 1-D robot is pushed toward a wall by a drift w. The discrete CBF condition h(k+1) ≥ (1 − γ)h(k) needs an input <b>u ≥ w − γh</b> away from the wall. With a bounded input |u| ≤ u_max that can be impossible; then a stated fallback is needed.</p>";
+   const g=slider(L,"g","CBF rate γ",.05,1,.05,.2), um=slider(L,"um","Input bound u_max",.01,.3,.01,.1), w=slider(L,"w","Drift toward wall w",0,.3,.01,.08); const out=el("div",{class:"readout"}); L.appendChild(out);
+   L.appendChild(el("div",{class:"note"},"Toy model for intuition: x(k+1) = x(k) + w − u, wall at x = 1, h = 1 − x; the nominal input wants to go further (u = −0.05)."));
+   const draw=()=>{ R.innerHTML=""; const G=+g.value,U=+um.value,W=+w.value; let x=0,xs=[],hs=[],inf=0,minh=1;
+     for(let k=0;k<80;k++){ const H=1-x, need=W-G*H; let u=-0.05; if(u<need) u=need; if(u>U){u=U;inf++;} x=x+W-u; xs.push(k); hs.push(1-x); minh=Math.min(minh,1-x);}
+     const s=svg(560,300); lineplot(s,{xs,series:[{xs,ys:hs,c:"#1d4ed8"}],xl:"step k",yl:"h = distance to wall",xmin:0,xmax:79,ymin:Math.min(-1,minh),ymax:1.05,refs:[{y:0,label:"wall",c:"#c0262d"}]}); R.appendChild(s);
+     out.innerHTML=`Steps where no safe input existed: <b>${inf}</b> of 80<br>Smallest h: <b>${minh.toFixed(3)}</b><br>${W>U?"❌ Drift exceeds the input bound: no CBF can keep this safe; the paper's feasibility needs this case ruled out.":inf?"⚠️ Infeasible on some steps; a fallback (like our retract input) is needed.":"✓ Feasible every step."}`; mark("sim"); };
+   [g,um,w].forEach(i=>i.addEventListener("input",draw)); draw(); },
+ "conformal-predictive-safety-filter": (L,R)=>{ L.innerHTML="<p>The radius is calibrated on agents that ignore the robot. Once the filter acts, <b>reactive agents</b> behave differently, so prediction errors grow. Compare a fixed calibrated radius with an online-adapted one (ACI).</p>";
+   const a=slider(L,"a","Target miss rate α",.01,.2,.01,.05), sc=slider(L,"sc","Error growth after deployment (×)",1,3,.1,1.6); const out=el("div",{class:"readout"}); L.appendChild(out);
+   L.appendChild(el("div",{class:"note"},"Toy errors |N(0,1)| before and |N(0, s²)| after deployment; ACI step 0.01. Illustrative, not their data."));
+   const draw=()=>{ R.innerHTML=""; const A=+a.value,S=+sc.value; const cal=[...Array(1000)].map(()=>Math.abs(gauss())).sort((x,y)=>x-y); const q=cal[Math.ceil((1-A)*1001)-1]||cal[999];
+     let at=A,T=3000,mf=0,ma=0,rf=[],ra=[],xs=[],cf=0,ca=0; for(let t=0;t<T;t++){ const e=Math.abs(gauss())*S; const mfix=e>q; const qa=at<=0?Infinity:at>=1?0:cal[Math.min(999,Math.max(0,Math.ceil((1-at)*1001)-1))]; const mad=e>qa; cf+=mfix;ca+=mad; at+=.01*(A-(mad?1:0)); if(t%30==29){xs.push(t);rf.push(cf/(t+1));ra.push(ca/(t+1));} }
+     const s=svg(560,300); lineplot(s,{xs,series:[{xs,ys:rf,c:"#c0262d"},{xs,ys:ra,c:"#1d4ed8"}],xl:"time step",yl:"running miss rate",xmin:0,xmax:T,ymin:0,ymax:Math.max(.25,rf[rf.length-1]*1.2),refs:[{y:A,label:`target α = ${A}`,c:"#15803d"}]}); R.appendChild(s);
+     R.appendChild(el("div",{class:"legend"},'<span><i style="background:#c0262d"></i>fixed calibrated radius (split conformal)</span><span><i style="background:#1d4ed8"></i>adaptive (ACI)</span>'));
+     out.innerHTML=`Fixed radius miss rate: <b>${pct(cf/T)}</b><br>ACI miss rate: <b>${pct(ca/T)}</b> (target ${pct(A)})`; mark("sim"); };
+   [a,sc].forEach(i=>i.addEventListener("input",draw)); draw(); },
+ "conformal-decision-policies": (L,R)=>{ L.innerHTML="<p>λ is updated so the <b>average</b> loss hits a target. An average can be met while misses arrive in bursts. The red ticks are misses; watch the longest burst.</p>";
+   const a=slider(L,"a","Target loss ε",.02,.3,.01,.1), eta=slider(L,"eta","Step size η",.005,.2,.005,.05), sh=slider(L,"sh","Noise jump at t = 500 (×)",1,4,.1,2.5); const out=el("div",{class:"readout"}); L.appendChild(out);
+   L.appendChild(el("div",{class:"note"},"Toy model: loss = 1 if the error exceeds the margin λ. Illustrative, not their data."));
+   const draw=()=>{ R.innerHTML=""; const A=+a.value,E=+eta.value,S=+sh.value; let lam=1,c=0,run=0,best=0,xs=[],ys=[],ms=[]; const T=1000;
+     for(let t=0;t<T;t++){const e=Math.abs(gauss())*(t<500?1:S); const l=e>lam?1:0; c+=l; run=l?run+1:0; best=Math.max(best,run); if(l)ms.push(t); lam=Math.max(0,lam-E*(A-l)*4); if(t%10==9){xs.push(t);ys.push(c/(t+1));}}
+     const s=svg(560,300); lineplot(s,{xs,series:[{xs,ys,c:"#1d4ed8"}],xl:"time step",yl:"average loss",xmin:0,xmax:T,ymin:0,ymax:.5,refs:[{y:A,label:"target ε",c:"#15803d"},{x:500,label:"noise jumps"}]});
+     ms.forEach(t=>add(s,"line",{x1:60+t/T*420,x2:60+t/T*420,y1:252,y2:262,stroke:"#c0262d","stroke-width":1})); R.appendChild(s);
+     out.innerHTML=`Average loss: <b>${pct(c/T)}</b> (target ${pct(A)})<br>Longest run of consecutive misses: <b>${best}</b><br>The average guarantee says nothing about bursts; our Thm 4 bounds recovery time R after a miss.`; mark("sim"); };
+   [a,eta,sh].forEach(i=>i.addEventListener("input",draw)); draw(); },
+ "passive-vic-ultrasound": (L,R)=>{ L.innerHTML="<p>A comparison is fair only if both controllers are tuned equally. Here the baseline gain is <b>0.05</b> while the others use <b>0.3</b>. In a simple force loop, speed scales with the gain, so the baseline looks slow because of tuning alone.</p>";
+   const kb=slider(L,"kb","Baseline gain kp",.01,.5,.01,.05), km=slider(L,"km","Method gain kp",.01,.5,.01,.3), K=slider(L,"K","Tissue stiffness (relative)",.5,3,.1,1); const out=el("div",{class:"readout"}); L.appendChild(out);
+   L.appendChild(el("div",{class:"note"},"Illustrative first-order loop F(t) = F_d(1 − e^(−kp·K·t·10)); the paper's controllers are more complex. Gains from the paper."));
+   const draw=()=>{ R.innerHTML=""; const xs=[...Array(101).keys()].map(i=>i/20), f=k=>xs.map(t=>1-Math.exp(-k*K.value*t*10)); const s=svg(560,300);
+     lineplot(s,{xs,series:[{xs,ys:f(+kb.value),c:"#9ca3af"},{xs,ys:f(+km.value),c:"#1d4ed8"}],xl:"time (s)",yl:"force / target",xmin:0,xmax:5,ymin:0,ymax:1.1,refs:[{y:.95,label:"95% of target",c:"#6b7280"}]}); R.appendChild(s);
+     const t95=k=>3/(k*K.value*10); out.innerHTML=`Time to 95%: baseline <b>${t95(+kb.value).toFixed(2)} s</b>, method <b>${t95(+km.value).toFixed(2)} s</b><br>Set both gains equal and the gap disappears: it came from tuning.`; mark("sim"); };
+   [kb,km,K].forEach(i=>i.addEventListener("input",draw)); draw(); },
+ "usf-mae": (L,R)=>{ L.innerHTML="<p>If some test images were seen in pretraining, the model can score well on them by memory. The reported score mixes true performance on new data with performance on <b>leaked</b> images.</p>";
+   const f=slider(L,"f","Fraction of test set leaked (%)",0,100,1,30), tr=slider(L,"tr","True F1 on new data",50,95,.5,75), mm=slider(L,"mm","F1 on leaked images",70,100,.5,95); const out=el("div",{class:"readout"}); L.appendChild(out);
+   L.appendChild(el("div",{class:"note"},"Illustrative mixing model; the actual overlap in USF-MAE is unknown."));
+   const draw=()=>{ R.innerHTML=""; const F=f.value/100, rep=(1-F)*tr.value+F*mm.value; barchartInto(R,{title:"Reported vs true F1",unit:"F1",bars:[["True (new data)",+tr.value,"base"],["Reported",+rep.toFixed(1),"warn"]],source:"illustrative"});
+     out.innerHTML=`Reported F1: <b>${rep.toFixed(1)}</b> vs true <b>${(+tr.value).toFixed(1)}</b> → inflated by <b>${(rep-tr.value).toFixed(1)}</b> points`; mark("sim"); };
+   [f,tr,mm].forEach(i=>i.addEventListener("input",draw)); draw(); },
+ "rayleigh-deviations": (L,R)=>{ L.innerHTML="<p>Each resolution cell adds echoes from N random scatterers as random phasors. With many scatterers the envelope is <b>Rayleigh</b> (mean/SD ≈ 1.91). Few scatterers, or a strong regular reflector, change the shape.</p>";
+   const N=slider(L,"N","Scatterers per cell N",1,50,1,10), co=slider(L,"co","Coherent (regular) component",0,3,.1,0); const out=el("div",{class:"readout"}); L.appendChild(out);
+   L.appendChild(el("div",{class:"note"},"Random-phasor model; amplitudes uniform, phases uniform. Rayleigh mean/SD = √(π/(4−π)) ≈ 1.913."));
+   const draw=()=>{ R.innerHTML=""; const n=+N.value,C0=+co.value, M=6000, env=[]; for(let m=0;m<M;m++){let re=C0,im=0; for(let j=0;j<n;j++){const a=rnd()*Math.sqrt(3/n)*Math.SQRT2/Math.sqrt(2),ph=2*Math.PI*rnd(); re+=a*Math.cos(ph); im+=a*Math.sin(ph);} env.push(Math.hypot(re,im));}
+     const mu=env.reduce((a,b)=>a+b)/M, sd=Math.sqrt(env.reduce((a,b)=>a+(b-mu)**2,0)/M), mx=Math.max(4,C0+3), B=40, hist=Array(B).fill(0); env.forEach(v=>{const i=Math.min(B-1,Math.floor(v/mx*B)); hist[i]++;});
+     const xs=hist.map((_,i)=>(i+.5)*mx/B), ys=hist.map(h=>h/M/(mx/B)); const s2=env.reduce((a,b)=>a+b*b,0)/M/2; const ray=xs.map(x=>C0===0?x/s2*Math.exp(-x*x/(2*s2)):NaN);
+     const s=svg(560,300); lineplot(s,{xs,series:[{xs,ys,c:"#1d4ed8"},...(C0===0?[{xs,ys:ray,c:"#c0262d",dash:"6 4"}]:[])],xl:"envelope amplitude",yl:"density",xmin:0,xmax:mx,ymin:0,ymax:Math.max(...ys)*1.15}); R.appendChild(s);
+     R.appendChild(el("div",{class:"legend"},'<span><i style="background:#1d4ed8"></i>simulated envelope</span>'+(C0===0?'<span><i style="background:#c0262d"></i>Rayleigh with the same power</span>':'')));
+     const snr=mu/sd; out.innerHTML=`Mean/SD of envelope: <b>${snr.toFixed(2)}</b> (Rayleigh: 1.91)<br>${C0>0?"Coherent part present → Rician: mean/SD rises above 1.91.":n<5?"Few scatterers → deviates from Rayleigh (pre-Rayleigh).":"≈ fully developed speckle."}`; mark("sim"); };
+   [N,co].forEach(i=>i.addEventListener("input",draw)); draw(); },
+ "defcor-net": (L,R)=>{ L.innerHTML="<p>Probe force squashes the tissue, more near the skin and more for soft tissue. DefCor-Net models displacement as <b>quadratic in force</b> and undoes it. Drag the force and stiffness.</p>";
+   const F=slider(L,"F","Probe force (N)",0,10,.5,6), k=slider(L,"k","Tissue stiffness (relative)",.5,3,.1,1); const out=el("div",{class:"readout"}); L.appendChild(out);
+   L.appendChild(el("div",{class:"note"},"Illustrative: displacement = (a·f + b·f²)/k with depth decay; a and b are made-up constants for intuition."));
+   const draw=()=>{ R.innerHTML=""; const f=+F.value,K=+k.value, d0=(0.6*f+0.08*f*f)/K; const s=svg(560,300); add(s,"text",{x:10,y:20,"font-size":14,"font-weight":600},"Tissue layers: grey = uncompressed, blue = compressed");
+     for(let i=0;i<8;i++){ const y=50+i*30, dy=d0*Math.exp(-i/3)*4; add(s,"line",{x1:40,x2:520,y1:y,y2:y,stroke:"#d1d5db","stroke-width":2}); add(s,"path",{d:`M40 ${y} Q280 ${y+dy*2} 520 ${y}`,stroke:"#1d4ed8",fill:"none","stroke-width":2}); }
+     add(s,"rect",{x:240,y:30+d0*8+4,width:80,height:16,rx:4,fill:"#111827"}); add(s,"text",{x:330,y:42+d0*8,"font-size":12},"probe"); R.appendChild(s);
+     out.innerHTML=`Surface displacement: <b>${d0.toFixed(1)} mm</b> (illustrative)<br>The network learns k per pixel; its 'truth' is optical flow, so any flow error is learned too.`; mark("sim"); };
+   [F,k].forEach(i=>i.addEventListener("input",draw)); draw(); },
+ "resus": (L,R)=>{ L.innerHTML="<p>Cutting a 3-D vessel volume at an angle θ turns a round cross-section into an <b>ellipse</b> with long axis r / cos θ. That is how reslicing creates new, realistic-looking training images.</p>";
+   const th=slider(L,"th","Slice angle θ (degrees)",0,60,1,30), r=slider(L,"r","Vessel radius (mm)",2,8,.5,4); const out=el("div",{class:"readout"}); L.appendChild(out);
+   const draw=()=>{ R.innerHTML=""; const T=th.value*Math.PI/180, Rr=+r.value, s=svg(560,300); add(s,"text",{x:10,y:20,"font-size":14,"font-weight":600},"Vessel cross-section in the slice");
+     add(s,"ellipse",{cx:160,cy:160,rx:Rr*12,ry:Rr*12,fill:"#e5e7eb",stroke:"#9ca3af","stroke-width":2}); add(s,"text",{x:160,y:280,"text-anchor":"middle","font-size":13},"θ = 0 (original)");
+     add(s,"ellipse",{cx:400,cy:160,rx:Math.min(160,Rr*12/Math.cos(T)),ry:Rr*12,fill:"#bfdbfe",stroke:"#1d4ed8","stroke-width":2}); add(s,"text",{x:400,y:280,"text-anchor":"middle","font-size":13},`θ = ${th.value}° (resliced)`); R.appendChild(s);
+     out.innerHTML=`Long axis: <b>${(2*Rr/Math.cos(T)).toFixed(1)} mm</b> vs diameter ${2*Rr} mm<br>Area grows by 1/cos θ = <b>${(1/Math.cos(T)).toFixed(2)}×</b>`; mark("sim"); };
+   [th,r].forEach(i=>i.addEventListener("input",draw)); draw(); },
+ "precise-repositioning": (L,R)=>{ L.innerHTML="<p>The scan stops when frame-to-frame Dice drops below <b>0.95</b>, but typical segmentation Dice is <b>0.94</b>. Even with no motion, many frames fall below the threshold.</p>";
+   const mu=slider(L,"mu","Typical Dice (no motion)",.85,.99,.005,.94), sd=slider(L,"sd","Frame-to-frame SD of Dice",.005,.05,.005,.02), T=slider(L,"T","Stop threshold",.85,.99,.005,.95); const out=el("div",{class:"readout"}); L.appendChild(out);
+   L.appendChild(el("div",{class:"note"},"Assumes Dice ~ Normal(mean, SD) when nothing moves; the SD is not reported in the paper, so it's a free choice here."));
+   const draw=()=>{ R.innerHTML=""; const M=+mu.value,S=+sd.value,Th=+T.value, p=Phi((Th-M)/S), xs=[...Array(121).keys()].map(i=>.8+i*.0017); const s=svg(560,300);
+     lineplot(s,{xs,series:[{xs,ys:xs.map(x=>Math.exp(-(((x-M)/S)**2)/2)/(S*Math.sqrt(2*Math.PI))),c:"#1d4ed8"}],xl:"Dice of a static frame",yl:"density",xmin:.8,xmax:1,ymin:0,ymax:1/(S*Math.sqrt(2*Math.PI))*1.15,refs:[{x:Th,label:"stop threshold",c:"#c0262d"}]}); R.appendChild(s);
+     out.innerHTML=`Chance a static frame triggers a stop: <b>${pct(p)}</b><br>${p>.2?"❌ The scan would stop constantly with no motion.":p>.01?"⚠️ Frequent false stops.":"✓ Few false stops."}`; mark("sim"); };
+   [mu,sd,T].forEach(i=>i.addEventListener("input",draw)); draw(); },
+ "rusopt": (L,R)=>{ L.innerHTML="<p>Tilt the probe by θ from the skin normal. The force sensor sees an axial part F cos θ and a sideways part F sin θ, so θ ≈ atan(sideways / axial). Sensor noise limits how precisely θ can be found.</p>";
+   const th=slider(L,"th","True tilt θ (deg)",0,20,.5,5), F=slider(L,"F","Contact force (N)",1,20,.5,5), sg=slider(L,"sg","Sensor noise per axis (N)",.01,.5,.01,.1); const out=el("div",{class:"readout"}); L.appendChild(out);
+   L.appendChild(el("div",{class:"note"},"Simple statics, frictionless contact. Real skin adds friction, which biases the sideways force."));
+   const draw=()=>{ R.innerHTML=""; const T=th.value*Math.PI/180,f=+F.value,S=+sg.value, est=[]; for(let i=0;i<400;i++){ est.push(Math.atan2(f*Math.sin(T)+S*gauss(), f*Math.cos(T)+S*gauss())*180/Math.PI); }
+     const m=est.reduce((a,b)=>a+b)/400, sd=Math.sqrt(est.reduce((a,b)=>a+(b-m)**2,0)/400); const B=30, lo=+th.value-6, hi=+th.value+6, h=Array(B).fill(0); est.forEach(v=>{const i=Math.floor((v-lo)/(hi-lo)*B); if(i>=0&&i<B)h[i]++;});
+     const xs=h.map((_,i)=>lo+(i+.5)*(hi-lo)/B); const s=svg(560,300); lineplot(s,{xs,series:[{xs,ys:h,c:"#1d4ed8"}],xl:"estimated tilt (deg)",yl:"count of 400",xmin:lo,xmax:hi,ymin:0,ymax:Math.max(...h)*1.15,refs:[{x:+th.value,label:"true θ",c:"#15803d"}]}); R.appendChild(s);
+     out.innerHTML=`Spread of the estimate: <b>${sd.toFixed(2)}°</b> (≈ σ/F = ${(S/f*180/Math.PI).toFixed(2)}°)<br>More force or less noise → finer angle. Their reported error is about 2.4°.`; mark("sim"); };
+   [th,F,sg].forEach(i=>i.addEventListener("input",draw)); draw(); },
+ "spinal-dual-agent": (L,R)=>{ L.innerHTML="<p>In <b>replay</b>, each step starts from a recorded frame, so a mistake doesn't carry over. On a real robot (<b>closed loop</b>) a wrong move changes the next image, and errors can compound.</p>";
+   const e=slider(L,"e","Per-step error (mm)",.1,2,.1,.5), g=slider(L,"g","How much an error grows next step (%)",0,20,1,5), T=slider(L,"T","Steps",10,100,1,40); const out=el("div",{class:"readout"}); L.appendChild(out);
+   L.appendChild(el("div",{class:"note"},"Illustrative error model, not their data: replay error stays ~e per step; closed-loop error e(t+1) = (1+g)·e(t) + e."));
+   const draw=()=>{ R.innerHTML=""; const E=+e.value,G=g.value/100,N=+T.value, xs=[...Array(N).keys()], cl=[]; let c=0; xs.forEach(()=>{c=(1+G)*c+E; cl.push(c);}); const s=svg(560,300);
+     lineplot(s,{xs,series:[{xs,ys:xs.map(()=>E),c:"#1d4ed8"},{xs,ys:cl,c:"#c0262d"}],xl:"step",yl:"position error (mm)",xmin:0,xmax:N-1,ymin:0,ymax:Math.max(...cl)*1.1}); R.appendChild(s);
+     R.appendChild(el("div",{class:"legend"},'<span><i style="background:#1d4ed8"></i>replay (what they measured)</span><span><i style="background:#c0262d"></i>closed loop (what a robot faces)</span>'));
+     out.innerHTML=`After ${N} steps: replay <b>${E.toFixed(1)} mm</b>, closed loop <b>${cl[N-1].toFixed(1)} mm</b>`; mark("sim"); };
+   [e,g,T].forEach(i=>i.addEventListener("input",draw)); draw(); },
+ "hase-drl-navigation": (L,R)=>{ L.innerHTML="<p>Reaching the sacrum needs two things: navigate close, then <b>stop</b> at the right frame. Only MS-DQN got the stop classifier. Split the gain into its two parts.</p>";
+   const nb=slider(L,"nb","Baseline: navigates close (%)",10,100,1,70), nm=slider(L,"nm","MS-DQN: navigates close (%)",10,100,1,90), sw=slider(L,"sw","Stop accuracy with classifier (%)",10,100,1,92), so=slider(L,"so","Stop accuracy without (%)",10,100,1,55); const out=el("div",{class:"readout"}); L.appendChild(out);
+   L.appendChild(el("div",{class:"note"},"Illustrative decomposition success = P(near) × P(correct stop); the sliders are not the paper's numbers."));
+   const draw=()=>{ R.innerHTML=""; const b=nb.value*so.value/100, bF=nb.value*sw.value/100, m=nm.value*sw.value/100;
+     barchartInto(R,{title:"Reachability (illustrative)",unit:"%",bars:[["Baseline, no stop classifier",+b.toFixed(1),"base"],["Baseline + classifier",+bF.toFixed(1),"base"],["MS-DQN + classifier",+m.toFixed(1),"them"]],source:"illustrative"});
+     out.innerHTML=`Total gain: <b>${(m-b).toFixed(1)}</b> points<br>From the stop classifier alone: <b>${(bF-b).toFixed(1)}</b> · from navigation: <b>${(m-bF).toFixed(1)}</b>`; mark("sim"); };
+   [nb,nm,sw,so].forEach(i=>i.addEventListener("input",draw)); draw(); },
+ "auto-russ-thyroid": (L,R)=>{ L.innerHTML="<p>'p &gt; 0.05' means no difference was <b>detected</b>, not that there is none. To claim agreement you need the confidence interval of the difference to fit inside an agreed margin (an <b>equivalence test</b>).</p>";
+   const d=slider(L,"d","True difference robot − CT (mL)",-2,2,.05,.6), s=slider(L,"s","SD of a measurement (mL)",.2,3,.1,1.5), n=slider(L,"n","Measurements per group",3,200,1,10), m=slider(L,"m","Acceptable margin ± (mL)",.1,2,.05,.5); const out=el("div",{class:"readout"}); L.appendChild(out);
+   L.appendChild(el("div",{class:"note"},"Normal approximation, two independent groups; uses the true difference as the observed one. Values are illustrative."));
+   const draw=()=>{ R.innerHTML=""; const D=+d.value,S=+s.value,N=+n.value,M=+m.value, se=S*Math.sqrt(2/N), p=2*(1-Phi(Math.abs(D)/se)), lo=D-1.645*se, hi=D+1.645*se; const sv=svg(560,200); const X=v=>280+v*80;
+     add(sv,"rect",{x:X(-M),y:40,width:X(M)-X(-M),height:100,fill:"#dcfce7"}); add(sv,"line",{x1:X(lo),x2:X(hi),y1:90,y2:90,stroke:"#1d4ed8","stroke-width":10,"stroke-linecap":"round",opacity:.5}); add(sv,"circle",{cx:X(D),cy:90,r:8,fill:"#1d4ed8"});
+     add(sv,"line",{x1:X(0),x2:X(0),y1:30,y2:150,stroke:"#111827","stroke-dasharray":"4 4"}); add(sv,"text",{x:X(M)+4,y:52,"font-size":12,fill:"#15803d"},"margin"); add(sv,"text",{x:20,y:20,"font-size":14,"font-weight":600},"90% CI of the difference vs the equivalence margin"); R.appendChild(sv);
+     const eq=lo>-M&&hi<M; out.innerHTML=`p-value (difference test): <b>${p.toFixed(3)}</b> → ${p>.05?"not significant":"significant"}<br>Equivalence (CI inside ±${M}): <b>${eq?"shown ✓":"not shown ✗"}</b><br>${p>.05&&!eq?"This is the trap: not significant, and also not shown equal.":""}`; mark("sim"); };
+   [d,s,n,m].forEach(i=>i.addEventListener("input",draw)); draw(); },
+ "r3m": (L,R)=>{ L.innerHTML="<p>Train once, save K checkpoints that are all <b>equally good</b> (true success p). Evaluate each on n episodes and report the best. The reported number beats the truth just by luck: the <b>winner's curse</b>.</p>";
+   const K=slider(L,"K","Checkpoints compared K",1,30,1,10), n=slider(L,"n","Episodes per evaluation n",10,200,5,50), p=slider(L,"p","True success p (%)",10,90,1,50); const out=el("div",{class:"readout"}); L.appendChild(out);
+   const draw=()=>{ R.innerHTML=""; const k=+K.value,N=+n.value,P=p.value/100, reps=600, best=[]; for(let r=0;r<reps;r++){let mx=0; for(let j=0;j<k;j++){let c=0; for(let i=0;i<N;i++) if(rnd()<P)c++; mx=Math.max(mx,c/N);} best.push(mx);}
+     const mb=best.reduce((a,b)=>a+b)/reps, B=25, lo=Math.max(0,P-.3), hi=Math.min(1,P+.35), h=Array(B).fill(0); best.forEach(v=>{const i=Math.floor((v-lo)/(hi-lo)*B); if(i>=0&&i<B)h[i]++;});
+     const xs=h.map((_,i)=>100*(lo+(i+.5)*(hi-lo)/B)); const s=svg(560,300); lineplot(s,{xs,series:[{xs,ys:h,c:"#c0262d"}],xl:"reported success (%) = best of K",yl:`count of ${reps}`,xmin:100*lo,xmax:100*hi,ymin:0,ymax:Math.max(...h)*1.15,refs:[{x:100*P,label:"true p",c:"#15803d"}]}); R.appendChild(s);
+     out.innerHTML=`Average reported: <b>${pct(mb)}</b> vs true <b>${pct(P)}</b><br>Optimistic bias: <b>+${(100*(mb-P)).toFixed(1)} points</b> from selection alone`; mark("sim"); };
+   [K,n,p].forEach(i=>i.addEventListener("input",draw)); draw(); },
+});
+function barchartInto(R,r){ R.appendChild(barchart(r)); }
+function renderSim(p,box){ const card=el("div",{class:"card"}); const g=el("div",{class:"sim"}); const L=el("div"), R=el("div"); g.append(L,R); card.appendChild(g); box.appendChild(card);
+  if(SIMS[p.slug]) SIMS[p.slug](L,R); else L.textContent="Simulation coming soon for this paper."; }
+
+// ---------- quiz
+function quizBlock(qs,key,card){ let answered=0,score=0;
+  qs.forEach((q,qi)=>{ const d=el("div",{class:"q"},`<b>${qi+1}. ${gloss(q[0])}</b>`); q[1].forEach((o,oi)=>{ const b=el("button",{class:"opt"},gloss(o));
+      b.onclick=()=>{ if(d.dataset.done)return; d.dataset.done=1; answered++; if(oi===q[2]){b.classList.add("ok");score++;} else {b.classList.add("no"); d.querySelectorAll(".opt")[q[2]].classList.add("ok");}
+        d.appendChild(el("div",{class:"ex"},gloss(q[3]))); if(answered===qs.length){ store[key]=store[key]||{}; store[key].quiz=score; save(); card.appendChild(el("div",{class:"readout"},`Score: <b>${score}/${qs.length}</b>`)); } }; d.appendChild(b); }); card.appendChild(d); }); }
+function goPaper(slug){ cur=slug; tab="story"; sceneIx=0; render(); scrollTo(0,0); }
+const ROLE={"builds-on":["builds on","#1d4ed8"],"baseline":["our baseline","#6b7280"],"contrast":["we improve on","#c2410c"],"motivates":["motivates","#7c3aed"],"evidence":["evidence for","#15803d"],"method":["method we use","#0f766e"]};
+function chip(txt,col,onclick){ const c=el("span",{class:"chip",style:`border-color:${col};color:${col}`},txt); if(onclick){c.style.cursor="pointer"; c.onclick=onclick;} return c; }
+function renderLesson(c,box){ const card=el("div",{class:"card lesson"}); const i=DATA.concepts.indexOf(c);
+  card.innerHTML=`<div class="kicker" style="color:#7c3aed">LESSON ${i+1} OF ${DATA.concepts.length}</div><div class="head">${c.title.replace(/^\d+ · /,"")}</div><p class="why">${gloss(c.why)}</p>`;
+  c.parts.forEach((pt,j)=>{ const d=el("div",{class:"part"}); d.appendChild(el("h3",{},`${j+1}. ${pt.h}`)); d.appendChild(el("p",{},gloss(pt.text))); if(pt.texh.length) d.appendChild(mathVis({texh:pt.texh})); card.appendChild(d); });
+  const w=el("div",{class:"part"}); w.appendChild(el("h3",{},"Where it shows up")); const cw=el("div",{class:"chips"}); c.papers.forEach(sl=>{const p=DATA.papers.find(x=>x.slug===sl); cw.appendChild(chip(p.title.split(":")[0],"#1d4ed8",()=>goPaper(sl)));}); w.appendChild(cw);
+  w.appendChild(el("div",{class:"box",style:"border-color:#15803d;margin-top:12px"},`<b style="color:#15803d">IN OUR WORK</b>${gloss(c.ours)}`)); card.appendChild(w);
+  const q=el("div",{class:"part"}); q.appendChild(el("h3",{},"Check yourself")); card.appendChild(q); quizBlock(c.check,"c:"+c.id,q);
+  if(i<DATA.concepts.length-1){ const nb=el("button",{class:"btn pri",style:"margin-top:10px"},`Next lesson: ${DATA.concepts[i+1].title.replace(/^\d+ · /,"")} →`); nb.onclick=()=>{cur="c:"+DATA.concepts[i+1].id; render(); scrollTo(0,0);}; card.appendChild(nb); }
+  box.appendChild(card); }
+// ---------- spaced repetition (Leitner boxes)
+const IV=[0,1,3,7,16,35]; const today=()=>Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5);
+function allCards(){ const L=[]; DATA.flash.forEach((f,i)=>{const c=DATA.concepts.find(x=>x.id===f[0]); L.push({id:"f"+i,tag:c?c.title:"",front:gloss(f[1]),back:gloss(f[2])});});
+  for(const p of DATA.papers) (DATA.quiz[p.slug]||[]).forEach((q,i)=>L.push({id:`q:${p.slug}:${i}`,tag:p.title,front:gloss(q[0])+"<ul>"+q[1].map(o=>`<li>${gloss(o)}</li>`).join("")+"</ul>",back:`<b>${gloss(q[1][q[2]])}</b><br>${gloss(q[3])}`}));
+  for(const c of DATA.concepts) c.check.forEach((q,i)=>L.push({id:`k:${c.id}:${i}`,tag:c.title,front:gloss(q[0])+"<ul>"+q[1].map(o=>`<li>${gloss(o)}</li>`).join("")+"</ul>",back:`<b>${gloss(q[1][q[2]])}</b><br>${gloss(q[3])}`}));
+  return L; }
+function reviewQueue(){ const F=store.__flash||{}, t=today(); const due=allCards().filter(c=>F[c.id]&&F[c.id].due<=t); const fresh=allCards().filter(c=>!F[c.id]);
+  const newToday=Object.values(F).filter(r=>r.first===t).length; return due.concat(fresh.slice(0,Math.max(0,15-newToday))); }
+function renderReview(box){ const card=el("div",{class:"card"}); const Q=reviewQueue(); const F=store.__flash=store.__flash||{};
+  const total=allCards().length, learned=Object.values(F).filter(r=>r.b>=3).length;
+  card.innerHTML=`<div class="kicker" style="color:#c0262d">DAILY REVIEW</div><div class="head">${Q.length?`${Q.length} cards for today`:"All done for today 🎉"}</div><p class="note" style="margin-top:0">${learned} of ${total} cards well learned (box 3+). Cards you get right come back after 1, 3, 7, 16, then 35 days; cards you miss come back today. Up to 15 new cards a day. Saved on this device.</p>`;
+  if(Q.length){ const c=Q[0]; const fc=el("div",{class:"flash"}); fc.innerHTML=`<small>${c.tag}</small><div class="front">${c.front}</div>`; const back=el("div",{class:"back",style:"display:none"},c.back); fc.appendChild(back);
+    const ctrl=el("div",{class:"ctrl"}); const show=el("button",{class:"btn pri"},"Show answer"); ctrl.appendChild(show);
+    const grade=(g)=>{ const t=today(), r=F[c.id]||{b:0,first:t}; r.b = g==="again"?0 : g==="easy"?Math.min(5,r.b+2) : Math.min(5,r.b+1); r.due=t+(g==="again"?0:IV[r.b]); F[c.id]=r; save(); render(); };
+    show.onclick=()=>{ back.style.display="block"; ctrl.innerHTML=""; [["again","✗ Again","btn"],["good","✓ Good","btn pri"],["easy","★ Easy","btn"]].forEach(([g,l,cl])=>{const b=el("button",{class:cl},l); b.onclick=()=>grade(g); ctrl.appendChild(b);}); };
+    fc.appendChild(ctrl); card.appendChild(fc); }
+  box.appendChild(card); }
+// ---------- thesis map
+function renderMap(box){ const card=el("div",{class:"card"}); card.innerHTML=`<div class="kicker" style="color:#7c3aed">THESIS MAP</div><div class="head">How each paper relates to our results</div><p class="note" style="margin-top:0">Click a paper to open it. Roles: builds on · our baseline · we improve on · motivates · evidence for · method we use.</p>`;
+  const by={}; for(const p of DATA.papers) for(const [res,role,note] of p.thesis) (by[res]=by[res]||[]).push([p,role,note]);
+  const order=["Prop 1","Prop 2","Thm 3","Thm 4","P5","P-tests","RSS paper","Belief layer","Stage 0"];
+  Object.keys(by).sort((a,b)=>order.indexOf(a)-order.indexOf(b)).forEach(res=>{ const d=el("div",{class:"part"}); d.appendChild(el("h3",{},`${res} <span class="note">(${by[res].length} papers)</span>`));
+    by[res].forEach(([p,role,note])=>{ const r=el("div",{class:"maprow"}); r.appendChild(chip(ROLE[role][0],ROLE[role][1])); const a=el("a",{href:"#"},p.title); a.onclick=e=>{e.preventDefault();goPaper(p.slug);}; r.appendChild(a); r.appendChild(el("div",{class:"note",style:"margin:2px 0 0"},gloss(note))); d.appendChild(r); }); card.appendChild(d); });
+  const bb=el("button",{class:"btn",style:"margin-top:8px"},"📋 Show all BibTeX"); const pre=el("textarea",{class:"bib",readonly:"",style:"display:none"}); pre.value=DATA.papers.map(p=>p.bib).join("\n\n");
+  bb.onclick=()=>{pre.style.display="block"; pre.select(); try{navigator.clipboard.writeText(pre.value).catch(()=>{}); bb.textContent="📋 Copied (also shown below)";}catch(e){}}; card.append(bb,pre); box.appendChild(card); }
+function renderQuiz(p,box){ const card=el("div",{class:"card"}); const qs=DATA.quiz[p.slug]||[]; let answered=0,score=0;
+  qs.forEach((q,qi)=>{ const d=el("div",{class:"q"},`<b>${qi+1}. ${gloss(q[0])}</b>`); q[1].forEach((o,oi)=>{ const b=el("button",{class:"opt"},gloss(o));
+      b.onclick=()=>{ if(d.dataset.done)return; d.dataset.done=1; answered++; if(oi===q[2]){b.classList.add("ok");score++;} else {b.classList.add("no"); d.querySelectorAll(".opt")[q[2]].classList.add("ok");}
+        d.appendChild(el("div",{class:"ex"},gloss(q[3]))); if(answered===qs.length){ mark("quiz",score); card.appendChild(el("div",{class:"readout"},`Score: <b>${score}/${qs.length}</b>`)); } }; d.appendChild(b); }); card.appendChild(d); });
+  if(!qs.length) card.textContent="Quiz coming soon."; box.appendChild(card); }
+
+// ---------- stats lab
+function wilson(k,n,z=1.96){ if(!n)return[0,1]; const p=k/n,d=1+z*z/n,c=(p+z*z/(2*n))/d,h=z*Math.sqrt(p*(1-p)/n+z*z/(4*n*n))/d; return[Math.max(0,c-h),Math.min(1,c+h)]; }
+function renderLab(box){ const card=el("div",{class:"card"}); card.innerHTML=`<div class="kicker" style="color:#1d4ed8">STATS LAB</div><div class="head">How sure can you be from n trials?</div>
+  <p>Drag the sliders. The bars show each success rate with its 95% <abbr class="g" data-t="Wilson interval">Wilson interval</abbr>. If two intervals overlap a lot, the data can't separate the methods.</p>`;
+  const g=el("div",{class:"sim"}); const L=el("div"),R=el("div"); g.append(L,R); card.appendChild(g);
+  const n=slider(L,"n","Trials per method (n)",5,300,1,20), k1=slider(L,"k1","Successes, method A",0,300,1,14), k2=slider(L,"k2","Successes, method B",0,300,1,8);
+  const pre=el("div",{class:"ctrl"}); [["VIDP pulley 14/20 vs 8/20",20,14,8],["AURA-CVC 10/10",10,10,10],["Same rates, n = 200",200,140,80]].forEach(([lab,N,a,b])=>{const bt=el("button",{class:"btn"},lab); bt.onclick=()=>{n.value=N;k1.value=a;k2.value=b;[n,k1,k2].forEach(i=>i.dispatchEvent(new Event("input")));}; pre.appendChild(bt);}); L.appendChild(pre);
+  const out=el("div",{class:"readout"}); L.appendChild(out);
+  const draw=()=>{ const N=+n.value; k1.max=N;k2.max=N; const a=Math.min(+k1.value,N),b=Math.min(+k2.value,N); const A=wilson(a,N),B=wilson(b,N); R.innerHTML=""; const s=svg(560,260);
+    [[`A: ${a}/${N}`,a/N,A,"#1d4ed8",70],[`B: ${b}/${N}`,b/N,B,"#9ca3af",160]].forEach(([lab,p,ci,c,y])=>{ const X=v=>60+v*460; add(s,"line",{x1:X(ci[0]),x2:X(ci[1]),y1:y,y2:y,stroke:c,"stroke-width":10,"stroke-linecap":"round",opacity:.45}); add(s,"circle",{cx:X(p),cy:y,r:9,fill:c}); add(s,"text",{x:60,y:y-16,"font-size":14,"font-weight":600},`${lab} = ${(100*p).toFixed(0)}%  (95% CI ${(100*ci[0]).toFixed(0)}–${(100*ci[1]).toFixed(0)}%)`); });
+    add(s,"path",{d:"M60 220 H520",stroke:"#111827"}); [0,.25,.5,.75,1].forEach(v=>add(s,"text",{x:60+v*460,y:240,"font-size":12,"text-anchor":"middle",fill:"#6b7280"},(v*100)+"%")); R.appendChild(s);
+    const ov=Math.max(0,Math.min(A[1],B[1])-Math.max(A[0],B[0])); const up0=1-Math.pow(.05,1/N);
+    out.innerHTML=`${ov>0?"⚠️ The intervals overlap by <b>"+(100*ov).toFixed(0)+" points</b>: not clearly different.":"✓ The intervals don't overlap."}<br>If you saw <b>0 failures in ${N}</b>, the true failure rate could still be up to <b>${(100*up0).toFixed(1)}%</b> (95%).`; };
+  [n,k1,k2].forEach(i=>i.addEventListener("input",draw)); draw(); box.appendChild(card); }
+
+// ---------- math tab
+function renderMath(p,box){ const card=el("div",{class:"card mathtab"}); card.appendChild(el("p",{class:"note",style:"margin-top:0"},"Each step: the equation, what every symbol means, and a worked example with the paper's numbers where they exist. 'Illustrative' marks made-up values that only show the idea."));
+  (p.math||[]).forEach((m,i)=>{ const d=el("div",{class:"step"}); d.appendChild(el("h3",{},`${i+1}. ${m.t}`)); d.appendChild(mathVis(m)); d.appendChild(el("p",{},gloss(m.say))); card.appendChild(d); });
+  if(!(p.math||[]).length) card.appendChild(el("p",{},"Math coming soon.")); box.appendChild(card); mark("math"); }
+// ---------- main render
+function render(){ renderNav(); if(VIDEO){ const p=DATA.papers.find(x=>x.slug===cur); $("header h1").textContent="📚 Paper review"; $("#ptxt").textContent=`Scene ${sceneIx+1} of ${sceneList(p).length}`; $("#pbar").style.width=(100*(sceneIx+1)/sceneList(p).length)+"%"; } const m=$("#main"); m.innerHTML=""; if(cur==="__lab"){ renderLab(m); return; } if(cur==="__review"){ renderReview(m); return; } if(cur==="__map"){ renderMap(m); return; } if(cur.startsWith("c:")){ renderLesson(DATA.concepts.find(c=>"c:"+c.id===cur),m); return; }
+  const p=DATA.papers.find(x=>x.slug===cur); m.appendChild(el("div",{style:"color:#6b7280;font-size:14px"},p.cite)); m.appendChild(el("h2",{style:"margin:2px 0 4px"},p.title));
+  if(!VIDEO){ const cw=el("div",{class:"chips",style:"margin:4px 0 2px"}); p.thesis.forEach(([res,role,note])=>{const c=chip(`${ROLE[role][0]} ${res}`,ROLE[role][1]); c.title=note; cw.appendChild(c);});
+    const bt=chip("📋 BibTeX","#111827"); const pre=el("textarea",{class:"bib",readonly:"",style:"display:none"}); pre.value=p.bib; bt.style.cursor="pointer"; bt.onclick=()=>{pre.style.display=pre.style.display==="none"?"block":"none"; pre.select(); try{navigator.clipboard.writeText(p.bib).catch(()=>{});}catch(e){}}; cw.appendChild(bt); m.appendChild(cw); m.appendChild(pre); }
+  const tabs=el("div",{class:"tabs"}); [["story","📖 Story"],["math","📐 Math"],["sim","🧪 Try it"],["quiz","✅ Quiz"]].forEach(([k,l])=>{const b=el("button",{class:tab===k?"on":""},l); b.onclick=()=>{tab=k;stop();render();}; tabs.appendChild(b);}); m.appendChild(tabs);
+  if(tab==="story") renderStory(p,m); else if(tab==="math") renderMath(p,m); else if(tab==="sim") renderSim(p,m); else renderQuiz(p,m); }
+if(VIDEO){document.body.classList.add("video"); const p=DATA.papers.find(x=>x.slug===cur); const L=sceneList(p);
+  window.__n=L.length; window.__dwell=L.map(dwell); window.__anim=L.map(animSecs); window.__chap=L.map(sc=>chapterOf(sc.k));
+  const plain=h=>{const t=document.createElement("div"); t.innerHTML=h; return t.textContent;}; window.__subs=L.map(sc=>{ const ss=[]; sc.t.forEach(t=>t.split(/(?<=[.;:])\s+(?=[A-Z0-9'"(])/).forEach(x=>x.trim()&&ss.push(plain(x.trim())))); return ss.length?ss:[sc.h]; }); window.__title=p.title; window.__scene=i=>{sceneIx=i;render();};
+  if(QS.has("frames")) render(); else startAuto(L);} else render();
+</script>
+</body>
+</html>

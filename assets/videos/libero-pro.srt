@@ -1,0 +1,68 @@
+1
+00:00:00,000 --> 00:00:08,638
+Test whether VLA benchmark scores reflect real generalisation or memorisation.
+
+2
+00:00:08,688 --> 00:00:17,950
+They perturb LIBERO tasks: objects, initial positions, instructions and environments.
+
+3
+00:00:18,000 --> 00:00:26,325
+Three VLAs are evaluated with 50 episodes per task.
+
+4
+00:00:26,375 --> 00:00:35,950
+Models that score over 90% on LIBERO collapse under the perturbations.
+
+5
+00:00:36,000 --> 00:00:43,700
+They argue that LIBERO scores reflect memorisation.
+
+6
+00:00:43,750 --> 00:00:52,700
+Models that score over 90% on standard LIBERO mostly collapse when objects move.
+
+7
+00:00:52,750 --> 00:01:03,263
+With 0 successes in n episodes, success rates above 1 − 0.05^{1/n} are ruled out (one-sided 95%).
+
+8
+00:01:03,313 --> 00:01:10,388
+Clearly above 0%, but with a wide range.
+
+9
+00:01:10,438 --> 00:01:25,638
+Read each claim, then ask: what evidence would I need to believe it? The next scenes check that evidence.
+
+10
+00:01:25,688 --> 00:01:42,763
+OpenVLA uses four suite-specific checkpoints and pi0 one; no seeds or CIs; units of displacement undefined.
+
+11
+00:01:42,813 --> 00:01:48,174
+A drop in success under perturbation shows brittleness.
+
+12
+00:01:48,224 --> 00:02:03,325
+Calling it memorisation is an explanation of the cause, which behaviour alone cannot prove; internal analysis or controlled training data would be needed.
+
+13
+00:02:03,375 --> 00:02:24,513
+Comparing four task-specific checkpoints for one model with a single checkpoint for another mixes model quality with how it was trained, so the gap is not only about the model.
+
+14
+00:02:24,563 --> 00:02:43,825
+Three different baseline figures for the same thing make it unclear which reference the drop is measured from.
+
+15
+00:02:43,875 --> 00:03:00,638
+Each fix answers one of the flaws: more trials and intervals for small samples, a matched baseline for a confounded comparison, a stated assumption for a missing condition.
+
+16
+00:03:00,688 --> 00:03:10,442
+For us: the rig evaluation must include perturbations, not only held-out episodes.
+
+17
+00:03:10,492 --> 00:03:22,638
+Supports Area 7 issue 5 of the sonata-groot report: held-out rig episodes alone overstate performance.
+

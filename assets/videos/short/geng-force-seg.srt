@@ -1,0 +1,32 @@
+1
+00:00:00,000 --> 00:00:10,513
+Tell arteries from veins in ultrasound better by using the probe force as an extra input.
+
+2
+00:00:10,563 --> 00:00:23,575
+Key frames are the frames of minimum and maximum force over the whole video, so the vein looks most open and most squashed.
+
+3
+00:00:23,625 --> 00:00:33,825
+Gains of 1.2–2.8 points, with no seeds or test set, so they may be within run-to-run noise.
+
+4
+00:00:33,875 --> 00:00:39,104
+F_t is the probe force at frame t and T is the last frame.
+
+5
+00:00:39,154 --> 00:00:46,569
+Picking min/max force over the whole video needs frames that haven't happened yet.
+
+6
+00:00:46,619 --> 00:00:51,575
+A robot running live can only use frames up to now (τ).
+
+7
+00:00:51,625 --> 00:01:12,138
+Choosing key frames over the full video is not causal, so it cannot run live on a robot; the split may mix frames of one video.
+
+8
+00:01:12,188 --> 00:01:34,138
+We choose the compression on purpose under the safety constraint and test sequentially with a stopping rule, which is causal.
+

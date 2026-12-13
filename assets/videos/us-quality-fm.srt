@@ -1,0 +1,76 @@
+1
+00:00:00,000 --> 00:00:08,325
+Score ultrasound image quality the way clinicians judge it.
+
+2
+00:00:08,375 --> 00:00:16,388
+Features at four layers of TinyUSFM.
+
+3
+00:00:16,438 --> 00:00:24,138
+Feature-distance and likelihood-based image quality metrics.
+
+4
+00:00:24,188 --> 00:00:28,329
+Clinician two-alternative choices:
+
+5
+00:00:28,379 --> 00:00:33,138
+72.8% agreement vs 47.2% for VGG-LPIPS.
+
+6
+00:00:33,188 --> 00:00:41,513
+The same features become a loss for super-resolution.
+
+7
+00:00:41,563 --> 00:00:50,200
+Clear gain over a generic metric; the rater count is not stated.
+
+8
+00:00:50,250 --> 00:00:56,542
+G_θ is the super-resolution model, d_φ the feature distance from the same backbone φ.
+
+9
+00:00:56,592 --> 00:01:04,825
+Scoring with the metric you optimised rewards the optimisation itself; use an independent d_ψ or human ratings.
+
+10
+00:01:04,875 --> 00:01:15,075
+Without n, the 72.8% agreement can't be given an interval (n = 30 is illustrative).
+
+11
+00:01:15,125 --> 00:01:30,950
+Read each claim, then ask: what evidence would I need to believe it? The next scenes check that evidence.
+
+12
+00:01:31,000 --> 00:01:50,888
+The super-resolution model is scored by the same TinyUSFM features used to train it; rater counts are missing.
+
+13
+00:01:50,938 --> 00:02:06,819
+If a model is trained to look good to a metric and then scored with the same metric, it will look good almost by construction.
+
+14
+00:02:06,869 --> 00:02:12,888
+An independent metric or human rating is needed.
+
+15
+00:02:12,938 --> 00:02:29,388
+Without the number of raters and an agreement statistic, the 72.8% figure cannot be given an interval.
+
+16
+00:02:29,438 --> 00:02:45,575
+A repeated term in an equation may be a typo, but it changes the formula as written.
+
+17
+00:02:45,625 --> 00:03:01,763
+Each fix answers one of the flaws: more trials and intervals for small samples, a matched baseline for a confounded comparison, a stated assumption for a missing condition.
+
+18
+00:03:01,813 --> 00:03:12,016
+For us: a learned coupling-quality score must be validated against an independent measure.
+
+19
+00:03:12,066 --> 00:03:21,700
+Candidate coupling-quality signal for the belief layer, after independent validation.
+

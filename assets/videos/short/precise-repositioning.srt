@@ -1,0 +1,32 @@
+1
+00:00:00,000 --> 00:00:08,638
+Resume a robotic scan accurately after the patient's arm moves.
+
+2
+00:00:08,688 --> 00:00:19,825
+The arm surface is re-registered, and the scan resumes from where it stopped.
+
+3
+00:00:19,875 --> 00:00:30,388
+Within the limit, but at 60–70% of it; p = 0.14 does not show the cases are equal.
+
+4
+00:00:30,438 --> 00:00:40,020
+T is the stop threshold, μ the typical Dice and σ its frame-to-frame spread, assuming a normal distribution.
+
+5
+00:00:40,070 --> 00:00:46,888
+If T > μ, the argument is positive and the probability is over 50% for any σ.
+
+6
+00:00:46,938 --> 00:01:06,200
+Static frames may trigger false stops; errors of 6–7 mm are compared to the probe width; p = 0.14 read as 'no difference'.
+
+7
+00:01:06,250 --> 00:01:16,784
+For us: loss-of-view recovery needs a measured false-alarm rate (our belief layer).
+
+8
+00:01:16,834 --> 00:01:25,200
+Loss-of-view handling for Project B; cite for motion compensation.
+

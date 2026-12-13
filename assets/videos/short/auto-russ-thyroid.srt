@@ -1,0 +1,36 @@
+1
+00:00:00,000 --> 00:00:08,950
+Show that robotic thyroid scanning is more repeatable than human operators.
+
+2
+00:00:09,000 --> 00:00:18,263
+Phantom scans, plus force-only tests on one healthy volunteer.
+
+3
+00:00:18,313 --> 00:00:27,575
+The robot is far more repeatable, but on identical phantoms with one benign lesion.
+
+4
+00:00:27,625 --> 00:00:33,345
+Spread relative to the mean; lower means more repeatable.
+
+5
+00:00:33,395 --> 00:00:36,888
+Robot 0.29 vs physicians 0.74–2.01.
+
+6
+00:00:36,938 --> 00:00:58,075
+Non-significance is not equivalence; one benign lesion; the robot repeats a fixed protocol on identical phantoms.
+
+7
+00:00:58,125 --> 00:00:59,134
+For us:
+
+8
+00:00:59,184 --> 00:01:08,971
+2.0 N PD force control is a realistic baseline for neck scanning.
+
+9
+00:01:09,021 --> 00:01:19,263
+Neck-scanning force level (2.0 N) for our central-line phantom work.
+

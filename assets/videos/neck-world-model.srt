@@ -1,0 +1,64 @@
+1
+00:00:00,000 --> 00:00:10,513
+Guide a probe to standard neck views by learning how images change when the probe moves.
+
+2
+00:00:10,563 --> 00:00:21,388
+Carotid, thyroid and random sweeps with synchronised 6-DoF probe poses, split by person.
+
+3
+00:00:21,438 --> 00:00:33,513
+A latent diffusion transformer predicts the future ultrasound image given the current one and a probe motion.
+
+4
+00:00:33,563 --> 00:00:45,638
+A goal-conditioned policy is trained by imitation, then refined with RL inside the frozen world model.
+
+5
+00:00:45,688 --> 00:00:58,388
+On real scans the policy reaches the goal planes 70% and 65% of the time; trial counts and CIs were not visible.
+
+6
+00:00:58,438 --> 00:01:07,700
+Prediction is weakest at short horizons (30% at 0.5 s), where the controller acts.
+
+7
+00:01:07,750 --> 00:01:17,108
+ρ is the correlation between two frames an elevational distance Δ apart, σ_e the beam's elevational width (Gaussian-beam model).
+
+8
+00:01:17,158 --> 00:01:26,075
+Moving up or down by the same amount gives the same correlation, so one frame pair cannot tell the direction (our Prop 2).
+
+9
+00:01:26,125 --> 00:01:32,886
+Move the probe by a known ±d around the unknown offset e and compare.
+
+10
+00:01:32,936 --> 00:01:42,263
+To first order in e the difference is proportional to −e, so its sign gives the direction of e.
+
+11
+00:01:42,313 --> 00:01:45,637
+c is the frame-to-frame correlation at rest.
+
+12
+00:01:45,687 --> 00:01:51,005
+The optimal dither trades signal (bigger d) against correlation noise.
+
+13
+00:01:51,055 --> 00:01:58,138
+In our speckle simulation the formula overestimates the optimum by 1.2–1.5×, which we report.
+
+14
+00:01:58,188 --> 00:02:18,700
+Experts identified the action from predicted images only 30% of the time at 0.5 s, exactly where control acts; there is no force or safety layer.
+
+15
+00:02:18,750 --> 00:02:36,122
+Prop 1 and 2: from a single frame, out-of-plane motion is sign-blind and unobservable at rest; a known dither or image history is needed.
+
+16
+00:02:36,172 --> 00:02:40,700
+Thm 4 adds the missing force shield.
+

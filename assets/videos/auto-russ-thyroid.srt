@@ -1,0 +1,92 @@
+1
+00:00:00,000 --> 00:00:08,950
+Show that robotic thyroid scanning is more repeatable than human operators.
+
+2
+00:00:09,000 --> 00:00:20,450
+A Franka Panda with a Robotiq F/T sensor holds 2.0 N with a PD controller.
+
+3
+00:00:20,500 --> 00:00:29,763
+Phantom scans, plus force-only tests on one healthy volunteer.
+
+4
+00:00:29,813 --> 00:00:39,700
+Coefficient of variation of 4,614 radiomics features, thyroid volume, classifier output.
+
+5
+00:00:39,750 --> 00:00:48,388
+Feature reproducibility 75.7% vs 73.4% (experts); classifier COV 0.29 vs 0.74–2.01.
+
+6
+00:00:48,438 --> 00:00:57,700
+The robot is far more repeatable, but on identical phantoms with one benign lesion.
+
+7
+00:00:57,750 --> 00:01:03,470
+Spread relative to the mean; lower means more repeatable.
+
+8
+00:01:03,520 --> 00:01:07,013
+Robot 0.29 vs physicians 0.74–2.01.
+
+9
+00:01:07,063 --> 00:01:14,406
+How much of the variation is real differences between subjects rather than repeat-to-repeat noise.
+
+10
+00:01:14,456 --> 00:01:19,763
+It's the standard agreement statistic, and the paper doesn't report it.
+
+11
+00:01:19,813 --> 00:01:25,204
+Δ̂ is the robot–CT difference and m an agreed margin.
+
+12
+00:01:25,254 --> 00:01:31,263
+A p-value of 0.285 for a difference test doesn't show this.
+
+13
+00:01:31,313 --> 00:01:45,575
+Read each claim, then ask: what evidence would I need to believe it? The next scenes check that evidence.
+
+14
+00:01:45,625 --> 00:02:06,763
+Non-significance is not equivalence; one benign lesion; the robot repeats a fixed protocol on identical phantoms.
+
+15
+00:02:06,813 --> 00:02:20,303
+Agreement between repeated measurements is usually reported with an intraclass correlation (ICC) and confidence intervals.
+
+16
+00:02:20,353 --> 00:02:26,075
+Without them, 'more consistent' is hard to quantify.
+
+17
+00:02:26,125 --> 00:02:36,375
+p = 0.285 means no difference was detected, not that the robot matches CT.
+
+18
+00:02:36,425 --> 00:02:45,700
+Showing agreement needs an equivalence test or Bland–Altman limits.
+
+19
+00:02:45,750 --> 00:03:01,888
+Inconsistent definitions of 'expert' make it unclear who was in each group.
+
+20
+00:03:01,938 --> 00:03:17,763
+Each fix answers one of the flaws: more trials and intervals for small samples, a matched baseline for a confounded comparison, a stated assumption for a missing condition.
+
+21
+00:03:17,813 --> 00:03:18,822
+For us:
+
+22
+00:03:18,872 --> 00:03:28,659
+2.0 N PD force control is a realistic baseline for neck scanning.
+
+23
+00:03:28,709 --> 00:03:38,950
+Neck-scanning force level (2.0 N) for our central-line phantom work.
+

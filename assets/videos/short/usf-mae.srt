@@ -1,0 +1,32 @@
+1
+00:00:00,000 --> 00:00:08,012
+Pretrain a general-purpose ultrasound image encoder without labels.
+
+2
+00:00:08,063 --> 00:00:16,700
+A ViT encoder learns to reconstruct masked patches, for 100 epochs.
+
+3
+00:00:16,750 --> 00:00:26,325
+Loses on one of three tasks, and the test datasets appear in its pretraining list.
+
+4
+00:00:26,375 --> 00:00:31,660
+f is the fraction of test images also seen in pretraining.
+
+5
+00:00:31,710 --> 00:00:39,388
+Seen images score higher, so the reported number overstates performance on new data.
+
+6
+00:00:39,438 --> 00:00:56,200
+BUS-BRA, MMOTU-2D and GIST514-DB are listed as pretraining sources, contradicting 'no downstream data used'.
+
+7
+00:00:56,250 --> 00:01:08,683
+For us: any encoder in P1 must be checked for overlap with our phantom data.
+
+8
+00:01:08,733 --> 00:01:17,388
+Candidate encoder for P1 only after an overlap check.
+

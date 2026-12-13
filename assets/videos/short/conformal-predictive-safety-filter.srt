@@ -1,0 +1,36 @@
+1
+00:00:00,000 --> 00:00:09,575
+Make a learned (RL) navigation policy safe around moving people using predicted paths.
+
+2
+00:00:09,625 --> 00:00:18,888
+A two-layer LSTM predicts each agent's trajectory 7 steps ahead.
+
+3
+00:00:18,938 --> 00:00:29,450
+Real reductions (−80% and −44%), but the abstract says −67% for ORCA, and there is one training run.
+
+4
+00:00:29,500 --> 00:00:36,178
+s_i are calibration errors (distance between predicted and true agent position), sorted.
+
+5
+00:00:36,228 --> 00:00:38,013
+R is one of the largest.
+
+6
+00:00:38,063 --> 00:00:46,575
+If the test error is exchangeable with the calibration errors, it falls below R with probability at least 1 − δ.
+
+7
+00:00:46,625 --> 00:01:08,575
+Agents react to the robot, so filtering shifts the distribution the radii were calibrated on; no seeds or variance, and one stated percentage does not match its table.
+
+8
+00:01:08,625 --> 00:01:17,452
+Online adaptive conformal updates do not need exchangeability, which is why Thm 4 uses them.
+
+9
+00:01:17,502 --> 00:01:30,575
+Same family as Thm 4, but for collision avoidance with an i.i.d. assumption; our ACI is online and assumption-free on the data sequence.
+

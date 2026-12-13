@@ -1,0 +1,72 @@
+1
+00:00:00,000 --> 00:00:09,575
+Teach a VLA when force matters, not just how much force there is.
+
+2
+00:00:09,625 --> 00:00:19,825
+Demonstration phases (free motion vs contact) are labelled offline from force and gripper state.
+
+3
+00:00:19,875 --> 00:00:31,013
+Learnable force query tokens let the vision-language model predict which phase it is in.
+
+4
+00:00:31,063 --> 00:00:41,888
+A signed admission score raises or lowers attention to tokenised 6-D wrench history.
+
+5
+00:00:41,938 --> 00:00:52,138
+Mean success 58.3% across six stages, about 21 points over the best baseline.
+
+6
+00:00:52,188 --> 00:01:01,450
+A large gain, but with 20 trials per cell and no force limits checked.
+
+7
+00:01:01,500 --> 00:01:14,513
+Around 60% success with 20 trials, the interval is about 40 points wide, so differences of a few points cannot be resolved per cell.
+
+8
+00:01:14,563 --> 00:01:25,700
+A large mean gain over six stages; the per-cell uncertainty still matters because failures cluster at contact onset and release.
+
+9
+00:01:25,750 --> 00:01:42,200
+Read each claim, then ask: what evidence would I need to believe it? The next scenes check that evidence.
+
+10
+00:01:42,250 --> 00:02:03,075
+Success rates only, with no variance, and failures cluster at contact onset and release, which is where force spikes happen.
+
+11
+00:02:03,125 --> 00:02:08,393
+Contact-rich tasks can damage objects or the robot.
+
+12
+00:02:08,443 --> 00:02:25,075
+A method that uses force as input but never checks force limits leaves the safety question open, especially at contact onset and release where failures cluster.
+
+13
+00:02:25,125 --> 00:02:36,810
+With 20 trials per cell and no intervals, differences of several points can be noise.
+
+14
+00:02:36,860 --> 00:02:46,888
+The 95% interval for a rate near 60% with n = 20 spans roughly 40 points.
+
+15
+00:02:46,938 --> 00:03:08,388
+If phase labels are made from force thresholds, the model is partly learning from force signals, so calling it vision-language grounding overstates what vision and language contribute.
+
+16
+00:03:08,438 --> 00:03:25,513
+Each fix answers one of the flaws: more trials and intervals for small samples, a matched baseline for a confounded comparison, a stated assumption for a missing condition.
+
+17
+00:03:25,563 --> 00:03:37,139
+This is the policy class Thm 4 is built for: keep the VLA, add a delay-aware force barrier underneath.
+
+18
+00:03:37,189 --> 00:03:47,513
+Uses UR F/T sensing, like our rig; demonstrates that contact-rich VLAs lack a safety layer.
+
