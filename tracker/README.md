@@ -89,3 +89,18 @@ Seeding is idempotent: new questions added to the repo appear after a restart an
 v1 has the dashboard (milestones, deadlines, theorem status), the daily log and the reading tracker. The seed deadlines come from `docs/07-venues-and-roadmap.md`; check them against the venue sites. Theorem statuses start as "open"; set them to where you really are.
 
 Possible next sections: a PDF library stored on the phone, quizzes and flashcards from the post-mortems, the paper explainers, and an experiment log that runs `stage0/` scripts.
+
+## v3: reading and research tools
+
+- **Reader** (`/reader.html?doc=<pdf>&paper=<id>`): the Library's *Read* button opens papers in a
+  built-in pdf.js reader (vendored in `static/vendor/pdfjs`, Apache-2.0). Select text to highlight
+  it in four colours, add a note, or turn it into a flashcard for Learn. Notes on a page, pinch to
+  zoom, dark pages, and it reopens at the page you stopped on. Highlights live in the `annotations`
+  table, so they are in exports, backups and Git sync of the data.
+- **Continue reading** on Today, with progress for the last three papers.
+- **Add & discover** (Library): add a paper from an arXiv id/link, a DOI or a PDF link (the PDF is
+  downloaded into `PHD_PDF_DIR/<topic>/`), or pick from the newest arXiv papers for your topics.
+  Papers without a free PDF get a *+ PDF* button to attach one you downloaded.
+- **My highlights** (Library): every highlight and note across papers, searchable, plus a
+  BibTeX export of the library at `/api/bibtex` (`?status=done` for read papers only).
+- **Focus timer** on Today: 25/50/90 minute sessions that are logged automatically.

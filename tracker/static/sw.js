@@ -1,7 +1,7 @@
 // Network-first service worker: keeps the page shell usable if the server is briefly unreachable.
 // Data (/api/) is never cached. Service workers only run on https:// or localhost.
-const CACHE = "phd-tracker-v2";
-const SHELL = ["/", "/style.css", "/app.js", "/md.js", "/icon.svg", "/manifest.webmanifest"];
+const CACHE = "phd-tracker-v3";
+const SHELL = ["/", "/style.css", "/app.js", "/md.js", "/icon.svg", "/manifest.webmanifest", "/reader.html", "/reader.js", "/reader.css"];
 self.addEventListener("install", (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL))));
 self.addEventListener("activate", (e) => e.waitUntil(
   caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k))))));

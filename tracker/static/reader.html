@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#14161a">
+<title>Reader</title>
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/vendor/pdfjs/pdf_viewer.css">
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/reader.css">
+</head>
+<body class="reader">
+<header class="rbar">
+  <a class="icon-btn" href="/#library" id="back" title="Back to the library" aria-label="Back">←</a>
+  <div class="rtitle"><b id="doc-title">Loading…</b><span class="muted" id="doc-sub"></span></div>
+  <div class="rtools">
+    <span class="pageno"><input id="page-in" type="number" min="1" value="1" aria-label="Page"> / <span id="page-count">–</span></span>
+    <button class="icon-btn" id="zoom-out" title="Zoom out" aria-label="Zoom out">−</button>
+    <button class="icon-btn" id="zoom-fit" title="Fit width" aria-label="Fit width">↔</button>
+    <button class="icon-btn" id="zoom-in" title="Zoom in" aria-label="Zoom in">+</button>
+    <button class="icon-btn" id="theme" title="Paper / dark pages" aria-label="Page colour">◐</button>
+    <button class="icon-btn" id="toggle-panel" title="Highlights and notes" aria-label="Highlights and notes">✎<span id="ann-count"></span></button>
+  </div>
+</header>
+
+<div class="rwrap">
+  <div id="viewer" tabindex="0"></div>
+  <aside id="panel" hidden>
+    <div class="panel-head">
+      <b>Highlights &amp; notes</b>
+      <div class="row">
+        <button class="small ghost" id="add-page-note">+ Note on this page</button>
+        <button class="small ghost" id="export-md" title="Copy all as Markdown">Copy all</button>
+      </div>
+      <textarea id="paper-notes" rows="3" placeholder="Your notes on this paper (same as in the Library)"></textarea>
+    </div>
+    <div id="ann-list"></div>
+  </aside>
+</div>
+
+<!-- floating toolbar for a text selection -->
+<div id="sel-bar" hidden>
+  <button data-color="yellow" class="sw yellow" title="Highlight yellow"></button>
+  <button data-color="green" class="sw green" title="Highlight green"></button>
+  <button data-color="blue" class="sw blue" title="Highlight blue"></button>
+  <button data-color="pink" class="sw pink" title="Highlight pink"></button>
+  <button data-act="note">Note</button>
+  <button data-act="card">Card</button>
+  <button data-act="copy">Copy</button>
+</div>
+
+<dialog id="note-dlg">
+  <form method="dialog">
+    <b id="note-dlg-title">Note</b>
+    <blockquote id="note-quote"></blockquote>
+    <textarea id="note-text" rows="5" placeholder="Your thought, question or connection to the thesis"></textarea>
+    <div class="row"><button value="ok">Save</button><button value="cancel" class="ghost">Cancel</button></div>
+  </form>
+</dialog>
+
+<dialog id="card-dlg">
+  <form method="dialog">
+    <b>New flashcard</b>
+    <textarea id="card-front" rows="3" placeholder="Question"></textarea>
+    <textarea id="card-back" rows="4" placeholder="Answer"></textarea>
+    <div class="row"><button value="ok">Add card</button><button value="cancel" class="ghost">Cancel</button></div>
+  </form>
+</dialog>
+
+<div id="toast" role="status"></div>
+<script type="module" src="/reader.js"></script>
+</body>
+</html>

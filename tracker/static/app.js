@@ -1,4 +1,5 @@
 "use strict";
+if (navigator.userAgent.includes("PhDOS")) document.documentElement.classList.add("phdos");
 
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -85,6 +86,9 @@ async function loadToday() {
   const total = (r["to-read"] || 0) + (r.reading || 0) + (r.done || 0);
   const next = d.deadlines.find((x) => !x.done && daysUntil(x.due) >= 0);
   const L = d.learn;
+  const hr = new Date().getHours();
+  $("#greet").innerHTML = `<b>${hr < 5 ? "Working late" : hr < 12 ? "Good morning" : hr < 17 ? "Good afternoon" : "Good evening"}</b>
+    <span class="muted">${new Date().toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" })}</span>`;
   $("#stats").innerHTML = [
     [`${d.streak}`, "day streak"],
     [`${(d.week_minutes / 60).toFixed(1)} h`, "logged, last 7 days"],
@@ -94,13 +98,21 @@ async function loadToday() {
   ].map(([b, s]) => `<div class="stat"><b>${b}</b><span>${s}</span></div>`).join("");
 
   const p = d.next_paper;
+  const cont = (d.continue || []).map((c) => {
+    const name = c.title || c.doc.split("/").pop().replace(/\.pdf$/i, "").replace(/^\d{4}_/, "").replace(/_/g, " ");
+    const pct = c.pages ? Math.round((100 * c.page) / c.pages) : 0;
+    return `<a class="card continue" href="${readerUrl(c.doc, c.paper_id)}">
+      <b>${esc(name)}</b><span class="muted">Page ${c.page}${c.pages ? ` of ${c.pages}` : ""}${c.notes ? ` · ${c.notes} highlights` : ""}</span>
+      <div class="bar"><i style="width:${pct}%"></i></div></a>`;
+  }).join("");
+  $("#continue").innerHTML = cont ? `<h2>Continue reading</h2><div class="continue-row">${cont}</div>` : "";
   $("#plan").innerHTML = `
     <ol class="plan-list">
       <li><a href="#learn">Review ${L.due + L.new ? `<b>${L.due + L.new}</b> cards` : "cards"}</a>
         <span class="muted">${L.due} due, ${L.new} new · ${L.reviewed_today} done today</span></li>
       ${p ? `<li>${p.status === "reading" ? "Keep reading" : "Start"}: <b>${esc(p.title)}</b>
         <span class="muted">${esc(p.why || "")}</span>
-        <div class="row"><a href="#library" class="small-link">Open in library</a></div></li>` : ""}
+        <div class="row">${p.pdf ? `<a href="${readerUrl(p.pdf, p.id)}" class="small-link">Read it now</a>` : `<a href="#library" class="small-link">Open in library</a>`}</div></li>` : ""}
       <li>Explain one idea in your own words <a href="#learn" data-sub="explain" class="small-link">Explain it</a></li>
       <li>Write what you did in the log below</li>
     </ol>`;
@@ -233,8 +245,12 @@ function renderLibrary() {
   searchDocs(q, kind);
 }
 
+function readerUrl(pdf, id) {
+  return `/reader.html?doc=${encodeURIComponent(pdf)}${id ? `&paper=${id}` : ""}`;
+}
+
 function libItem(x) {
-  const pdf = x.pdf ? `<a class="btn small" href="/pdf/${x.pdf.split("/").map(encodeURIComponent).join("/")}" target="_blank" rel="noopener">PDF</a>` : "";
+  const pdf = x.pdf ? `<a class="btn small" href="${readerUrl(x.pdf, x.kind === "book" ? null : x.id)}">Read</a>` : "";
   if (x.kind === "doc") return `<div class="card lib doc"><span class="kind">doc</span>
       <a href="#" data-doc="${esc(x.path)}"><b>${esc(x.title)}</b></a> <span class="muted">${esc(x.path)}</span></div>`;
   if (x.kind === "book") return `<div class="card lib book"><span class="kind">book</span>
@@ -246,6 +262,7 @@ function libItem(x) {
       <div class="top"><h3>${esc(x.title)}</h3>
         <div class="row nowrap">${pdf}
           ${x.url ? `<a class="btn small ghost" href="${esc(x.url)}" target="_blank" rel="noopener">Web</a>` : ""}
+          ${x.pdf ? "" : `<button class="small ghost" data-attach="${x.id}" title="Attach a PDF you have">+ PDF</button>`}
           <select aria-label="Status">${["to-read", "reading", "done"].map((s) => `<option ${s === x.status ? "selected" : ""}>${s}</option>`).join("")}</select></div></div>
       <div class="sub">${esc(x.priority)} · ${esc(x.authors || "")} ${esc(x.year)} · ${esc(x.venue)}</div>
       <p class="why">${esc(x.why)}</p>
@@ -284,6 +301,183 @@ const saveNote = debounce(async (el) => {
 });
 $("#lib-list").addEventListener("input", (e) => { if (e.target.tagName === "TEXTAREA") saveNote(e.target); });
 ["#lib-search", "#lib-kind", "#lib-status", "#lib-folder", "#lib-pdf"].forEach((s) => $(s).addEventListener("input", renderLibrary));
+
+// --- library sub-tabs: papers / add & discover / highlights
+let libSub = "papers";
+function showLibSub(sub) {
+  libSub = sub;
+  $$("#lib-tabs button").forEach((b) => b.classList.toggle("on", b.dataset.lsub === sub));
+  $$("#view-library .lsub").forEach((d) => (d.hidden = d.id !== `lsub-${sub}`));
+  if (sub === "add") loadDiscover().catch((e) => { $("#disc-info").textContent = e.message; });
+  if (sub === "highlights") loadHighlights().catch((e) => toast(e.message));
+}
+$("#lib-tabs").onclick = (e) => { const b = e.target.closest("button"); if (b) showLibSub(b.dataset.lsub); };
+
+function fillAddFolders() {
+  const sel = $("#add-folder");
+  if (sel.options.length > 1 || !lib) return;
+  const folders = [...new Set(lib.papers.map((p) => p.folder).filter(Boolean))].filter((f) => f !== "99-inbox");
+  sel.insertAdjacentHTML("beforeend", folders.map((f) => `<option value="${esc(f)}">${esc(topicName(f))}</option>`).join(""));
+}
+
+function addedMsg(r) {
+  const read = r.pdf ? ` <a class="btn small" href="${readerUrl(r.pdf, r.id)}">Read now</a>` : "";
+  return `<div class="card ok-msg">${r.existed ? "Already in your library" : "Added"}: <b>${esc(r.title)}</b>${read}
+    ${r.note ? `<div class="muted">${esc(r.note)} You can attach a PDF to it from the Papers list.</div>` : ""}</div>`;
+}
+
+$("#add-form").onsubmit = async (e) => {
+  e.preventDefault();
+  const f = e.target, btn = f.querySelector("button");
+  btn.disabled = true;
+  $("#add-result").innerHTML = `<p class="muted">Looking it up and downloading…</p>`;
+  try {
+    const r = await api("/api/papers/add", { ref: f.ref.value, folder: f.folder.value });
+    $("#add-result").innerHTML = addedMsg(r);
+    f.ref.value = "";
+    lib = null;
+  } catch (err) {
+    $("#add-result").innerHTML = `<p class="bad">${esc(err.message)}</p>`;
+  } finally { btn.disabled = false; }
+};
+
+let disc = null;
+async function loadDiscover(q) {
+  if (!lib) lib = await api("/api/library");
+  fillAddFolders();
+  if (disc && !q) return;
+  $("#disc-info").textContent = "Checking arXiv…";
+  disc = await api(`/api/discover${q ? `?q=${encodeURIComponent(q)}` : ""}`);
+  $("#disc-form").q.value = disc.query;
+  $("#disc-info").textContent = `Newest papers matching: ${disc.query}`;
+  $("#disc-list").innerHTML = disc.papers.map((p, i) => `
+    <div class="disc">
+      <div class="top"><b>${esc(p.title)}</b>
+        <div class="row nowrap">${p.in_library ? `<span class="muted">in library</span>`
+          : `<button class="small" data-add="${i}">Add</button>`}
+          <a class="btn small ghost" href="${esc(p.url)}" target="_blank" rel="noopener">arXiv</a></div></div>
+      <div class="sub">${esc(p.authors.split(", ").slice(0, 4).join(", "))}${p.authors.split(", ").length > 4 ? " et al." : ""} · ${esc(p.published)}</div>
+      <details><summary class="muted">Abstract</summary><p>${esc(p.abstract)}</p></details>
+    </div>`).join("") || `<p class="muted">Nothing new.</p>`;
+}
+$("#disc-edit").onclick = () => { $("#disc-form").hidden = !$("#disc-form").hidden; };
+$("#disc-form").onsubmit = async (e) => {
+  e.preventDefault();
+  await api("/api/discover/settings", { query: e.target.q.value });
+  $("#disc-form").hidden = true;
+  loadDiscover(e.target.q.value).catch((err) => toast(err.message));
+};
+$("#disc-list").addEventListener("click", async (e) => {
+  const b = e.target.closest("[data-add]");
+  if (!b) return;
+  const p = disc.papers[+b.dataset.add];
+  b.disabled = true;
+  b.textContent = "Adding…";
+  try {
+    const r = await api("/api/papers/add", { meta: p, folder: $("#add-folder").value });
+    p.in_library = true;
+    b.outerHTML = r.pdf ? `<a class="btn small" href="${readerUrl(r.pdf, r.id)}">Read</a>` : `<span class="muted">added</span>`;
+    lib = null;
+    toast("Added to your library");
+  } catch (err) { b.disabled = false; b.textContent = "Add"; toast(err.message); }
+});
+
+let hls = [];
+async function loadHighlights() {
+  hls = await api("/api/annotations?limit=1000");
+  renderHighlights();
+}
+function renderHighlights() {
+  const q = $("#hl-search").value.trim().toLowerCase();
+  const items = hls.filter((a) => !q || `${a.text} ${a.note} ${a.paper_title || a.doc}`.toLowerCase().includes(q));
+  const byDoc = new Map();
+  for (const a of items) {
+    if (!byDoc.has(a.doc)) byDoc.set(a.doc, []);
+    byDoc.get(a.doc).push(a);
+  }
+  $("#hl-list").innerHTML = [...byDoc].map(([doc, list]) => {
+    const title = list[0].paper_title || doc.split("/").pop().replace(/\.pdf$/i, "").replace(/_/g, " ");
+    return `<div class="card hl-group"><h3><a href="${readerUrl(doc, list[0].paper_id)}">${esc(title)}</a></h3>
+      ${list.sort((x, y) => x.page - y.page).map((a) => `
+        <div class="hl-item ${esc(a.color)}">
+          ${a.text ? `<q>${esc(a.text)}</q>` : ""}
+          ${a.note ? `<p>${nl2br(a.note)}</p>` : ""}
+          <a class="muted" href="${readerUrl(doc, a.paper_id)}#p${a.page}">p. ${a.page}</a></div>`).join("")}</div>`;
+  }).join("") || `<p class="muted">${hls.length ? "Nothing matches." : "No highlights yet. Open a paper with Read and select some text."}</p>`;
+}
+$("#hl-search").addEventListener("input", debounce(renderHighlights, 200));
+
+// attach a PDF to a paper that has none (e.g. from a publisher you downloaded it from)
+$("#lib-list").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-attach]");
+  if (!b) return;
+  const inp = document.createElement("input");
+  inp.type = "file";
+  inp.accept = "application/pdf,.pdf";
+  inp.onchange = async () => {
+    const file = inp.files[0];
+    if (!file) return;
+    toast("Uploading…");
+    const r = await fetch(`/api/papers/pdf?id=${b.dataset.attach}`, { method: "POST", body: file,
+      headers: { "Content-Type": "application/pdf" } });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) return toast(d.error || "Upload failed");
+    toast("PDF attached");
+    lib = await api("/api/library");
+    renderLibrary();
+  };
+  inp.click();
+});
+
+// ================================================================== FOCUS TIMER
+const focus = { mins: +(localStorage.getItem("focus.mins") || 25), end: +(localStorage.getItem("focus.end") || 0), timer: null };
+function fmtClock(s) { s = Math.max(0, Math.round(s)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; }
+function focusTick() {
+  const left = (focus.end - Date.now()) / 1000;
+  $("#focus-time").textContent = fmtClock(focus.end ? left : focus.mins * 60);
+  if (focus.end && left <= 0) focusFinish(focus.mins);
+}
+function focusUI() {
+  const on = !!focus.end;
+  $("#focus-go").hidden = on;
+  $("#focus-stop").hidden = !on;
+  $("#focus").classList.toggle("running", on);
+  $$("#focus-presets button").forEach((b) => b.classList.toggle("on", +b.dataset.min === focus.mins));
+  clearInterval(focus.timer);
+  if (on) focus.timer = setInterval(focusTick, 1000);
+  focusTick();
+}
+async function focusFinish(minutes) {
+  const tag = $("#focus-tag").value;
+  focus.end = 0;
+  localStorage.removeItem("focus.end");
+  focusUI();
+  if (minutes >= 5) {
+    await api("/api/log", { text: `Focus session (${tag})`, day: todayISO(), minutes, tag }).catch(() => {});
+    if (loaded.today) loadLog();
+  }
+  toast(minutes >= 5 ? `Nice: ${minutes} min of ${tag} logged` : "Stopped");
+  try { navigator.vibrate?.([300, 150, 300]); } catch { /* not supported */ }
+}
+$("#focus-presets").onclick = (e) => {
+  const b = e.target.closest("[data-min]");
+  if (!b || focus.end) return;
+  focus.mins = +b.dataset.min;
+  localStorage.setItem("focus.mins", focus.mins);
+  focusUI();
+};
+$("#focus-go").onclick = () => {
+  focus.end = Date.now() + focus.mins * 60000;
+  localStorage.setItem("focus.end", focus.end);
+  localStorage.setItem("focus.tag", $("#focus-tag").value);
+  focusUI();
+};
+$("#focus-stop").onclick = () => {
+  const done = Math.round((focus.mins * 60000 - (focus.end - Date.now())) / 60000);
+  focusFinish(done);
+};
+$("#focus-tag").value = localStorage.getItem("focus.tag") || "reading";
+focusUI();
 
 // ================================================================== LEARN
 let pendingSub = null;

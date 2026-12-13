@@ -42,6 +42,7 @@ from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlparse
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import inbox
 import learn  # noqa: E402  (tracker/learn.py)
 
 HERE = Path(__file__).resolve().parent
@@ -55,6 +56,9 @@ GH_REPO = os.environ.get("PHD_REPO", "Shivaraj171-tech/Research_101")
 TEXTBOOKS_CSV = REPO_ROOT / "library" / "textbooks.csv"
 PDF_DIR = Path(os.environ.get("PHD_PDF_DIR", REPO_ROOT / "library" / "pdfs")).expanduser()
 RUNNER = os.environ.get("PHD_RUNNER", "")
+DEFAULT_DISCOVER = ("control barrier function, conformal prediction, robotic ultrasound, vascular access, "
+                    "contact-rich manipulation, safe reinforcement learning, vision-language-action, "
+                    "world model, active sensing")
 DOCS_DIR = REPO_ROOT / "docs"
 # Repo folders the page may read files from (docs, explainer pages and their assets, sim plots).
 REPO_FILES = ("docs", "explainers", "assets", "sim/results", "stage0", "library", "paper")
@@ -97,6 +101,29 @@ CREATE TABLE IF NOT EXISTS theorems (
 );
 
 CREATE TABLE IF NOT EXISTS kv (k TEXT PRIMARY KEY, v TEXT NOT NULL);
+
+CREATE TABLE IF NOT EXISTS annotations (
+    id INTEGER PRIMARY KEY,
+    doc TEXT NOT NULL,                       -- PDF path relative to PHD_PDF_DIR
+    paper_id INTEGER,
+    page INTEGER NOT NULL,                   -- 1-based
+    kind TEXT NOT NULL DEFAULT 'highlight',  -- highlight | note
+    color TEXT NOT NULL DEFAULT 'yellow',
+    text TEXT NOT NULL DEFAULT '',           -- the highlighted words
+    note TEXT NOT NULL DEFAULT '',           -- your comment
+    rects TEXT NOT NULL DEFAULT '[]',        -- JSON [[x,y,w,h], ...] as fractions of the page
+    created TEXT NOT NULL,
+    updated TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS annotations_doc ON annotations(doc, page);
+
+CREATE TABLE IF NOT EXISTS reading_pos (
+    doc TEXT PRIMARY KEY,
+    paper_id INTEGER,
+    page INTEGER NOT NULL,
+    pages INTEGER NOT NULL DEFAULT 0,
+    updated TEXT NOT NULL
+);
 
 CREATE TABLE IF NOT EXISTS runs (
     id INTEGER PRIMARY KEY,
@@ -283,6 +310,14 @@ def pdf_for(folder: str, title: str, year: str, pdfs_by_key: dict) -> str | None
     return None
 
 
+def with_pdf(paper: dict | None) -> dict | None:
+    """Add the local PDF path (if downloaded) to a papers row."""
+    if paper:
+        by_key = {p["path"][:-4].lower(): p["path"] for p in local_pdfs()}
+        paper["pdf"] = pdf_for(paper.get("folder") or "", paper["title"], paper.get("year") or "", by_key)
+    return paper
+
+
 def textbooks() -> list[dict]:
     if not TEXTBOOKS_CSV.exists():
         return []
@@ -417,13 +452,14 @@ class Handler(BaseHTTPRequestHandler):
             return
         ctype = {
             ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8",
-            ".css": "text/css; charset=utf-8", ".svg": "image/svg+xml",
-            ".webmanifest": "application/manifest+json", ".png": "image/png",
+            ".mjs": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8",
+            ".svg": "image/svg+xml", ".webmanifest": "application/manifest+json",
+            ".png": "image/png", ".wasm": "application/wasm",
         }.get(path.suffix, "application/octet-stream")
         body = path.read_bytes()
         self.send_response(HTTPStatus.OK)
         self.send_header("Content-Type", ctype)
-        self.send_header("Cache-Control", "no-cache")
+        self.send_header("Cache-Control", "max-age=86400" if "/vendor/" in path.as_posix() else "no-cache")
         self.send_header("Content-Length", str(len(body)))
         self.end_headers()
         self.wfile.write(body)
@@ -460,6 +496,11 @@ class Handler(BaseHTTPRequestHandler):
         if not u.path.startswith("/api/"):
             return self.serve_static(u.path)
         q = {k: v[0] for k, v in parse_qs(u.query).items()}
+        if u.path == "/api/discover":  # network call: keep it outside the database lock
+            try:
+                return self.discover(q)
+            except Exception as e:  # noqa: BLE001
+                return self.send_json({"error": f"arXiv: {e}"}, HTTPStatus.BAD_GATEWAY)
         with _db_lock:
             try:
                 self.route_get(u.path, q)
@@ -474,6 +515,18 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send_json({"id": run_script(self.con, b["script"], b.get("args", ""))})
             except (ValueError, KeyError) as e:
                 return self.send_json({"error": str(e)}, HTTPStatus.BAD_REQUEST)
+        if u.path == "/api/papers/pdf":  # raw PDF upload for a paper without one
+            try:
+                return self.upload_pdf(int(parse_qs(u.query)["id"][0]))
+            except (ValueError, KeyError) as e:
+                return self.send_json({"error": str(e)}, HTTPStatus.BAD_REQUEST)
+        if u.path == "/api/papers/add":  # network call: look up and download first
+            try:
+                return self.add_paper(self.read_json())
+            except (ValueError, KeyError) as e:
+                return self.send_json({"error": str(e)}, HTTPStatus.BAD_REQUEST)
+            except Exception as e:  # noqa: BLE001
+                return self.send_json({"error": str(e)}, HTTPStatus.BAD_GATEWAY)
         with _db_lock:
             try:
                 self.route_post(u.path, self.read_json())
@@ -483,6 +536,65 @@ class Handler(BaseHTTPRequestHandler):
                 self.send_json({"error": f"GitHub: {e}"}, HTTPStatus.BAD_GATEWAY)
             except Exception as e:  # noqa: BLE001
                 self.send_json({"error": str(e)}, HTTPStatus.INTERNAL_SERVER_ERROR)
+
+    def discover(self, q):
+        with _db_lock:
+            saved = self.con.execute("SELECT v FROM kv WHERE k='discover_query'").fetchone()
+            have = {r[0].lower() for r in self.con.execute("SELECT title FROM papers")}
+        query = q.get("q") or (saved[0] if saved else DEFAULT_DISCOVER)
+        hits = inbox.search_arxiv(query, min(int(q.get("n", 25)), 60))
+        for h in hits:
+            h["in_library"] = h["title"].lower() in have
+        return self.send_json({"query": query, "papers": hits})
+
+    def upload_pdf(self, pid: int):
+        n = int(self.headers.get("Content-Length") or 0)
+        if not 0 < n <= 200 * 1024 * 1024:
+            raise ValueError("PDF missing or over 200 MB")
+        data = self.rfile.read(n)
+        if not data.startswith(b"%PDF"):
+            raise ValueError("That file is not a PDF")
+        with _db_lock:
+            row = self.con.execute("SELECT folder, title, year FROM papers WHERE id=?", (pid,)).fetchone()
+        if not row:
+            raise ValueError("No such paper")
+        folder = re.sub(r"[^A-Za-z0-9_-]", "", row[0] or "") or "99-inbox"
+        dest = PDF_DIR / folder / f"{row[2] or 'nd'}_{safe_name(row[1])}.pdf"
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_bytes(data)
+        return self.send_json({"pdf": dest.relative_to(PDF_DIR).as_posix()})
+
+    def add_paper(self, b):
+        meta = b.get("meta") or inbox.lookup(str(b.get("ref", "")))
+        title = meta.get("title", "").strip()
+        if not title:
+            raise ValueError("No title found")
+        folder = re.sub(r"[^A-Za-z0-9_-]", "", b.get("folder") or "") or "99-inbox"
+        dest = PDF_DIR / folder / f"{meta.get('year') or 'nd'}_{safe_name(title)}.pdf"
+        got_pdf = dest.exists()
+        note = ""
+        if not got_pdf and meta.get("pdf_url"):
+            try:
+                got_pdf = inbox.download_pdf(meta["pdf_url"], dest)
+                if not got_pdf:
+                    note = "The link didn't give a PDF (maybe behind a paywall)."
+            except Exception as e:  # noqa: BLE001
+                note = f"PDF download failed: {e}"
+        with _db_lock:
+            row = self.con.execute("SELECT id FROM papers WHERE lower(title)=lower(?)", (title,)).fetchone()
+            if row:
+                pid, existed = row[0], True
+            else:
+                existed = False
+                pid = self.con.execute(
+                    "INSERT INTO papers(folder, priority, title, authors, year, venue, url, identifier, tag, why,"
+                    " status, notes, updated) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                    (folder, str(b.get("priority", "")), title, meta.get("authors", ""), meta.get("year", ""),
+                     meta.get("venue", ""), meta.get("url", ""), meta.get("identifier", ""), "added",
+                     str(b.get("why") or meta.get("abstract", "")[:400]), "to-read", "", now())).lastrowid
+                self.con.commit()
+        pdf = dest.relative_to(PDF_DIR).as_posix() if got_pdf else None
+        return self.send_json({"id": pid, "title": title, "existed": existed, "pdf": pdf, "note": note})
 
     def route_get(self, path, q):
         if path == "/api/dashboard":
@@ -509,11 +621,17 @@ class Handler(BaseHTTPRequestHandler):
                 ).fetchone()[0],
                 "streak": streak,
                 "learn": learn.stats(self.con),
-                "next_paper": (self.rows(
-                    "SELECT id, title, url, status, why FROM papers WHERE status='reading'"
+                "continue": self.rows(
+                    "SELECT r.doc, r.paper_id, r.page, r.pages, r.updated, p.title,"
+                    " (SELECT count(*) FROM annotations a WHERE a.doc=r.doc) AS notes"
+                    " FROM reading_pos r LEFT JOIN papers p ON p.id=r.paper_id"
+                    " ORDER BY r.updated DESC LIMIT 3"),
+                "annotations_total": self.con.execute("SELECT count(*) FROM annotations").fetchone()[0],
+                "next_paper": with_pdf((self.rows(
+                    "SELECT id, title, url, status, why, folder, year FROM papers WHERE status='reading'"
                     " ORDER BY updated DESC LIMIT 1") or self.rows(
-                    "SELECT id, title, url, status, why FROM papers WHERE status='to-read'"
-                    " ORDER BY length(priority) DESC, folder, id LIMIT 1") or [None])[0],
+                    "SELECT id, title, url, status, why, folder, year FROM papers WHERE status='to-read'"
+                    " ORDER BY length(priority) DESC, folder, id LIMIT 1") or [None])[0]),
             })
         if path == "/api/log":
             limit = min(int(q.get("limit", 200)), 2000)
@@ -570,10 +688,37 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/run":
             r = self.con.execute("SELECT * FROM runs WHERE id=?", (int(q["id"]),)).fetchone()
             return self.send_json(dict(r) if r else {})
+        if path == "/api/annotations":
+            if q.get("doc"):
+                rows = self.rows("SELECT * FROM annotations WHERE doc=? ORDER BY page, id", (q["doc"],))
+            else:  # everything, newest first, with the paper title
+                rows = self.rows(
+                    "SELECT a.*, p.title AS paper_title FROM annotations a LEFT JOIN papers p ON p.id=a.paper_id"
+                    " ORDER BY a.updated DESC LIMIT ?", (min(int(q.get("limit", 300)), 2000),))
+            for r in rows:
+                r["rects"] = json.loads(r["rects"] or "[]")
+            return self.send_json(rows)
+        if path == "/api/readpos":
+            if q.get("doc"):
+                r = self.con.execute("SELECT * FROM reading_pos WHERE doc=?", (q["doc"],)).fetchone()
+                return self.send_json(dict(r) if r else {})
+            return self.send_json(self.rows("SELECT * FROM reading_pos ORDER BY updated DESC LIMIT 20"))
+        if path == "/api/bibtex":
+            st = q.get("status")
+            rows = self.rows("SELECT * FROM papers" + (" WHERE status=?" if st else "") + " ORDER BY year, title",
+                             (st,) if st else ())
+            body = inbox.bibtex(rows).encode()
+            self.send_response(HTTPStatus.OK)
+            self.send_header("Content-Type", "text/plain; charset=utf-8")
+            self.send_header("Content-Disposition", 'inline; filename="library.bib"')
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+            return None
         if path == "/api/export":
             out = {t: self.rows(f"SELECT * FROM {t}")
                    for t in ("log", "papers", "deadlines", "theorems", "cards", "reviews",
-                             "explanations", "runs")}
+                             "explanations", "runs", "annotations", "reading_pos")}
             out["exported"] = now()
             return self.send_json(out)
         self.send_json({"error": "not found"}, HTTPStatus.NOT_FOUND)
@@ -638,6 +783,40 @@ class Handler(BaseHTTPRequestHandler):
                 raise ValueError("name is empty")
             c.execute("INSERT OR IGNORE INTO theorems(name, status, note, updated) VALUES (?,?,?,?)",
                       (name, "open", "", now()))
+            c.commit()
+            return self.send_json({"ok": True})
+        if path == "/api/annotations":
+            color = str(b.get("color", "yellow"))[:20]
+            if b.get("id"):
+                c.execute("UPDATE annotations SET note=COALESCE(?, note), color=?, updated=? WHERE id=?",
+                          (b.get("note"), color, now(), int(b["id"])))
+                c.commit()
+                return self.send_json({"id": int(b["id"])})
+            doc = str(b["doc"])
+            pid = b.get("paper_id")
+            cur = c.execute(
+                "INSERT INTO annotations(doc, paper_id, page, kind, color, text, note, rects, created, updated)"
+                " VALUES (?,?,?,?,?,?,?,?,?,?)",
+                (doc, int(pid) if pid else None, int(b["page"]), str(b.get("kind", "highlight")),
+                 color, str(b.get("text", ""))[:5000], str(b.get("note", "")),
+                 json.dumps(b.get("rects", [])), now(), now()))
+            c.commit()
+            return self.send_json({"id": cur.lastrowid})
+        if path == "/api/discover/settings":
+            c.execute("INSERT OR REPLACE INTO kv(k, v) VALUES ('discover_query', ?)", (str(b["query"])[:500],))
+            c.commit()
+            return self.send_json({"ok": True})
+        if path == "/api/annotations/delete":
+            c.execute("DELETE FROM annotations WHERE id=?", (int(b["id"]),))
+            c.commit()
+            return self.send_json({"ok": True})
+        if path == "/api/readpos":
+            pid = b.get("paper_id")
+            c.execute("INSERT OR REPLACE INTO reading_pos(doc, paper_id, page, pages, updated) VALUES (?,?,?,?,?)",
+                      (str(b["doc"]), int(pid) if pid else None, int(b["page"]), int(b.get("pages", 0)), now()))
+            if pid:  # opening a paper marks it as being read
+                c.execute("UPDATE papers SET status='reading', updated=? WHERE id=? AND status='to-read'",
+                          (now(), int(pid)))
             c.commit()
             return self.send_json({"ok": True})
         if path == "/api/learn/review":

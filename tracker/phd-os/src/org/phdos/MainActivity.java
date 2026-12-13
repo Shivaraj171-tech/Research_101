@@ -13,6 +13,8 @@ import android.os.Handler;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
+import android.webkit.ValueCallback;
+import android.webkit.WebChromeClient;
 import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
@@ -54,6 +56,16 @@ public class MainActivity extends Activity {
     };
 
     WebView web;
+    ValueCallback<Uri[]> fileCb;
+    static final int PICK_FILE = 7;
+
+    @Override protected void onActivityResult(int req, int res, Intent data) {
+        super.onActivityResult(req, res, data);
+        if (req == PICK_FILE && fileCb != null) {
+            fileCb.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(res, data));
+            fileCb = null;
+        }
+    }
     final Handler handler = new Handler();
     boolean failed = false;
     int retries = 0;
@@ -75,7 +87,18 @@ public class MainActivity extends Activity {
         s.setBuiltInZoomControls(true);
         s.setDisplayZoomControls(false);
         web.setBackgroundColor(Color.parseColor("#14161A"));
+        s.setUserAgentString(s.getUserAgentString() + " PhDOS/1.4");
         web.setWebViewClient(new Client());
+        web.setWebChromeClient(new WebChromeClient() {
+            // lets the platform's "+ PDF" button pick a file from the tablet
+            @Override public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb, FileChooserParams params) {
+                if (fileCb != null) fileCb.onReceiveValue(null);
+                fileCb = cb;
+                try { startActivityForResult(params.createIntent(), PICK_FILE); }
+                catch (ActivityNotFoundException e) { fileCb = null; return false; }
+                return true;
+            }
+        });
         web.setDownloadListener((url, ua, cd, mime, len) -> openExternal(url));
         root.addView(web, new FrameLayout.LayoutParams(-1, -1));
 
