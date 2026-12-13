@@ -9,7 +9,7 @@ export PHD_PDF_DIR="${PHD_PDF_DIR:-$HOME/storage/shared/PhD-papers}"
 # numpy/scipy/matplotlib live in the Debian (proot-distro) install, so run the stage0/ and sim/ scripts there.
 PD="$PREFIX/var/lib/proot-distro"
 if command -v proot-distro >/dev/null 2>&1 && { [ -d "$PD/installed-rootfs/debian" ] || [ -d "$PD/containers/debian" ]; }; then
-  export PHD_RUNNER="${PHD_RUNNER:-proot-distro login debian --bind {repo}:{repo} -- sh -c 'cd {repo} && python3 {script}'}"
+  [ -n "$PHD_RUNNER" ] || export PHD_RUNNER="proot-distro login debian --bind {repo}:{repo} -- sh -c 'cd {repo} && python3 {script}'"
 fi
 cd "$REPO" || exit 1
 # Restart the server if it ever exits.
