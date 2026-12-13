@@ -1,0 +1,179 @@
+package org.phdos;
+
+import android.app.Activity;
+import android.app.AlertDialog;
+import android.content.ActivityNotFoundException;
+import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.content.pm.ResolveInfo;
+import android.graphics.Color;
+import android.net.Uri;
+import android.os.Bundle;
+import android.os.Handler;
+import android.view.Gravity;
+import android.view.View;
+import android.view.ViewGroup;
+import android.webkit.WebResourceError;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+import android.widget.Button;
+import android.widget.FrameLayout;
+import android.widget.Toast;
+import java.io.File;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
+/**
+ * PhD OS: a home screen that is the study platform (served by Termux on localhost:8765),
+ * plus a small menu with the few apps a study tablet needs.
+ */
+public class MainActivity extends Activity {
+    static final String HOME = "http://localhost:8765/";
+    static final String[][] APPS = {
+        {"Termux (Linux, type 'desktop')", "com.termux"},
+        {"Linux desktop display", "com.termux.x11"},
+        {"Files", "com.google.android.documentsui"},
+        {"Files by Google", "com.google.android.apps.nbu.files"},
+        {"PDF reader", "com.adobe.reader"},
+        {"Chrome", "com.android.chrome"},
+        {"Google Drive", "com.google.android.apps.docs"},
+        {"Play Store", "com.android.vending"},
+        {"Settings", "com.android.settings"},
+    };
+
+    WebView web;
+    final Handler handler = new Handler();
+    boolean failed = false;
+    int retries = 0;
+
+    @Override protected void onCreate(Bundle b) {
+        super.onCreate(b);
+        getWindow().setStatusBarColor(Color.parseColor("#14161A"));
+        getWindow().setNavigationBarColor(Color.parseColor("#14161A"));
+        FrameLayout root = new FrameLayout(this);
+        root.setBackgroundColor(Color.parseColor("#14161A"));
+
+        web = new WebView(this);
+        WebSettings s = web.getSettings();
+        s.setJavaScriptEnabled(true);
+        s.setDomStorageEnabled(true);
+        s.setDatabaseEnabled(true);
+        s.setLoadWithOverviewMode(true);
+        s.setUseWideViewPort(true);
+        s.setBuiltInZoomControls(true);
+        s.setDisplayZoomControls(false);
+        web.setBackgroundColor(Color.parseColor("#14161A"));
+        web.setWebViewClient(new Client());
+        web.setDownloadListener((url, ua, cd, mime, len) -> openExternal(url));
+        root.addView(web, new FrameLayout.LayoutParams(-1, -1));
+
+        Button apps = new Button(this);
+        apps.setText("⊞");
+        apps.setTextSize(20);
+        apps.setTextColor(Color.parseColor("#E8E9EC"));
+        apps.setBackgroundColor(Color.parseColor("#1D2026"));
+        apps.setAlpha(0.9f);
+        apps.setOnClickListener(v -> showApps(false));
+        apps.setOnLongClickListener(v -> { showApps(true); return true; });
+        int px = (int) (44 * getResources().getDisplayMetrics().density);
+        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(px, px, Gravity.TOP | Gravity.END);
+        lp.setMargins(0, (int) (6 * getResources().getDisplayMetrics().density), (int) (8 * getResources().getDisplayMetrics().density), 0);
+        root.addView(apps, lp);
+        setContentView(root);
+        web.loadUrl(HOME);
+    }
+
+    class Client extends WebViewClient {
+        @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
+            Uri u = r.getUrl();
+            String host = u.getHost() == null ? "" : u.getHost();
+            if (host.equals("localhost") || host.equals("127.0.0.1")) {
+                String path = u.getPath() == null ? "" : u.getPath();
+                if (path.startsWith("/pdf/")) { openPdf(path.substring(5)); return true; }
+                return false;
+            }
+            openExternal(u.toString());
+            return true;
+        }
+        @Override public void onReceivedError(WebView v, WebResourceRequest r, WebResourceError e) {
+            if (!r.isForMainFrame()) return;
+            failed = true;
+            retries++;
+            String extra = retries > 10
+                ? "<p>The platform isn't running. Open <b>Termux</b> once from the ⊞ menu; it starts by itself after that.</p>"
+                : "<p>Starting the study platform…</p>";
+            v.loadDataWithBaseURL(null, "<html><body style='background:#14161a;color:#e8e9ec;font-family:sans-serif;"
+                + "display:flex;align-items:center;justify-content:center;height:90vh;text-align:center'><div>"
+                + "<h1 style='font-weight:600'>PhD OS</h1>" + extra + "</div></body></html>", "text/html", "utf-8", null);
+            handler.postDelayed(() -> web.loadUrl(HOME), 3000);
+        }
+        @Override public void onPageFinished(WebView v, String url) {
+            if (url != null && url.startsWith(HOME)) { failed = false; retries = 0; }
+        }
+    }
+
+    void openPdf(String rel) {
+        Uri uri = Uri.parse("content://org.phdos.files/" + rel);
+        Intent i = new Intent(Intent.ACTION_VIEW).setDataAndType(uri, "application/pdf")
+            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+        if (getPackageManager().getLaunchIntentForPackage("com.adobe.reader") != null) i.setPackage("com.adobe.reader");
+        try { startActivity(i); }
+        catch (ActivityNotFoundException e) {
+            i.setPackage(null);
+            try { startActivity(i); }
+            catch (ActivityNotFoundException e2) { Toast.makeText(this, "No PDF reader installed", Toast.LENGTH_LONG).show(); }
+        }
+    }
+
+    void openExternal(String url) {
+        Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        try { startActivity(i); } catch (ActivityNotFoundException e) { Toast.makeText(this, url, Toast.LENGTH_LONG).show(); }
+    }
+
+    void showApps(boolean all) {
+        PackageManager pm = getPackageManager();
+        final List<String> labels = new ArrayList<>();
+        final List<Intent> intents = new ArrayList<>();
+        if (all) {
+            Intent q = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER);
+            List<ResolveInfo> ris = pm.queryIntentActivities(q, 0);
+            Collections.sort(ris, (a, c) -> a.loadLabel(pm).toString().compareToIgnoreCase(c.loadLabel(pm).toString()));
+            for (ResolveInfo ri : ris) {
+                if (ri.activityInfo.packageName.equals(getPackageName())) continue;
+                labels.add(ri.loadLabel(pm).toString());
+                intents.add(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
+                    .setClassName(ri.activityInfo.packageName, ri.activityInfo.name));
+            }
+        } else {
+            labels.add("↻  Reload the platform");
+            intents.add(null);
+            for (String[] a : APPS) {
+                Intent i = pm.getLaunchIntentForPackage(a[1]);
+                if (i != null) { labels.add(a[0]); intents.add(i); }
+            }
+            labels.add("All apps…");
+            intents.add(new Intent("org.phdos.ALL"));
+        }
+        new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+            .setTitle(all ? "All apps" : "PhD OS")
+            .setItems(labels.toArray(new String[0]), (d, w) -> {
+                Intent i = intents.get(w);
+                if (i == null) { web.loadUrl(HOME); return; }
+                if ("org.phdos.ALL".equals(i.getAction())) { showApps(true); return; }
+                startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            }).show();
+    }
+
+    @Override public void onBackPressed() {
+        if (web.canGoBack() && !failed) web.goBack();
+    }
+
+    @Override protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        // Home button while already home: go back to the Today tab.
+        if (Intent.ACTION_MAIN.equals(intent.getAction()) && hasWindowFocus()) web.loadUrl(HOME + "#today");
+    }
+}
