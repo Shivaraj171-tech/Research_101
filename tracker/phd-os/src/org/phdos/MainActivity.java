@@ -188,6 +188,8 @@ public class MainActivity extends Activity {
         Intent i = new Intent(Intent.ACTION_VIEW)
             .setDataAndType(Uri.parse("content://org.phdos.files/install/PhD-OS.apk"), "application/vnd.android.package-archive")
             .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+        for (ResolveInfo r : getPackageManager().queryIntentActivities(i, 0))   // skip the "Open with" chooser
+            if (r.activityInfo.packageName.contains("packageinstaller")) { i.setPackage(r.activityInfo.packageName); break; }
         try { startActivity(i); Toast.makeText(this, "Tap Install to update PhD OS", Toast.LENGTH_LONG).show(); }
         catch (ActivityNotFoundException e) { Toast.makeText(this, "Couldn't open the installer", Toast.LENGTH_LONG).show(); }
     }
