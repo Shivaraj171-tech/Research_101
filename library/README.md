@@ -80,6 +80,17 @@ Entries without an arXiv ID or DOI (technical reports, theses, HAL records, news
 
 ## PDFs on your own machine
 
-Run `python3 scripts/fetch_pdfs.py` on your computer. It downloads every arXiv paper and every free textbook PDF into `library/pdfs/<folder>/`, waiting a few seconds between requests so arXiv does not block you. `library/pdfs/` is in `.gitignore`, because most of these files are free to read but not licensed for redistribution, so they should not be pushed. The one exception is the CC BY 4.0 robotics book, which you may commit with attribution.
+One command downloads every paper and free textbook it can get legally:
+
+```bash
+python3 scripts/fetch_pdfs.py                        # everything
+python3 scripts/fetch_pdfs.py --email you@uni.edu    # also ask Unpaywall, which finds more open copies
+```
+
+It needs only Python 3, so it runs the same on a laptop and on the tablet (Termux: `pkg install python git`, then clone the repo and run the command). PDFs go into `library/pdfs/<folder>/`. Files you already have are skipped, so re-run it any time.
+
+It tries arXiv first, then the paper's own PDF link, open repositories (Europe PMC, HAL, MDPI), and the open-access copies that OpenAlex and Unpaywall know for the DOI. It saves a file only when the server really returns a PDF. Papers it cannot get legally are listed in `library/pdfs/MISSING.md` with their links, so you can download them through your university library. Your email is sent only to Unpaywall, and only when you pass `--email`.
+
+`library/pdfs/` is in `.gitignore`, because most of these files are free to read but not licensed for redistribution, so they should not be pushed. The one exception is the CC BY 4.0 robotics book, which you may commit with attribution.
 
 <p align="center"><a href="../README.md">← Repository overview</a></p>
