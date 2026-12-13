@@ -563,10 +563,13 @@ async function loadSystem() {
   const m = s.maint;
   $("#sys-tasks").innerHTML = Object.entries(s.tasks).map(([k, t]) => `
     <div class="maint-row"><div><b>${{ update: "Update the platform", upgrade: "Upgrade all software", "build-os": "Rebuild the PhD OS app" }[k]}</b>
-      <span class="muted">${esc(t.label)}${k === "build-os" ? ". Android then asks you to tap Install." : ""}</span></div>
+      <span class="muted">${esc(t.label)}${k === "build-os" ? ". Then tap Install it, and Install on Android's screen." : ""}</span></div>
       <button data-task="${k}" ${!t.available || m.running ? "disabled" : ""}>${m.running === k ? "Running…" : "Run"}</button></div>`).join("");
   $("#sys-status").textContent = m.running ? `${m.running} running since ${m.started.slice(11, 16)}`
     : m.rc === null ? "" : m.rc === 0 ? "Last task finished OK" : `Last task ended with errors (code ${m.rc})`;
+  if (!m.running && m.rc === 0 && /PhD-OS\.apk/.test(s.maint_log || "") && app) {
+    $("#sys-status").innerHTML = `New PhD OS app ready <a class="btn" href="phdos://install">Install it</a>`;
+  }
   const log = s.maint_log || s.sync_log;
   $("#sys-log").hidden = !log;
   $("#sys-log").textContent = log;

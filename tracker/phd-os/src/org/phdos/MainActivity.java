@@ -125,6 +125,10 @@ public class MainActivity extends Activity {
         @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
             Uri u = r.getUrl();
             String host = u.getHost() == null ? "" : u.getHost();
+            if ("phdos".equals(u.getScheme())) {   // phdos://install from the System page
+                if ("install".equals(host)) installUpdate();
+                return true;
+            }
             if (host.equals("localhost") || host.equals("127.0.0.1")) {
                 String path = u.getPath() == null ? "" : u.getPath();
                 if (path.startsWith("/pdf/")) { openPdf(path.substring(5)); return true; }
@@ -177,6 +181,15 @@ public class MainActivity extends Activity {
                 handler.postDelayed(this::openPlatform, 3000);
             });
         }).start();
+    }
+
+    /** Open Android's installer for the PhD OS build the tablet made (Download/PhD-OS.apk). */
+    void installUpdate() {
+        Intent i = new Intent(Intent.ACTION_VIEW)
+            .setDataAndType(Uri.parse("content://org.phdos.files/install/PhD-OS.apk"), "application/vnd.android.package-archive")
+            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+        try { startActivity(i); Toast.makeText(this, "Tap Install to update PhD OS", Toast.LENGTH_LONG).show(); }
+        catch (ActivityNotFoundException e) { Toast.makeText(this, "Couldn't open the installer", Toast.LENGTH_LONG).show(); }
     }
 
     void openPdf(String rel) {

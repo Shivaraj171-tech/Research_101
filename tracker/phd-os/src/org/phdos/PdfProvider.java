@@ -12,11 +12,19 @@ import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.IOException;
 
-/** Read-only access to PDFs under /sdcard/PhD-papers, so a PDF app can open them. */
+/** Read-only access to PDFs under /sdcard/PhD-papers (and the PhD OS update), so other apps can open them. */
 public class PdfProvider extends ContentProvider {
     static File root() { return new File(Environment.getExternalStorageDirectory(), "PhD-papers"); }
 
+    /** The app update that phd-os-build writes. */
+    static File update() { return new File(Environment.getExternalStorageDirectory(), "Download/PhD-OS.apk"); }
+    static boolean isUpdate(Uri uri) { return "/install/PhD-OS.apk".equals(uri.getPath()); }
+
     static File fileFor(Uri uri) throws FileNotFoundException {
+        if (isUpdate(uri)) {
+            if (!update().isFile()) throw new FileNotFoundException("no update built");
+            return update();
+        }
         try {
             File base = root().getCanonicalFile();
             File f = new File(base, uri.getPath()).getCanonicalFile();
@@ -27,7 +35,9 @@ public class PdfProvider extends ContentProvider {
     }
 
     @Override public boolean onCreate() { return true; }
-    @Override public String getType(Uri uri) { return "application/pdf"; }
+    @Override public String getType(Uri uri) {
+        return isUpdate(uri) ? "application/vnd.android.package-archive" : "application/pdf";
+    }
 
     @Override public ParcelFileDescriptor openFile(Uri uri, String mode) throws FileNotFoundException {
         return ParcelFileDescriptor.open(fileFor(uri), ParcelFileDescriptor.MODE_READ_ONLY);
