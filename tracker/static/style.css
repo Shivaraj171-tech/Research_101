@@ -233,7 +233,7 @@ header { background: color-mix(in srgb, var(--bg) 82%, transparent); backdrop-fi
          -webkit-backdrop-filter: blur(14px); border-bottom: 1px solid var(--line); padding: 12px 18px 0; }
 h1 { font-size: 22px; letter-spacing: -.3px; margin: 2px 0 10px; }
 html.phdos header { padding-right: 70px; }   /* PhD OS's apps button sits top-right */
-main { max-width: 1080px; padding: 12px 18px 110px; }
+main { max-width: 1080px; padding: 12px 18px 170px; }
 
 /* navigation: icons + labels */
 .ico { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8;
@@ -385,3 +385,15 @@ a.src:hover { color: var(--accent); border-color: var(--accent); }
             border-top: 1px solid var(--line); }
 .ask-form textarea { flex: 1; margin: 0; resize: none; }
 .ask-hint a { cursor: pointer; }
+
+/* Lumen polish */
+@media (min-width: 520px) {
+  .stats { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+  .stat { padding: 12px 12px 12px 14px; }
+  .stat b { font-size: 22px; }
+  .stat span { font-size: 12px; line-height: 1.35; display: block; }
+}
+.chart { position: relative; }
+.chart-empty { position: absolute; inset: 0 0 26px 34px; display: flex; flex-direction: column; align-items: center;
+               justify-content: center; gap: 4px; text-align: center; padding: 0 16px; pointer-events: none; }
+.chart-empty b { font-size: 15px; } .chart-empty span { color: var(--muted); font-size: 13px; max-width: 34ch; }

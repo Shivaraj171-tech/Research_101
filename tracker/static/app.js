@@ -514,8 +514,9 @@ function renderChart(days) {
     }
     g += `<rect class="hit" x="${padL + i * bw}" y="0" width="${bw}" height="${H - padB}" data-i="${i}"/>`;
   });
-  box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${g}</svg>`;
   const total = days.reduce((a, d) => a + d.minutes, 0);
+  box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${g}</svg>` + (total ? ""
+    : `<div class="chart-empty"><b>No study time yet</b><span>Start the focus timer below, or log a session. Your days will fill in here.</span></div>`);
   box.setAttribute("aria-label", `Minutes studied per day over the last 14 days, ${total} minutes in total`);
   $("#chart-total").textContent = `${(total / 60).toFixed(1)} h in total`;
   $("#chart-table").innerHTML = `<tr><th>Day</th><th>Minutes</th></tr>` +
