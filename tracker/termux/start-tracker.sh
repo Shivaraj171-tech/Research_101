@@ -5,6 +5,9 @@ termux-wake-lock                       # keep the CPU awake while Termux runs (r
 REPO="$HOME/Research_101"
 [ -f "$HOME/.phd-tracker.env" ] && . "$HOME/.phd-tracker.env"   # e.g. export GITHUB_TOKEN=...
 export PHD_BACKUP_DIR="${PHD_BACKUP_DIR:-$HOME/storage/shared/PhD-backups}"
+# Security: listen only on this device. Use the platform from the PC through SSH:
+#   ssh -L 8765:localhost:8765 tablet   then open http://localhost:8765
+export PHD_HOST="${PHD_HOST:-127.0.0.1}"
 export PHD_PDF_DIR="${PHD_PDF_DIR:-$HOME/storage/shared/PhD-papers}"
 # numpy/scipy/matplotlib live in the Debian (proot-distro) install, so run the stage0/ and sim/ scripts there.
 PD="$PREFIX/var/lib/proot-distro"

@@ -78,6 +78,7 @@ async function init() {
       cMapUrl: "/vendor/pdfjs/cmaps/",
       cMapPacked: true,
       standardFontDataUrl: "/vendor/pdfjs/standard_fonts/",
+      isEvalSupported: false,
       wasmUrl: "/vendor/pdfjs/wasm/",
     }).promise;
   } catch (e) {

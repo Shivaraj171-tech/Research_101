@@ -29,6 +29,7 @@ import json
 import mimetypes
 import os
 import re
+import shutil
 import shlex
 import sqlite3
 import subprocess
@@ -56,6 +57,22 @@ GH_REPO = os.environ.get("PHD_REPO", "Shivaraj171-tech/Research_101")
 TEXTBOOKS_CSV = REPO_ROOT / "library" / "textbooks.csv"
 PDF_DIR = Path(os.environ.get("PHD_PDF_DIR", REPO_ROOT / "library" / "pdfs")).expanduser()
 RUNNER = os.environ.get("PHD_RUNNER", "")
+# --- security: only this device may use the platform (see README "Security")
+ALLOWED_HOSTS = {"localhost", "127.0.0.1", "[::1]"} | {
+    h.strip().lower() for h in os.environ.get("PHD_ALLOWED_HOSTS", "").split(",") if h.strip()}
+CSP = ("default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; "
+       "img-src 'self' data: blob:; font-src 'self' data:; worker-src 'self' blob:; connect-src 'self'; "
+       "object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'")
+
+# --- maintenance commands the System page may start (Termux scripts in $PREFIX/bin)
+MAINT = {
+    "update": ("phd-sync", "Get the latest platform from GitHub (and send yours)"),
+    "upgrade": ("phd-upgrade", "Upgrade Termux and Debian packages"),
+    "build-os": ("phd-os-build", "Rebuild the PhD OS app from the repo and install it"),
+}
+MAINT_LOG = Path.home() / "phd-maint.log"
+_maint = {"running": None, "started": None, "rc": None}
+
 DEFAULT_DISCOVER = ("control barrier function, conformal prediction, robotic ultrasound, vascular access, "
                     "contact-rich manipulation, safe reinforcement learning, vision-language-action, "
                     "world model, active sensing")
@@ -310,6 +327,68 @@ def pdf_for(folder: str, title: str, year: str, pdfs_by_key: dict) -> str | None
     return None
 
 
+def _git(*args: str) -> str:
+    try:
+        return subprocess.run(["git", "-C", str(REPO_ROOT), *args], capture_output=True, text=True,
+                              timeout=10).stdout.strip()
+    except Exception:  # noqa: BLE001
+        return ""
+
+
+def _tail(path: Path, n: int = 40) -> str:
+    try:
+        return "\n".join(path.read_text(encoding="utf-8", errors="replace").splitlines()[-n:])
+    except OSError:
+        return ""
+
+
+def system_info() -> dict:
+    gh = shutil.which("gh")
+    signed_in = False
+    if gh:
+        try:
+            signed_in = subprocess.run([gh, "auth", "status"], capture_output=True, timeout=15).returncode == 0
+        except Exception:  # noqa: BLE001
+            pass
+    return {
+        "commit": _git("log", "-1", "--format=%h %cd %s", "--date=format:%Y-%m-%d %H:%M"),
+        "branch": _git("rev-parse", "--abbrev-ref", "HEAD"),
+        "behind": _git("rev-list", "--count", "HEAD..@{upstream}") or "?",
+        "github": signed_in,
+        "host_only": os.environ.get("PHD_HOST", "0.0.0.0") in ("127.0.0.1", "localhost"),
+        "tasks": {k: {"label": v[1], "available": bool(shutil.which(v[0]))} for k, v in MAINT.items()},
+        "maint": dict(_maint),
+        "maint_log": _tail(MAINT_LOG),
+        "sync_log": _tail(Path.home() / "phd-sync.log", 12),
+        "python": sys.version.split()[0],
+    }
+
+
+def start_maint(task: str) -> dict:
+    if task not in MAINT:
+        raise ValueError("unknown task")
+    exe = shutil.which(MAINT[task][0])
+    if not exe:
+        raise ValueError(f"{MAINT[task][0]} is not installed on this device")
+    if _maint["running"]:
+        raise ValueError(f"{_maint['running']} is still running")
+    _maint.update(running=task, started=now(), rc=None)
+
+    def work():
+        with MAINT_LOG.open("a", encoding="utf-8") as log:
+            log.write(f"\n== {now()} {task}\n")
+            log.flush()
+            try:
+                rc = subprocess.run([exe], stdout=log, stderr=subprocess.STDOUT, timeout=3600).returncode
+            except Exception as e:  # noqa: BLE001
+                log.write(f"failed: {e}\n")
+                rc = -1
+        _maint.update(running=None, rc=rc)
+
+    threading.Thread(target=work, daemon=True).start()
+    return {"started": task}
+
+
 def with_pdf(paper: dict | None) -> dict | None:
     """Add the local PDF path (if downloaded) to a papers row."""
     if paper:
@@ -433,6 +512,36 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
+    def end_headers(self):
+        # hardening headers on every response
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("Referrer-Policy", "no-referrer")
+        self.send_header("X-Frame-Options", "DENY")
+        self.send_header("Content-Security-Policy", CSP)
+        super().end_headers()
+
+    def host_ok(self) -> bool:
+        """Reject requests addressed to another name (DNS rebinding) or from other devices."""
+        host = (self.headers.get("Host") or "").lower()
+        name = host.rsplit(":", 1)[0] if not host.endswith("]") else host
+        if name in ALLOWED_HOSTS:
+            return True
+        self.send_error(HTTPStatus.FORBIDDEN, "This platform only answers on this device")
+        return False
+
+    def post_ok(self, ctype: str = "application/json") -> bool:
+        """Block cross-site requests: same-origin Origin (if sent) and the expected body type."""
+        origin = self.headers.get("Origin")
+        if origin and origin != "null":
+            o = urlparse(origin)
+            if (o.hostname or "").lower() not in {h.strip("[]") for h in ALLOWED_HOSTS} | ALLOWED_HOSTS:
+                self.send_json({"error": "cross-site request blocked"}, HTTPStatus.FORBIDDEN)
+                return False
+        if not (self.headers.get("Content-Type") or "").startswith(ctype):
+            self.send_json({"error": f"expected {ctype}"}, HTTPStatus.UNSUPPORTED_MEDIA_TYPE)
+            return False
+        return True
+
     def read_json(self) -> dict:
         n = int(self.headers.get("Content-Length") or 0)
         if n > 1_000_000:
@@ -488,6 +597,8 @@ class Handler(BaseHTTPRequestHandler):
 
     # --- routing
     def do_GET(self):
+        if not self.host_ok():
+            return None
         u = urlparse(self.path)
         if u.path.startswith("/pdf/"):
             return self.serve_file(PDF_DIR, u.path[5:])
@@ -508,7 +619,16 @@ class Handler(BaseHTTPRequestHandler):
                 self.send_json({"error": str(e)}, HTTPStatus.INTERNAL_SERVER_ERROR)
 
     def do_POST(self):
+        if not self.host_ok():
+            return None
         u = urlparse(self.path)
+        if not self.post_ok("application/pdf" if u.path == "/api/papers/pdf" else "application/json"):
+            return None
+        if u.path == "/api/system/run":
+            try:
+                return self.send_json(start_maint(self.read_json()["task"]))
+            except (ValueError, KeyError) as e:
+                return self.send_json({"error": str(e)}, HTTPStatus.BAD_REQUEST)
         if u.path == "/api/run":
             try:
                 b = self.read_json()
@@ -703,6 +823,8 @@ class Handler(BaseHTTPRequestHandler):
                 r = self.con.execute("SELECT * FROM reading_pos WHERE doc=?", (q["doc"],)).fetchone()
                 return self.send_json(dict(r) if r else {})
             return self.send_json(self.rows("SELECT * FROM reading_pos ORDER BY updated DESC LIMIT 20"))
+        if path == "/api/system":
+            return self.send_json(system_info())
         if path == "/api/bibtex":
             st = q.get("status")
             rows = self.rows("SELECT * FROM papers" + (" WHERE status=?" if st else "") + " ORDER BY year, title",

@@ -28,7 +28,8 @@ fi
 
 after=$(git rev-parse HEAD:tracker 2>/dev/null)
 if [ "$before" != "$after" ]; then
-  echo "tracker code changed: restarting"
+  echo "tracker code changed: updating tools and restarting"
+  sh "$REPO/tracker/termux/install-tools.sh"
   pkill -f "tracker/server.py"   # start-tracker.sh's loop starts it again in 5 s
 fi
 
