@@ -731,7 +731,7 @@ class Handler(BaseHTTPRequestHandler):
             return out({"done": True})
         try:
             msgs = assistant.build_messages(mode, q, sources, sel, title, page)
-            for piece in assistant.stream_answer(msgs, 420 if mode == "summary" else 320):
+            for piece in assistant.stream_answer(msgs, {"summary": 360, "cards": 300, "explain": 260}.get(mode, 220)):
                 out({"t": piece})
         except (BrokenPipeError, ConnectionResetError):
             return None

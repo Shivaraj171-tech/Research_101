@@ -162,6 +162,13 @@ def search(con: sqlite3.Connection, question: str, k: int = 4, doc: str | None =
             pass
         if len(rows) >= 12:
             break
+    phrase = " ".join(words)
+    def rank(r):   # small re-rank: the whole phrase, definitions and your own notes first
+        t = r[0].lower()
+        bonus = (phrase in t) * 3 + bool(re.search(r"\b(is|are) (defined|called)|\bdefinition\b|\bwe (call|define)\b", t)) * 2
+        bonus += (r[4] == "mine") * 2 + (r[4] == "doc")
+        return r[5] - bonus
+    rows.sort(key=rank)
     out, per_doc = [], {}
     for text, title, d, page, kind, score in rows:   # at most 2 passages from one document
         if per_doc.get(d, 0) >= 2:
@@ -230,7 +237,7 @@ SYSTEM = ("You are a careful study assistant for a PhD student in robotics and c
           "If the sources do not contain the answer, say so plainly in one sentence. Be concise and clear.")
 
 PROMPTS = {
-    "ask": "Sources:\n{ctx}\n\nQuestion: {q}\n\nAnswer in at most 6 sentences, citing sources.",
+    "ask": "Sources:\n{ctx}\n\nQuestion: {q}\n\nAnswer in 2 to 5 sentences, citing sources like [1]. Start with the direct answer.",
     "explain": ("Passage from the paper \"{title}\" (page {page}):\n\"{sel}\"\n\nOther sources:\n{ctx}\n\n"
                 "Explain this passage simply for a PhD student: what it says, the key terms, and why it matters. "
                 "At most 6 sentences."),
