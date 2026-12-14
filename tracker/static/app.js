@@ -412,6 +412,7 @@ function showLibSub(sub) {
   if (sub === "add") loadDiscover().catch((e) => { $("#disc-info").textContent = e.message; });
   if (sub === "highlights") loadHighlights().catch((e) => toast(e.message));
   if (sub === "medicine") loadMedicine().catch((e) => toast(e.message));
+  if (sub === "map") window.loadCiteMap().catch((e) => toast(e.message));
 }
 $("#lib-tabs").onclick = (e) => { const b = e.target.closest("button"); if (b) showLibSub(b.dataset.lsub); };
 

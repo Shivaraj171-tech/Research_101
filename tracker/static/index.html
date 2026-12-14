@@ -114,6 +114,7 @@
     <button data-lsub="add">Add &amp; discover</button>
     <button data-lsub="highlights">My highlights</button>
     <button data-lsub="medicine">Medicine</button>
+    <button data-lsub="map">Citation map</button>
   </div>
   <div class="lsub" id="lsub-papers">
   <div class="row filters">
@@ -157,6 +158,21 @@
     </div>
   </div>
 
+  <div class="lsub" id="lsub-map" hidden>
+    <div class="card">
+      <div class="section-head"><h2>How your papers cite each other</h2>
+        <button class="small ghost" id="cm-refresh">Refresh</button></div>
+      <p class="muted" id="cm-status"></p>
+      <div class="cm-wrap"><svg id="cm-svg" role="img" aria-label="Citation map of your library"></svg>
+        <div id="cm-info" class="cm-info"><span class="muted">Tap a dot to see what it cites and what cites it.</span></div></div>
+      <div id="cm-legend" class="cm-legend"></div>
+    </div>
+    <div class="card">
+      <h2>Papers your library keeps citing that you don't have</h2>
+      <p class="muted">Cited by two or more of your papers. Data from OpenAlex.</p>
+      <div id="cm-missing"></div>
+    </div>
+  </div>
   <div class="lsub" id="lsub-medicine" hidden>
     <div class="card">
       <div class="section-head"><h2>Offline reference</h2><span class="muted" id="med-state"></span></div>
@@ -509,5 +525,6 @@
 <script src="/app.js"></script>
 <script src="/sketch.js"></script>
 <script src="/deck.js"></script>
+<script src="/citemap.js"></script>
 </body>
 </html>

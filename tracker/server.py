@@ -53,6 +53,7 @@ import transfer
 import anki
 import sketches
 import auth
+import citations
 import decks
 import present
 import ipaddress
@@ -871,6 +872,9 @@ class Handler(BaseHTTPRequestHandler):
                 return self.import_pdf({"file": f"Inbox/{src.name}"})
             except (ValueError, KeyError, OSError) as e:
                 return self.send_json({"error": str(e)}, HTTPStatus.BAD_REQUEST)
+        if u.path == "/api/citemap/refresh":   # background job: OpenAlex over the internet
+            citations.start(connect, bool(self.read_json().get("force")))
+            return self.send_json({"ok": True})
         if u.path == "/api/present":
             return self.send_json({"v": present.update(self.read_json())})
         if u.path == "/api/present/share":
@@ -1153,6 +1157,8 @@ class Handler(BaseHTTPRequestHandler):
             return self.send_json({"meetings": research.meetings(self.con)})
         if path == "/api/week":
             return self.send_json(research.week(self.con, int(q.get("offset", 0) or 0)))
+        if path == "/api/citemap":
+            return self.send_json(citations.graph(self.con))
         if path == "/api/courses":
             return self.send_json({"courses": courses(self.con)})
         if path == "/api/learn/stats":
