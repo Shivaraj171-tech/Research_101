@@ -1,3 +1,32 @@
+# Lumen Bridge (Ubuntu): tablet and laptop as one
+
+After the one-time setup below, install the Bridge once:
+
+```bash
+cd Research_101/tracker/laptop
+python3 lumen_bridge.py install
+sudo apt install libnotify-bin wl-clipboard python3-gi gir1.2-gtk-4.0   # if it says something is missing
+```
+
+Then, with no browser and nothing to start by hand:
+
+- **Laptop to tablet:** open **Lumen Bridge** from your apps and drop PDFs or books on it, or in Files
+  right-click a file and choose **Scripts → Send to tablet (Lumen)**. PDFs go straight into the
+  tablet's Library; other files (EPUB and so on) into Lumen-transfer. Text and links: type them in the
+  window, or **Send my clipboard**.
+- **Tablet to laptop:** Lumen → System → Bridge → **Send to laptop** next to any file, the text box for
+  text and links, or the **⇪** button in the PDF reader. Files land in `~/Lumen`, text on the
+  clipboard, each with a notification (links get an **Open link** button).
+- **AI:** while connected, the tablet's Ask and reader use the model running on this laptop
+  (llama-server on port 8080 or Ollama on 11434; set `"model_port"` / `"model"` in
+  `~/.config/lumen/laptop.json` for anything else).
+
+It reconnects by itself over Wi-Fi or the USB cable. One SSH connection with the key you approved
+carries everything, on loopback ports only. `python3 lumen_bridge.py status` says whether it's
+connected; `python3 lumen_bridge.py uninstall` removes it.
+
+---
+
 # Lumen on your Linux laptop
 
 Keeps a full copy of the tablet on the laptop (database, papers, sketches, voice notes, transfers)
