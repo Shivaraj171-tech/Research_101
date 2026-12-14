@@ -112,8 +112,32 @@ def _sshd_running() -> bool:
 ON_TABLET = "com.termux" in __import__("os").environ.get("PREFIX", "")
 
 
+REST = FLAGS / "rest"
+
+
+def resting() -> bool:
+    return REST.exists()
+
+
+def set_rest(on: bool, stop_model) -> dict:
+    """Rest mode: stop every background job until you wake Lumen again. The app and your data keep working."""
+    _flag("rest", on)
+    if on and ON_TABLET:
+        stop_model()
+        _run("pkill", "-f", "kiwix-serve .*--port=8767")   # the reference books restart on first use
+        _wakelock(False)
+    elif ON_TABLET:
+        _wakelock(True)
+    return {"rest": on}
+
+
 def apply(con, stop_model) -> None:
     if not ON_TABLET:   # only manage wake locks and sshd on the tablet, never on a PC
+        return
+    if resting():       # nothing runs in the background; let Android put the CPU to sleep
+        _wakelock(False)
+        if not state["screen"]:
+            stop_model()
         return
     s = settings(con)
     night = in_night(s)
@@ -161,7 +185,7 @@ def summary(con) -> dict:
         return round(sum(r * w for r, w in xs) / tot, 2) if tot >= 2 * 3600 else None   # need 2 h of data
     off, on = rate(drain["off"]), rate(drain["on"])
     b = state["battery"] if time.time() - state["battery_at"] < 3600 else None
-    return {"settings": s, "battery": b, "screen": state["screen"], "wakelock": state["wakelock"],
+    return {"settings": s, "battery": b, "screen": state["screen"], "wakelock": state["wakelock"], "rest": resting(),
             "night_now": in_night(s), "drain_off": off, "drain_on": on,
             "standby_hours": round(100 / off) if off and off > 0 else None, "samples": len(rows)}
 

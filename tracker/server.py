@@ -930,6 +930,10 @@ class Handler(BaseHTTPRequestHandler):
             with _db_lock:
                 power.report(self.con, self.read_json())
             return self.send_json({"ok": True})
+        if u.path == "/api/power/rest":
+            if not self.local():
+                return self.send_json({"error": "only on the tablet"}, 403)
+            return self.send_json(power.set_rest(bool(self.read_json().get("on")), assistant.stop_model))
         if u.path == "/api/power/settings":
             with _db_lock:
                 return self.send_json(power.save_settings(self.con, self.read_json()))

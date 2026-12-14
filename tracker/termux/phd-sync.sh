@@ -7,6 +7,7 @@
 # Battery saver (flags written by the platform): no automatic sync at night; hourly on battery.
 # "$1" = now (from the Update button) always runs.
 if [ "$1" != now ]; then
+  [ -f "$HOME/.lumen/rest" ] && exit 0      # rest mode: no background sync
   [ -f "$HOME/.lumen/night" ] && exit 0
   [ -f "$HOME/.lumen/sync-hourly" ] && [ "$(date +%M)" -ge 30 ] && exit 0
 fi

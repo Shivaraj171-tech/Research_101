@@ -1,6 +1,6 @@
 #!/data/data/com.termux/files/usr/bin/sh
 # (Re)start everything PhD OS needs: wake lock, SSH, cron, the study platform.
-termux-wake-lock
+[ -f "$HOME/.lumen/rest" ] || termux-wake-lock   # rest mode keeps the CPU free to sleep
 pgrep -x sshd >/dev/null || sshd
 pgrep -x crond >/dev/null || crond
 if ! pgrep -f "tracker/server.py" >/dev/null; then

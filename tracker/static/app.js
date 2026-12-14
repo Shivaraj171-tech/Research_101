@@ -1992,3 +1992,40 @@ async function loadOverview(view) {
     if (view === "research") { e.preventDefault(); showResSub(a.dataset.ovsub); }
   };
 }
+
+
+// ================================================================== POWER (rest mode)
+async function powerState() {
+  const p = await api("/api/power").catch(() => null);
+  if (!p) return null;
+  $("#rail-power")?.classList.toggle("on", !!p.rest);
+  document.body.classList.toggle("resting", !!p.rest);
+  return p;
+}
+async function openPower() {
+  const p = await powerState();
+  if (!p) return toast("Can't reach the power settings");
+  const b = p.battery;
+  $("#pw-body").innerHTML = `
+    <div class="section-head"><h2>Power</h2>${b ? `<span class="chip ${b.pct < 20 ? "bad" : ""}">${b.pct}% ${b.charging ? "· charging" : ""}</span>` : ""}</div>
+    ${p.rest
+      ? `<p><b>Lumen is resting.</b> No sync, no AI, no reference-book server, and the tablet is free to sleep. Your notes, papers and plan still open normally.</p>
+         <button id="pw-wake" class="pw-big">Wake Lumen up</button>`
+      : `<p>Rest mode stops everything Lumen runs in the background: the GitHub sync every 30 minutes, the AI model, the reference-book server, and the lock that keeps the processor awake. The screens still open instantly. Tap again to wake it.</p>
+         <button id="pw-rest" class="pw-big">Rest now</button>`}
+    <p class="muted small-note">${p.drain_off != null ? `Measured standby drain: ${p.drain_off}%/h (about ${p.standby_hours} h). ` : ""}To switch the tablet off completely, hold its power button.</p>
+    <div class="row"><button class="ghost" id="pw-close">Close</button></div>`;
+  const dlg = $("#pw-sheet");
+  dlg.showModal();
+  $("#pw-close").onclick = () => dlg.close();
+  const set = async (on) => {
+    await api("/api/power/rest", { on });
+    dlg.close();
+    await powerState();
+    toast(on ? "Resting: background work stopped" : "Awake: everything is running again");
+  };
+  $("#pw-rest") && ($("#pw-rest").onclick = () => set(true));
+  $("#pw-wake") && ($("#pw-wake").onclick = () => set(false));
+}
+$("#rail-power")?.addEventListener("click", () => openPower().catch((e) => toast(e.message)));
+powerState();
