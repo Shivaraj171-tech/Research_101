@@ -778,6 +778,25 @@ $("#anki-file").onchange = async (e) => {
   } catch (err) { st.textContent = err.message; }
 };
 
+// --- laptop copy: laptops that may copy the tablet over SSH (approved here with one tap)
+async function loadLaptops() {
+  const r = await api("/api/laptops");
+  $("#lk-state").textContent = r.laptops.length ? `${r.laptops.length} laptop${r.laptops.length > 1 ? "s" : ""} allowed` : "No laptop yet";
+  $("#lk-body").innerHTML = `
+    ${r.pending.map((p) => `<div class="lk-ask"><p><b>${p.valid ? "A laptop asks to keep a copy of Lumen" : "A key file Lumen can't use"}</b>
+       <span class="muted">${esc(p.label)}</span></p>
+       ${p.valid ? `<p class="muted">Allow only if you just ran setup on your own laptop with this tablet plugged in. It will be able to copy your database, papers and notes.</p>` : ""}
+       <div class="row">${p.valid ? `<button data-lk-ok="${esc(p.name)}">Allow</button>` : ""}<button class="ghost" data-lk-no="${esc(p.name)}">${p.valid ? "Don't allow" : "Dismiss"}</button></div></div>`).join("")}
+    ${r.laptops.map((l) => `<div class="row lk-row"><span>💻 ${esc(l.replace(/^lumen-laptop-/, ""))}</span><button class="ghost small" data-lk-off="${esc(l)}">Stop access</button></div>`).join("")}
+    ${!r.pending.length && !r.laptops.length ? `<p class="muted">Keep a full copy of Lumen on your Linux laptop: see <b>tracker/laptop/README.md</b> in the repo. Setup asks for one tap here.</p>` : ""}`;
+  document.querySelectorAll("#lk-body [data-lk-ok]").forEach((b) => b.onclick = async () => { const x = await api("/api/laptops/approve", { name: b.dataset.lkOk }); toast(`Allowed ${x.label}`); loadLaptops(); });
+  document.querySelectorAll("#lk-body [data-lk-no]").forEach((b) => b.onclick = async () => { await api("/api/laptops/reject", { name: b.dataset.lkNo }); loadLaptops(); });
+  document.querySelectorAll("#lk-body [data-lk-off]").forEach((b) => b.onclick = async () => {
+    if (!confirm("Stop this laptop's access? Its copy stays on the laptop but stops updating.")) return;
+    await api("/api/laptops/revoke", { label: b.dataset.lkOff }); loadLaptops();
+  });
+}
+
 // --- laptop access (sign-in for other devices)
 async function loadLan() {
   const a = await api("/api/auth");
@@ -802,6 +821,7 @@ async function loadLan() {
 async function loadSystem() {
   loadTransfer().catch((e) => toast(e.message));
   loadLan().catch(() => {});
+  loadLaptops().catch(() => {});
   loadPower().catch((e) => { $("#pw-info").innerHTML = `<dt>Error</dt><dd>${esc(e.message)}</dd>`; });
   const s = await api("/api/system");
   const app = OS ? OS.version() : (navigator.userAgent.match(/PhDOS\/([\d.]+)/) || [])[1];

@@ -50,6 +50,7 @@ import research
 import medicine
 import calendar_view
 import transfer
+import laptopkeys
 import anki
 import sketches
 import auth
@@ -1271,6 +1272,8 @@ class Handler(BaseHTTPRequestHandler):
             if q.get("id"):
                 return self.send_json(sketches.load(DB_PATH.parent / "sketches", int(q["id"])))
             return self.send_json({"sketches": sketches.listing(self.con)})
+        if path == "/api/laptops":
+            return self.send_json(laptopkeys.listing())
         if path == "/api/transfer":
             return self.send_json({"files": transfer.files(), "clips": transfer.clips(self.con),
                                    "dir": str(transfer.DIR)})
@@ -1435,6 +1438,16 @@ class Handler(BaseHTTPRequestHandler):
             r = anki.import_apkg(c, f, DB_PATH.parent / "anki-media", b.get("deck") or None)
             f.unlink()
             return self.send_json(r)
+        if path in ("/api/laptops/approve", "/api/laptops/reject", "/api/laptops/revoke"):
+            if not self.local():                    # only someone holding the tablet can let a laptop in
+                return self.send_json({"error": "Approve laptops on the tablet itself"}, HTTPStatus.FORBIDDEN)
+            if path.endswith("approve"):
+                return self.send_json({"ok": True, "label": laptopkeys.approve(str(b.get("name", "")))})
+            if path.endswith("reject"):
+                laptopkeys.reject(str(b.get("name", "")))
+            else:
+                laptopkeys.revoke(str(b.get("label", "")))
+            return self.send_json({"ok": True})
         if path == "/api/transfer/text":
             ua = self.headers.get("User-Agent", "")
             transfer.add_clip(c, b.get("text", ""), "tablet" if "PhDOS" in ua or "Android" in ua else "computer")

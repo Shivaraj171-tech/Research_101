@@ -875,3 +875,6 @@ html { scroll-behavior: smooth; }
 .pv-slide .vs .w.term { text-decoration: none; }
 
 .pc-copy-bar { background: #fff4d6; color: #6b4e00; text-align: center; font-size: 14px; padding: 6px 12px; border-bottom: 1px solid #f0dca0; }
+
+.lk-ask { border: 1px solid var(--accent); border-radius: 12px; padding: 10px 14px; margin-bottom: 10px; }
+.lk-row { justify-content: space-between; padding: 6px 0; }
