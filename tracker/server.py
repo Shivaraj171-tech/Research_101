@@ -831,7 +831,8 @@ class Handler(BaseHTTPRequestHandler):
         if not self.auth_ok(u.path):
             return None
         if not self.post_ok("application/pdf" if u.path == "/api/papers/pdf" else
-                            "application/octet-stream" if u.path == "/api/transfer/upload" else "application/json"):
+                            "application/octet-stream" if u.path == "/api/transfer/upload" else
+                            "audio/" if u.path == "/api/voice" else "application/json"):
             return None
         if u.path == "/api/login":
             try:
