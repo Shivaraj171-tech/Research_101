@@ -710,10 +710,11 @@ html { scroll-behavior: smooth; }
 @keyframes spin { to { transform: rotate(360deg); } }
 
 /* ---------- paper videos */
-.video { position: fixed; inset: 0; z-index: 60; background: #f7f5ef; display: grid; grid-template-rows: auto 1fr auto auto; }
+.video { position: fixed; inset: 0; z-index: 60; background: #f7f5ef; display: grid; grid-template-rows: auto minmax(0, 1fr) auto auto; grid-template-columns: minmax(0, 1fr); overflow: hidden; }
+.vid-head > *, .vid-foot > * { min-width: 0; }
 .vid-head { display: flex; align-items: center; gap: 12px; padding: 12px 120px 10px 24px; border-bottom: 1px solid #e5e2dc; }
 .vid-head > b { font-size: 17px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 32%; }
-#vid-chips { display: flex; gap: 6px; overflow-x: auto; flex: 1; scrollbar-width: none; padding: 2px; }
+#vid-chips { min-width: 0; display: flex; gap: 6px; overflow-x: auto; flex: 1; scrollbar-width: none; padding: 2px; }
 #vid-chips .chip { flex: none; border: 1px solid #d9d5cc; background: #fff; color: #4b5563; border-radius: 999px; padding: 6px 12px; font-size: 14px; min-height: 0; transition: background .2s, color .2s, transform .2s; }
 #vid-chips .chip.seen { color: #1f2937; border-color: #b9c6ec; }
 #vid-chips .chip.on { background: #2457d6; color: #fff; border-color: #2457d6; transform: scale(1.06); }
