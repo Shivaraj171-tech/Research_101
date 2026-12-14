@@ -688,6 +688,9 @@ $("#sys-power").addEventListener("click", (e) => {
 });
 let sysPoll = null;
 // --- Transfer: files and a shared clipboard between devices
+// bookmarklet: opens Lumen's add-paper flow for the page you're on
+$("#bm-link").href = `javascript:(()=>{window.open('${location.origin}/#library/add?ref='+encodeURIComponent(location.href),'lumen')})()`;
+$("#bm-link").onclick = (e) => { e.preventDefault(); toast("Drag this button to your bookmarks bar (on the computer)"); };
 async function loadTransfer() {
   const t = await api("/api/transfer");
   $("#xf-files").innerHTML = t.files.map((f) => `<div class="xf-row" data-name="${esc(f.name)}">
