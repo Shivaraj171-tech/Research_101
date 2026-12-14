@@ -58,7 +58,7 @@ def files() -> list[dict]:
         return []
     out = []
     for p in sorted(DIR.iterdir(), key=lambda x: x.stat().st_mtime, reverse=True):
-        if p.is_file() and not p.name.endswith(".part"):
+        if p.is_file() and not p.name.endswith(".part") and not p.name.startswith("lumen-laptop-"):   # laptop keys: System → Laptop copy
             st = p.stat()
             out.append({"name": p.name, "mb": round(st.st_size / 1e6, 2),
                         "when": dt.datetime.fromtimestamp(st.st_mtime).isoformat(timespec="minutes"),

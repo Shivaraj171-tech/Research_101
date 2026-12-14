@@ -781,6 +781,7 @@ $("#anki-file").onchange = async (e) => {
 // --- laptop copy: laptops that may copy the tablet over SSH (approved here with one tap)
 async function loadLaptops() {
   const r = await api("/api/laptops");
+  if (r.pending.length) { const c = $("#sys-laptops"); c.parentNode.prepend(c); }   // a laptop is waiting: show it first
   $("#lk-state").textContent = r.laptops.length ? `${r.laptops.length} laptop${r.laptops.length > 1 ? "s" : ""} allowed` : "No laptop yet";
   $("#lk-body").innerHTML = `
     ${r.pending.map((p) => `<div class="lk-ask"><p><b>${p.valid ? "A laptop asks to keep a copy of Lumen" : "A key file Lumen can't use"}</b>
