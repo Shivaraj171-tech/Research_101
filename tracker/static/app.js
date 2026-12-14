@@ -836,6 +836,14 @@ function applyTheme() {
 }
 applyTheme();
 setInterval(applyTheme, 5 * 60000);
+// the app knows the battery (Termux can't read it): report it on open and every 10 min while visible
+function reportBattery() {
+  if (!OS || document.hidden) return;
+  try { api("/api/power/state", { screen: true, battery: JSON.parse(OS.battery()) }).catch(() => {}); } catch { /* old app */ }
+}
+reportBattery();
+setInterval(reportBattery, 10 * 60000);
+document.addEventListener("visibilitychange", reportBattery);
 
 // ================================================================== LEARN
 let pendingSub = null;
