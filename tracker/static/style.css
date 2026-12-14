@@ -1021,3 +1021,10 @@ html[data-theme] .dash .hero { background: var(--card); border-color: var(--line
 .dash .plan-tick { width: 28px; height: 28px; }
 .dash .plan .section-head h2 { margin-bottom: 6px; }
 .greet b { font-size: 26px; }
+/* buttons: flat, readable on both looks */
+html[data-theme="light"] { --on-accent: #ffffff; }
+html[data-theme="dark"] { --on-accent: #0d1420; }
+button:not(.ghost):not(.plan-go):not(.plan-tick):not(.dm):not(.rail-theme):not(.chip):not(.tile), a.btn:not(.ghost), .fab {
+  background: var(--accent); color: var(--on-accent); }
+.plan-list li.done .plan-tick, .cal-cell.today .dn, .rail-logo { color: var(--on-accent); }
+.plan-tick { background: transparent; }
