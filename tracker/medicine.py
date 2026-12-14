@@ -7,6 +7,7 @@ Educational use only: never for patient care.
 from __future__ import annotations
 
 import html
+import json
 import os
 import re
 import shutil
@@ -136,7 +137,16 @@ def article_text(url: str, limit: int = 6000) -> str:
     """Plain paragraphs of one article (for the assistant)."""
     if not url.startswith(ROOT + "/"):
         return ""
-    code, ctype, body = _get(url)
+    m = re.match(r"(.*/content/[^/]+)/index/page_(\d+)$", url)
+    if m:   # LibreTexts books are a small web app: each page's text sits in content/page_content_<id>.json
+        code, _, raw = _get(f"{m.group(1)}/content/page_content_{m.group(2)}.json")
+        try:
+            body = json.loads(raw)["htmlBody"].encode()
+        except (ValueError, KeyError, TypeError):
+            return ""
+        ctype = "text/html" if code == 200 else ""
+    else:
+        code, ctype, body = _get(url)
     if code != 200 or "html" not in ctype:
         return ""
     page = re.sub(r"(?is)<(script|style|table|figure|sup)[^>]*>.*?</\1>", " ", body.decode("utf-8", "replace"))
