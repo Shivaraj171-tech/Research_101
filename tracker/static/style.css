@@ -1024,7 +1024,7 @@ html[data-theme] .dash .hero { background: var(--card); border-color: var(--line
 /* buttons: flat, readable on both looks */
 html[data-theme="light"] { --on-accent: #ffffff; }
 html[data-theme="dark"] { --on-accent: #0d1420; }
-button:not(.ghost):not(.plan-go):not(.plan-tick):not(.dm):not(.rail-theme):not(.chip):not(.tile):not(.subtabs > button), a.btn:not(.ghost), .fab {
+button:not(.ghost):not(.plan-go):not(.plan-tick):not(.dm):not(.rail-theme):not(.chip):not(.tile):not(.subtabs > button):not(.icon-btn):not(.sw), a.btn:not(.ghost), .fab {
   background: var(--accent); color: var(--on-accent); }
 .plan-list li.done .plan-tick, .cal-cell.today .dn, .rail-logo { color: var(--on-accent); }
 .plan-tick { background: transparent; }
@@ -1066,3 +1066,15 @@ dialog.tk { max-width: 640px; width: calc(100% - 32px); }
 .stat { border-radius: 16px; box-shadow: none; }
 .stat::before { display: none; }
 .stat b { font-size: 26px; }
+
+/* calendar agenda: compact rows, note on the right */
+.ag-day h3 { margin: 14px 0 4px; }
+.ag-day .cev { font-size: 14.5px; padding: 7px 12px; border-radius: 10px; margin-top: 4px; }
+.ag-day .cev .muted, .ag-day .cev small { margin-left: 8px; }
+/* Learn: compact number row */
+#view-learn .stat { padding: 10px 14px; }
+#view-learn .stat b { font-size: 24px; }
+/* reader: no rail gutter; quiet toolbar buttons */
+body.reader { padding-left: 0 !important; }
+.rbar .icon-btn { background: transparent; color: var(--text); border: 1px solid var(--line); box-shadow: none; }
+.rbar .icon-btn:hover, .rbar .icon-btn.on { background: var(--accent-soft); color: var(--accent); }

@@ -68,6 +68,18 @@ def items(con, start: str, end: str) -> list[dict]:
             out.append({"src": "review", "id": 0, "day": d.isoformat(), "start": "", "end": "", "kind": "review",
                         "title": "Weekly review", "note": "Research → Weekly review", "done": False})
         d += dt.timedelta(days=7)
+    try:                                    # deadline-plan steps, on the Monday of the week they belong to
+        import planner
+        for pl in planner.plans(con)["plans"]:
+            for st in pl["steps"]:
+                if st["done"] or not st.get("week"):
+                    continue
+                day = max(_d(st["week"]), today)
+                if s <= day <= e:
+                    out.append({"src": "step", "id": st["id"], "day": day.isoformat(), "start": "", "end": "", "kind": "plan",
+                                "title": f"{st['title']} ({st['hours']:g} h)", "note": pl["title"], "done": False})
+    except Exception:                       # the calendar must still load if the plan can't be built
+        pass
     order = {"deadline": 0, "meeting": 1}
     out.sort(key=lambda x: (x["day"], x["start"] or "~", order.get(x["kind"], 5)))
     return out

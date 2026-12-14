@@ -1203,6 +1203,7 @@ function calClick(e) {
     const x = cal.items.find((i) => i.src === ev.dataset.src && String(i.id) === ev.dataset.id && i.day === ev.dataset.day);
     if (!x) return;
     if (x.src === "event") return openEvent(x);
+    if (x.src === "step") { location.hash = "#research/plan"; return; }
     location.hash = { deadline: "#today", meeting: "#research", log: "#research", cards: "#learn", review: "#research" }[x.src] || "#today";
     if (x.src === "meeting" || x.src === "log" || x.src === "review") resSub = x.src === "meeting" ? "meetings" : "week";
     return;
