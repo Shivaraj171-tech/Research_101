@@ -268,6 +268,9 @@
 <section class="view" id="view-research" hidden>
   <div class="subtabs" id="res-tabs">
     <button data-rsub="week" class="on">Weekly review</button>
+    <button data-rsub="thesis">Thesis</button>
+    <button data-rsub="experiments">Experiments</button>
+    <button data-rsub="claims">Claims</button>
     <button data-rsub="notebook">Lab notebook</button>
     <button data-rsub="meetings">Meetings</button>
     <button data-rsub="sketch">Sketches</button>
@@ -291,6 +294,10 @@
     </form>
     <div class="card"><h2>Papers you opened</h2><div id="wk-papers"></div></div>
   </div>
+
+  <div class="rsub" id="rsub-thesis" hidden><div id="th-box"><p class="muted">Loading…</p></div></div>
+  <div class="rsub" id="rsub-experiments" hidden><div id="ex-box"><p class="muted">Loading…</p></div></div>
+  <div class="rsub" id="rsub-claims" hidden><div id="cl-box"><p class="muted">Loading…</p></div></div>
 
   <div class="rsub" id="rsub-notebook" hidden>
     <form class="card" id="nb-form">
@@ -542,5 +549,6 @@
 <script src="/deck.js"></script>
 <script src="/citemap.js"></script>
 <script src="/video.js"></script>
+<script src="/writing.js"></script>
 </body>
 </html>

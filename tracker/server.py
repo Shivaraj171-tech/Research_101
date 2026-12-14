@@ -47,6 +47,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import assistant
 import power
 import research
+import writing
 import medicine
 import calendar_view
 import transfer
@@ -225,6 +226,8 @@ def connect() -> sqlite3.Connection:
 def init_db(con: sqlite3.Connection) -> None:
     con.executescript(SCHEMA)
     con.executescript(research.SCHEMA)
+    con.executescript(writing.SCHEMA)
+    writing.seed(con, REPO_ROOT)
     con.executescript(calendar_view.SCHEMA)
     con.executescript(sketches.SCHEMA)
     if con.execute("SELECT COUNT(*) FROM deadlines").fetchone()[0] == 0:
@@ -769,6 +772,18 @@ class Handler(BaseHTTPRequestHandler):
         u = urlparse(self.path)
         if not self.auth_ok(u.path):
             return None
+        if u.path in ("/api/thesis/export", "/api/thesis/bib"):     # downloads
+            fmt = parse_qs(u.query).get("fmt", ["md"])[0]
+            with _db_lock:
+                con = self.con
+                name, ctype, body = ("refs.bib", "text/x-bibtex; charset=utf-8", writing.bibtex(con)) if u.path.endswith("bib") \
+                    else writing.export(con, "tex" if fmt == "tex" else "md")
+            self.send_response(200)
+            self.send_header("Content-Type", ctype)
+            self.send_header("Content-Disposition", f'attachment; filename="{name}"')
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            return self.wfile.write(body)
         if u.path.startswith("/sd/"):                  # files on the SD card (Lumen folder)
             try:
                 f = storage.file_path(unquote(u.path[4:]))
@@ -1181,6 +1196,27 @@ class Handler(BaseHTTPRequestHandler):
             })
         if path == "/api/search":
             return self.send_json({"docs": search_docs(q.get("q", ""))})
+        if path == "/api/thesis":
+            return self.send_json(writing.chapters(self.con))
+        if path == "/api/thesis/chapter":
+            return self.send_json(writing.chapter(self.con, int(q["id"])))
+        if path == "/api/experiments":
+            return self.send_json(writing.experiments(self.con))
+        if path == "/api/claims":
+            return self.send_json(writing.claims(self.con))
+        if path == "/api/claims/suggest":
+            titles = {r[1].lower(): r[0] for r in self.con.execute("SELECT id, title FROM papers")}
+            icon = assistant.connect_index(INDEX_PATH)
+            def hits(text):
+                for h in assistant.search(icon, text, k=12):
+                    pid = titles.get((h.get("title") or "").lower())
+                    if pid:
+                        yield {"paper_id": pid, "title": h["title"], "text": h["text"][:260], "page": h.get("page")}
+            return self.send_json({"papers": writing.suggest(self.con, int(q["id"]), lambda x: list(hits(x)))})
+        if path == "/api/papers/brief":
+            keys = writing._cite_keys(self.con)
+            return self.send_json({"papers": [{"id": r[0], "title": r[1], "authors": r[2], "year": r[3], "key": keys.get(r[0], "")}
+                                              for r in self.con.execute("SELECT id, title, authors, year FROM papers ORDER BY title")]})
         if path == "/api/notebook":
             return self.send_json(research.notebook(self.con, q.get("q", "")))
         if path == "/api/meetings":
@@ -1464,6 +1500,27 @@ class Handler(BaseHTTPRequestHandler):
                 laptopkeys.reject(str(b.get("name", "")))
             else:
                 laptopkeys.revoke(str(b.get("label", "")))
+            return self.send_json({"ok": True})
+        if path == "/api/thesis/save":
+            return self.send_json({"id": writing.save_chapter(c, b)})
+        if path == "/api/thesis/move":
+            writing.move_chapter(c, int(b["id"]), int(b.get("d", 0)))
+            return self.send_json({"ok": True})
+        if path == "/api/thesis/goal":
+            writing.set_goal(c, int(b.get("goal", 300)))
+            return self.send_json({"ok": True})
+        if path == "/api/experiments/save":
+            return self.send_json({"id": writing.save_experiment(c, b)})
+        if path == "/api/experiments/run":
+            writing.add_run(c, b)
+            return self.send_json({"ok": True})
+        if path == "/api/claims/save":
+            return self.send_json({"id": writing.save_claim(c, b)})
+        if path == "/api/claims/link":
+            writing.link(c, b)
+            return self.send_json({"ok": True})
+        if path == "/api/writing/delete":
+            writing.remove(c, str(b.get("kind")), int(b["id"]))
             return self.send_json({"ok": True})
         if path == "/api/transfer/text":
             ua = self.headers.get("User-Agent", "")
