@@ -1263,7 +1263,7 @@ function showSub(sub) {
   currentSub = sub;
   $$("#learn-tabs button").forEach((b) => b.classList.toggle("on", b.dataset.sub === sub));
   $$("#view-learn .sub").forEach((d) => (d.hidden = d.id !== `sub-${sub}`));
-  ({ review: startReview, quiz: setupQuiz, explain: loadExplain, gaps: loadGaps, decks: loadDecks, courses: loadCourses, videos: () => window.loadVideos() })[sub]()
+  ({ review: startReview, quiz: setupQuiz, explain: loadExplain, gaps: loadGaps, decks: loadDecks, courses: loadCourses, videos: () => window.loadVideos(), maths: loadMaths })[sub]()
     .catch((e) => toast(e.message));
 }
 $("#learn-tabs").onclick = (e) => { const b = e.target.closest("button"); if (b) showSub(b.dataset.sub); };
@@ -1890,3 +1890,58 @@ async function vnPoll(id) {
 }
 $("#vn-rec").onclick = () => (VN.rec && VN.rec.state === "recording" ? VN.rec.stop() : vnStart().catch((e) => toast(e.message)));
 if (localStorage.getItem("vn:last")) setTimeout(() => vnPoll(localStorage.getItem("vn:last")).catch(() => {}), 1500);
+
+
+// ================================================================== MATHS PRACTICE
+let mathsTopic = "";
+async function loadMaths() {
+  const d = await api(`/api/maths${mathsTopic ? `?topic=${mathsTopic}` : ""}`);
+  const lvl = (n) => "●".repeat(n) + "○".repeat(3 - n);
+  $("#maths-box").innerHTML = `
+    <div class="section-head"><h2>Maths practice</h2>
+      <span class="muted">${mathsTopic ? esc(d.topics[mathsTopic]) : `Today ${d.done_today} of ${d.per_day}`} · ${d.learnt} of ${d.total} learnt</span></div>
+    <div class="chips mx-topics"><button class="chip ${!mathsTopic ? "on" : ""}" data-mt="">Today's ${d.per_day}</button>
+      ${Object.entries(d.topics).map(([k, v]) => `<button class="chip ${mathsTopic === k ? "on" : ""}" data-mt="${k}">${esc(v)} <span class="muted">${d.by_topic[k]}</span></button>`).join("")}</div>
+    ${d.problems.map((p, i) => `
+      <div class="card mx" data-p="${esc(p.id)}">
+        <div class="section-head"><span class="muted">${esc(d.topics[p.topic])} · <span title="difficulty">${lvl(p.level)}</span>${p.seen ? " · again" : ""}</span><span class="muted">${i + 1}</span></div>
+        <p class="mx-q">${esc(p.q)}</p>
+        <form class="row mx-try"><input name="typed" placeholder="Your answer (numbers are checked)" autocomplete="off">
+          <button type="submit">Check</button><button type="button" class="ghost" data-hint>Hint</button><button type="button" class="ghost" data-show>Show working</button></form>
+        <p class="mx-hint muted" hidden>💡 ${esc(p.hint)}</p>
+        <div class="mx-sol" hidden><ol>${p.steps.map((s) => `<li>${esc(s)}</li>`).join("")}</ol><p><b>Answer:</b> ${esc(p.answer)}</p>
+          <div class="row mx-self"><span class="muted">Did you get it?</span><button class="small" data-self="1">Yes</button><button class="small ghost" data-self="0">Not yet</button>
+          <button class="small ghost" data-card>Add to flashcards</button></div></div>
+        <p class="mx-res"></p>
+      </div>`).join("") || `<div class="card"><p>All done for today 🎉 Pick a topic above to practise more.</p></div>`}
+    <p class="muted small-note">${esc(d.note)}</p>`;
+  $$("#maths-box [data-mt]").forEach((b) => b.onclick = () => { mathsTopic = b.dataset.mt; loadMaths(); });
+  $$("#maths-box .mx").forEach((card) => {
+    const id = card.dataset.p, res = card.querySelector(".mx-res");
+    const hideSelf = () => card.querySelectorAll(".mx-self [data-self], .mx-self .muted").forEach((x) => x.remove());
+    const send = async (body) => {
+      const r = await api("/api/maths/answer", { id, ...body });
+      res.innerHTML = r.right ? `✅ Right. Back in ${r.days} day${r.days > 1 ? "s" : ""}.` : `↺ Not yet. It comes back tomorrow.`;
+      res.className = "mx-res " + (r.right ? "ok" : "warn");
+      card.querySelector(".mx-sol").hidden = false;
+      hideSelf();
+      return r;
+    };
+    card.querySelector(".mx-try").onsubmit = async (e) => {
+      e.preventDefault();
+      const typed = e.target.typed.value.trim();
+      if (!typed) return;
+      const r = await api("/api/maths/answer", { id, typed });
+      if (r.checked === null) { card.querySelector(".mx-sol").hidden = false; res.textContent = "Compare with the working, then say if you got it."; return; }
+      res.innerHTML = r.right ? `✅ Right. Back in ${r.days} day${r.days > 1 ? "s" : ""}.` : `✗ Not quite. Here's the working; it comes back tomorrow.`;
+      res.className = "mx-res " + (r.right ? "ok" : "warn");
+      card.querySelector(".mx-sol").hidden = false;
+      hideSelf();
+    };
+    card.querySelector("[data-hint]").onclick = () => { card.querySelector(".mx-hint").hidden = false; };
+    card.querySelector("[data-show]").onclick = () => { card.querySelector(".mx-sol").hidden = false; };
+    card.querySelectorAll("[data-self]").forEach((b) => b.onclick = () => send({ self: b.dataset.self === "1" }));
+    async function addCard() { const r = await api("/api/maths/card", { id }); toast(r.added ? "Added to Maths practice deck" : "Already in your flashcards"); }
+    card.querySelector(".mx-self [data-card]").onclick = addCard;
+  });
+}
