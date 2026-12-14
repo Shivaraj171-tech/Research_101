@@ -705,6 +705,9 @@ class Handler(BaseHTTPRequestHandler):
         q = str(b.get("question", "")).strip()[:600]
         sel = str(b.get("selection", "")).strip()[:1500]
         doc, page, title = b.get("doc") or None, int(b.get("page") or 0), str(b.get("title", ""))[:200]
+        web = mode == "web"          # outside the library: recent arXiv abstracts (needs internet)
+        if web:
+            mode = "ask"
         if mode not in assistant.PROMPTS or not (q or sel or mode == "summary"):
             raise ValueError("Ask a question or select some text")
         icon = assistant.connect_index(INDEX_PATH)
@@ -716,6 +719,14 @@ class Handler(BaseHTTPRequestHandler):
                 sources = []
             elif mode == "explain":
                 sources = assistant.search(icon, sel, k=2)
+            elif web:
+                words = [w for w in re.findall(r"[A-Za-z][A-Za-z0-9\-]{2,}", q.lower()) if w not in assistant.STOP]
+                try:
+                    hits = inbox.ask_arxiv(list(dict.fromkeys(words))[:6], 5) if words else []
+                except Exception:  # noqa: BLE001
+                    hits = []
+                sources = [{"text": h["abstract"][:900], "title": h["title"] + " (arXiv)", "doc": h.get("url", ""),
+                            "page": 0, "kind": "arxiv"} for h in hits[:4]]
             else:
                 sources = assistant.search(icon, q, k=4, doc=doc)
         self.send_response(HTTPStatus.OK)
@@ -726,8 +737,8 @@ class Handler(BaseHTTPRequestHandler):
         out({"sources": [{k: s[k] for k in ("title", "doc", "page", "kind")} | {"text": s["text"][:300]}
                          for s in sources]})
         if mode == "ask" and not sources:
-            out({"t": "I couldn't find anything about that in your papers or notes. Try other words, "
-                      "or add the paper to your library first."})
+            out({"t": "arXiv didn't return anything for that (or there's no internet)." if web else
+                      "I couldn't find anything about that in your papers or notes."})
             return out({"done": True})
         try:
             msgs = assistant.build_messages(mode, q, sources, sel, title, page)

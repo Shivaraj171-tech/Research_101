@@ -397,3 +397,7 @@ a.src:hover { color: var(--accent); border-color: var(--accent); }
 .chart-empty { position: absolute; inset: 0 0 26px 34px; display: flex; flex-direction: column; align-items: center;
                justify-content: center; gap: 4px; text-align: center; padding: 0 16px; pointer-events: none; }
 .chart-empty b { font-size: 15px; } .chart-empty span { color: var(--muted); font-size: 13px; max-width: 34ch; }
+
+.msg .acts { margin-top: 8px; }
+.src.web { border-style: dashed; }
+.small-note { font-size: 12px; margin: 8px 0 0; }

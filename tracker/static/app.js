@@ -623,6 +623,7 @@ async function askStream(body, onSources, onText) {
 function sourceLink(s, i) {
   const label = `[${i + 1}] ${esc(s.title || s.doc)}${s.page ? `, p. ${s.page}` : ""}`;
   if (s.doc.startsWith("repo:")) return `<a href="#" class="src" data-doc="${esc(s.doc.slice(5))}" title="${esc(s.text)}">${label}</a>`;
+  if (s.kind === "arxiv") return `<a class="src web" href="${esc(s.doc)}" target="_blank" rel="noopener" title="${esc(s.text)}">${label}</a>`;
   if (s.doc.endsWith(".pdf")) return `<a class="src" href="${readerUrl(s.doc)}#p${s.page}" title="${esc(s.text)}">${label}</a>`;
   return `<span class="src" title="${esc(s.text)}">${label}</span>`;
 }
@@ -641,35 +642,48 @@ $("#ask-close").onclick = () => askDlg.close();
 $("#ask-thread").addEventListener("click", (e) => {
   const q = e.target.closest("[data-q]");
   if (q) { e.preventDefault(); $("#ask-form").q.value = q.dataset.q; $("#ask-form").requestSubmit(); }
+  const w = e.target.closest("[data-web]");
+  if (w) { w.closest(".acts").remove(); askQ(w.dataset.web, "web"); return; }
   const d = e.target.closest("a.src[data-doc]");
   if (d) { e.preventDefault(); askDlg.close(); openDoc(d.dataset.doc); }
 });
 $("#ask-form").q.addEventListener("keydown", (e) => {
   if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); $("#ask-form").requestSubmit(); }
 });
-$("#ask-form").onsubmit = async (e) => {
-  e.preventDefault();
-  const f = e.target, q = f.q.value.trim();
-  if (!q) return;
-  f.q.value = "";
+const NOT_FOUND = /(don't|do not|doesn't|does not) (cover|contain|mention)|can't answer|couldn't find|not (covered|mentioned)/i;
+async function askQ(q, mode = "ask") {
+  const f = $("#ask-form");
   f.querySelector("button").disabled = true;
   $(".ask-hint")?.remove();
   const th = $("#ask-thread");
-  th.insertAdjacentHTML("beforeend", `<div class="msg me">${esc(q)}</div>
-    <div class="msg bot"><div class="ans"><span class="typing">Searching your papers…</span></div><div class="srcs"></div></div>`);
+  th.insertAdjacentHTML("beforeend", `<div class="msg me">${esc(q)}${mode === "web" ? ` <span class="muted">(arXiv)</span>` : ""}</div>
+    <div class="msg bot"><div class="ans"><span class="typing">${mode === "web" ? "Searching arXiv…" : "Searching your papers…"}</span></div><div class="srcs"></div></div>`);
   const bot = th.lastElementChild, ans = $(".ans", bot);
   let text = "";
   th.scrollTop = th.scrollHeight;
   try {
-    await askStream({ question: q, mode: "ask" },
+    await askStream({ question: q, mode },
       (srcs) => {
         $(".srcs", bot).innerHTML = srcs.map(sourceLink).join("");
         if (srcs.length) ans.innerHTML = `<span class="typing">Thinking…</span>`;
       },
       (t) => { text += t; ans.innerHTML = md.render(text); th.scrollTop = th.scrollHeight; });
+    if (mode === "ask") {   // always offer to look beyond the library; first when nothing was found
+      bot.insertAdjacentHTML("beforeend", `<div class="acts"><button class="small ${NOT_FOUND.test(text) ? "" : "ghost"}" data-web="${esc(q)}">Search arXiv for this</button></div>`);
+    } else {
+      bot.insertAdjacentHTML("beforeend", `<p class="muted small-note">From recent arXiv abstracts, not your library. Add a paper from Library → Add to keep it.</p>`);
+    }
+    th.scrollTop = th.scrollHeight;
   } catch (err) {
     ans.innerHTML = `<p class="bad">${esc(err.message)}</p>`;
   } finally { f.querySelector("button").disabled = false; }
+}
+$("#ask-form").onsubmit = (e) => {
+  e.preventDefault();
+  const q = e.target.q.value.trim();
+  if (!q) return;
+  e.target.q.value = "";
+  askQ(q);
 };
 
 // ================================================================== LEARN

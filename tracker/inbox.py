@@ -123,6 +123,17 @@ def search_arxiv(query: str, n: int = 25) -> list[dict]:
     return _arxiv_entries(_get(url))
 
 
+def ask_arxiv(words: list[str], n: int = 5) -> list[dict]:
+    """Most relevant arXiv papers containing all the words (falls back to most of them)."""
+    for k in (len(words), max(2, len(words) - 2)):
+        q = " AND ".join(f"all:{w}" for w in words[:k])
+        url = f"{ARXIV_API}?" + urllib.parse.urlencode({"search_query": q, "sortBy": "relevance", "max_results": n})
+        hits = _arxiv_entries(_get(url))
+        if hits:
+            return hits
+    return []
+
+
 def bibtex(papers: list[dict]) -> str:
     """BibTeX for papers rows (title, authors, year, venue, url, identifier)."""
     seen: dict[str, int] = {}
