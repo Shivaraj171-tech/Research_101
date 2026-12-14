@@ -1,0 +1,69 @@
+# Lumen on your Linux laptop
+
+Keeps a full copy of the tablet on the laptop (database, papers, sketches, voice notes, transfers)
+and runs Lumen from that copy in the laptop's browser. Nothing on the tablet is ever deleted by it.
+
+## One-time setup (about 5 minutes, tablet plugged in by USB)
+
+1. Install the tools (Ubuntu/Debian; on Fedora use `sudo dnf install android-tools openssh-clients python3`):
+
+   ```bash
+   sudo apt install adb openssh-client python3 git
+   ```
+
+2. Get the code, then run setup:
+
+   ```bash
+   git clone -b tracker-v2 https://github.com/Shivaraj171-tech/Research_101.git
+   cd Research_101/tracker/laptop
+   python3 lumen_laptop.py setup
+   ```
+
+3. If the tablet asks **Allow USB debugging?**, tap **Allow** (tick "Always allow from this computer").
+   Run setup again if it stopped there.
+
+4. On the tablet, open **Lumen → System**. A card says *A laptop asks to keep a copy of Lumen*.
+   Tap **Allow**, then confirm. Setup on the laptop continues by itself.
+
+5. Make the first copy (about 1.3 GB), then turn on the automatic copy:
+
+   ```bash
+   python3 lumen_laptop.py pull
+   python3 lumen_laptop.py auto on
+   ```
+
+## Every day
+
+| What | Command |
+|---|---|
+| Open Lumen on the laptop | `python3 lumen_laptop.py serve` (opens http://127.0.0.1:8775) |
+| Copy now | `python3 lumen_laptop.py pull` |
+| Also copy the offline reference books (~5 GB) | `python3 lumen_laptop.py pull --books` |
+| Send PDFs you put in `~/Lumen-copy/PhD-papers/...` to the tablet | `python3 lumen_laptop.py push` |
+| What's in the copy | `python3 lumen_laptop.py status` |
+| Stop the automatic copy | `python3 lumen_laptop.py auto off` |
+
+- The automatic copy runs every 30 minutes while you're logged in, over Wi-Fi when the tablet is on the
+  same network, or over the USB cable. When the tablet isn't around it quietly does nothing.
+- Lumen on the laptop shows a yellow **"copy of your tablet"** bar. Changes you make there stay on the
+  laptop; the tablet is the original. New PDFs go back with `push`.
+- A copy of the database is kept for each day, for 60 days, in `~/Lumen-copy/db-history/`.
+
+## If the tablet's data is ever lost
+
+```bash
+python3 lumen_laptop.py restore-db                                  # the latest copy
+python3 lumen_laptop.py restore-db ~/Lumen-copy/db-history/phd-2026-12-14.sqlite3   # a given day
+```
+
+It asks first, keeps the tablet's current database as `phd.sqlite3.before-restore`, and restarts Lumen.
+Papers come back with `push` (put them in `~/Lumen-copy/PhD-papers/` first; they're already there).
+
+## Good to know
+
+- The tablet's Wi-Fi address is saved by setup in `~/.config/lumen/laptop.json`. If your router gives
+  the tablet a new one, plug in by USB once and run `setup` again.
+- To take a laptop's access away: tablet → Lumen → System → Laptop copy → **Stop access**.
+- The copy folder is `~/Lumen-copy` (change it with `LUMEN_COPY=/path`, or `"copy"` in laptop.json).
+- On the laptop, the offline reference search needs `kiwix-serve` (`sudo apt install kiwix-tools`) and
+  `pull --books`; the AI assistant and voice-note transcription only run on the tablet.
