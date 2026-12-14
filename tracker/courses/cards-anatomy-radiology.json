@@ -1,0 +1,49 @@
+{
+  "note": "Written for Lumen as study cards. Educational, not for patient care.",
+  "decks": {
+    "Anatomy: vascular access": [
+      ["Where does the internal jugular vein (IJV) usually lie relative to the common carotid artery in the neck?", "Lateral (and often anterolateral) to the carotid, inside the carotid sheath. The relationship varies between people, which is one reason ultrasound guidance is used."],
+      ["What three structures run in the carotid sheath?", "The common/internal carotid artery, the internal jugular vein and the vagus nerve (CN X)."],
+      ["Which muscle forms the triangle used as a landmark for the central IJV approach?", "Sternocleidomastoid: the triangle between its sternal and clavicular heads and the clavicle."],
+      ["From lateral to medial, what is the order of structures in the femoral triangle?", "Nerve, artery, vein (then lymphatics): 'NAVEL'. The femoral vein is medial to the femoral artery."],
+      ["Which vein joins the internal jugular to form the brachiocephalic vein?", "The subclavian vein."],
+      ["Where should the tip of a central venous catheter usually sit?", "In the lower superior vena cava, near the cavoatrial junction."],
+      ["Name two ultrasound features that tell a vein from an artery.", "A vein compresses easily with probe pressure and is not pulsatile (it may vary with breathing); an artery is round, thick-walled, pulsatile and hard to compress."],
+      ["Why does a Valsalva manoeuvre or head-down tilt help IJV cannulation?", "It raises venous pressure, so the IJV distends and becomes a larger target."],
+      ["Which serious complication of IJV or subclavian access is checked for with ultrasound or chest X-ray afterwards?", "Pneumothorax (also arterial puncture and malposition)."],
+      ["What is the Seldinger technique?", "Needle into the vessel, a guidewire through the needle, needle out, then the catheter (after dilation) is passed over the wire."]
+    ],
+    "Anatomy: trauma and the abdomen": [
+      ["What is the hepatorenal recess (Morison's pouch)?", "The potential space between the liver and the right kidney; the most dependent part of the upper abdomen in a supine patient, so free fluid collects there early."],
+      ["Where does free fluid collect in the left upper quadrant?", "Around the spleen, in the splenorenal recess and below the left hemidiaphragm."],
+      ["Where is the most dependent part of the peritoneal cavity in a supine patient?", "The pelvis: the rectovesical pouch in males, the rectouterine pouch (pouch of Douglas) in females."],
+      ["Which organs are retroperitoneal (examples)?", "Kidneys, ureters, adrenal glands, aorta and IVC, most of the duodenum, pancreas (except the tail), ascending and descending colon."],
+      ["Why can retroperitoneal bleeding be missed on FAST?", "FAST looks for free fluid in the peritoneal, pericardial and pleural spaces; blood in the retroperitoneum often does not show there."],
+      ["What surrounds the heart and can fill with blood in penetrating chest trauma?", "The pericardial sac; blood there can cause cardiac tamponade."],
+      ["Which large vessels can bleed into the pelvis after a pelvic fracture?", "Mainly the pelvic venous plexus and branches of the internal iliac arteries; fracture surfaces also bleed."]
+    ],
+    "Radiology: ultrasound and eFAST": [
+      ["What are the classic FAST windows?", "Right upper quadrant (hepatorenal), left upper quadrant (splenorenal), pelvic (suprapubic) and subxiphoid/subcostal cardiac."],
+      ["What does the 'e' in eFAST add?", "Views of both sides of the chest (anterior lung windows) for pneumothorax, and the costophrenic angles for haemothorax."],
+      ["How does free blood usually look on ultrasound?", "Anechoic (black) or hypoechoic fluid in a dependent space; clotted blood can be more echogenic."],
+      ["What lung ultrasound sign is lost in a pneumothorax?", "Lung sliding (the shimmering pleural line). In M-mode the 'seashore' pattern becomes the 'barcode/stratosphere' sign. A lung point confirms it."],
+      ["Does a negative FAST rule out intra-abdominal injury?", "No. It lowers the likelihood; repeat the scan and consider CT if the patient is stable."],
+      ["What frequency of probe gives better resolution but less depth?", "Higher frequency (e.g. 7-15 MHz linear probes); lower frequency (2-5 MHz curvilinear/phased) reaches deeper with less resolution."],
+      ["Which probe is typically used for vascular access and for the lung pleura?", "A high-frequency linear probe."],
+      ["Which probe is used for FAST abdominal and cardiac views?", "A low-frequency curvilinear (abdomen) or phased-array (heart) probe."],
+      ["What is acoustic impedance mismatch, and why does it matter?", "The difference in impedance between two tissues; a large mismatch reflects most of the sound. That is why air and bone appear bright and block the view behind them, and why gel is used."],
+      ["What is posterior acoustic shadowing?", "A dark band behind a strongly reflecting or absorbing structure (bone, gallstone, air) because little sound gets past it."],
+      ["What is posterior acoustic enhancement?", "A brighter area behind a fluid-filled structure, because fluid weakens the sound less than the surrounding tissue."],
+      ["What does Doppler ultrasound measure?", "The frequency shift of echoes from moving blood, giving flow direction and velocity; by convention (BART) blue is away from and red towards the probe, but it depends on settings."],
+      ["What does echogenic mean?", "Producing strong echoes, so it appears bright (hyperechoic). Hypoechoic is darker than the surroundings; anechoic is black."],
+      ["Why does probe pressure change what you see in a vein?", "Veins are low-pressure and collapse under pressure, so compression is used to tell veins from arteries and to look for thrombosis (a vein that won't compress)."]
+    ],
+    "Radiology: other imaging": [
+      ["What is the first-line imaging for a haemodynamically stable trauma patient with suspected torso injury?", "Contrast-enhanced CT (often a whole-body trauma CT)."],
+      ["Which imaging uses ionising radiation: X-ray, CT, ultrasound, MRI?", "X-ray and CT. Ultrasound and MRI do not."],
+      ["On CT, what are Hounsfield units, and what are water and air?", "A scale of X-ray attenuation: water is 0 HU, air about -1000 HU; bone is several hundred to over 1000 HU."],
+      ["What does active contrast extravasation ('blush') on CT suggest?", "Ongoing arterial bleeding, which may need angioembolisation or surgery."],
+      ["Why is ultrasound attractive for robotic, point-of-care imaging?", "It is portable, real time, cheap and radiation-free, but highly operator-dependent, which is exactly what robotics and AI try to reduce."]
+    ]
+  }
+}
