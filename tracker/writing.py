@@ -209,11 +209,17 @@ def set_goal(con, n: int) -> None:
 
 def _cite_keys(con) -> dict[int, str]:
     """A stable citation key per paper: firstauthorYEARfirstword, e.g. ames2019control."""
-    keys = {}
-    for pid, authors, year, title in con.execute("SELECT id, authors, year, title FROM papers"):
+    keys, used = {}, set()
+    for pid, authors, year, title in con.execute("SELECT id, authors, year, title FROM papers ORDER BY id"):
         a = re.sub(r"[^a-z]", "", ((authors or "anon").split(",")[0].split(" et al")[0].split()[-1:] or ["anon"])[0].lower()) or "anon"
         w = next((x for x in re.findall(r"[a-z]+", (title or "").lower()) if x not in {"a", "an", "the", "on", "of", "for", "and", "to", "in"}), "x")
-        keys[pid] = f"{a}{(year or '')[:4]}{w}"
+        k = f"{a}{(year or '')[:4]}{w}"
+        n, base = 1, k
+        while k in used:                                  # same author, year and word: ames2019control, ames2019controlb…
+            n += 1
+            k = base + "abcdefghijklmnopqrstuvwxyz"[min(n, 26) - 1]
+        used.add(k)
+        keys[pid] = k
     return keys
 
 
