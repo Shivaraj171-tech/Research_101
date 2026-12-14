@@ -77,7 +77,7 @@ def items(con, start: str, end: str) -> list[dict]:
                 day = max(_d(st["week"]), today)
                 if s <= day <= e:
                     out.append({"src": "step", "id": st["id"], "day": day.isoformat(), "start": "", "end": "", "kind": "plan",
-                                "title": f"{st['title']} ({st['hours']:g} h)", "note": pl["title"], "done": False})
+                                "title": f"{pl['title'].split(' ')[0]}: {st['title']} ({st['hours']:g} h)", "note": pl["title"], "done": False})
     except Exception:                       # the calendar must still load if the plan can't be built
         pass
     order = {"deadline": 0, "meeting": 1}
