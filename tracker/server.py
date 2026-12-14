@@ -51,6 +51,8 @@ import calendar_view
 import transfer
 import anki
 import sketches
+import auth
+import ipaddress
 import inbox
 import learn  # noqa: E402  (tracker/learn.py)
 
@@ -69,6 +71,22 @@ RUNNER = os.environ.get("PHD_RUNNER", "")
 # --- security: only this device may use the platform (see README "Security")
 ALLOWED_HOSTS = {"localhost", "127.0.0.1", "[::1]"} | {
     h.strip().lower() for h in os.environ.get("PHD_ALLOWED_HOSTS", "").split(",") if h.strip()}
+# Laptop/PC over home Wi-Fi: off unless PHD_LAN=1 (then other devices must sign in; see auth.py)
+LAN = os.environ.get("PHD_LAN") == "1"
+PUBLIC_PATHS = {"/login.html", "/login.js", "/style.css", "/icon.svg", "/manifest.webmanifest", "/api/login"}
+
+
+def lan_ip() -> str:
+    """This device's address on the local network (no packet is sent)."""
+    import socket
+    try:
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as sk:
+            sk.connect(("10.255.255.255", 1))
+            return sk.getsockname()[0]
+    except OSError:
+        return ""
+
+
 CSP = ("default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; "
        "img-src 'self' data: blob:; font-src 'self' data:; worker-src 'self' blob:; connect-src 'self'; "
        "object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'")
@@ -632,7 +650,37 @@ class Handler(BaseHTTPRequestHandler):
         name = host.rsplit(":", 1)[0] if not host.endswith("]") else host
         if name in ALLOWED_HOSTS:
             return True
+        if LAN:   # a literal private IP (not a DNS name, so no DNS rebinding)
+            try:
+                if ipaddress.ip_address(name.strip("[]")).is_private:
+                    return True
+            except ValueError:
+                pass
         self.send_error(HTTPStatus.FORBIDDEN, "This platform only answers on this device")
+        return False
+
+    def local(self) -> bool:
+        return ipaddress.ip_address(self.client_address[0].removeprefix("::ffff:")).is_loopback
+
+    def auth_ok(self, path: str) -> bool:
+        """The tablet itself is trusted; other devices need a signed-in session."""
+        if self.local() or path in PUBLIC_PATHS:
+            return True
+        tok = None
+        for part in (self.headers.get("Cookie") or "").split(";"):
+            k, _, v = part.strip().partition("=")
+            if k == "lumen_s":
+                tok = v
+        with _db_lock:
+            if auth.valid(self.con, tok):
+                return True
+        if self.command == "GET" and not path.startswith("/api/"):
+            self.send_response(HTTPStatus.FOUND)
+            self.send_header("Location", "/login.html?next=" + quote(self.path, safe=""))
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+        else:
+            self.send_json({"error": "sign in first"}, HTTPStatus.UNAUTHORIZED)
         return False
 
     def post_ok(self, ctype: str = "application/json") -> bool:
@@ -706,6 +754,8 @@ class Handler(BaseHTTPRequestHandler):
         if not self.host_ok():
             return None
         u = urlparse(self.path)
+        if not self.auth_ok(u.path):
+            return None
         if u.path.startswith("/pdf/"):
             return self.serve_file(PDF_DIR, u.path[5:])
         if u.path.startswith("/repo/"):
@@ -768,9 +818,36 @@ class Handler(BaseHTTPRequestHandler):
         if not self.host_ok():
             return None
         u = urlparse(self.path)
+        if not self.auth_ok(u.path):
+            return None
         if not self.post_ok("application/pdf" if u.path == "/api/papers/pdf" else
                             "application/octet-stream" if u.path == "/api/transfer/upload" else "application/json"):
             return None
+        if u.path == "/api/login":
+            try:
+                with _db_lock:
+                    tok = auth.login(self.con, str(self.read_json().get("password", "")))
+            except ValueError as e:
+                return self.send_json({"error": str(e)}, HTTPStatus.FORBIDDEN)
+            body = b'{"ok": true}'
+            self.send_response(HTTPStatus.OK)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Set-Cookie", f"lumen_s={tok}; Path=/; Max-Age={auth.DAYS * 86400}; HttpOnly; SameSite=Lax")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            return self.wfile.write(body)
+        if u.path in ("/api/auth/set", "/api/auth/logout-all"):
+            if not self.local():
+                return self.send_json({"error": "do this on the tablet itself"}, HTTPStatus.FORBIDDEN)
+            try:
+                with _db_lock:
+                    if u.path == "/api/auth/set":
+                        auth.set_password(self.con, str(self.read_json().get("password", "")))
+                    else:
+                        auth.logout_all(self.con)
+            except ValueError as e:
+                return self.send_json({"error": str(e)}, HTTPStatus.BAD_REQUEST)
+            return self.send_json({"ok": True})
         if u.path == "/api/transfer/upload":   # streamed to disk, no DB lock
             try:
                 name = unquote(self.headers.get("X-File-Name") or "file")
@@ -1123,6 +1200,9 @@ class Handler(BaseHTTPRequestHandler):
                             n["items"].append({"id": f"ev-{x['id']}-{x['day']}", "title": f"{x['start']} {x['title']}",
                                                "text": x["note"][:120] or "Starting soon", "url": "/#calendar"})
             return self.send_json(n)
+        if path == "/api/auth":
+            return self.send_json({"lan": LAN, "password": auth.has_password(self.con), "signed_in": auth.sessions(self.con),
+                                   "ip": lan_ip(), "port": int(os.environ.get("PHD_PORT", "8765")), "here": self.local()})
         if path == "/api/sketches":
             if q.get("id"):
                 return self.send_json(sketches.load(DB_PATH.parent / "sketches", int(q["id"])))

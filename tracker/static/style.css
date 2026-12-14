@@ -575,3 +575,9 @@ input.sw-sm { width: 20px; height: 20px; min-height: 0; margin: 0; flex: none; a
 .sk-thumb img { width: 100%; height: 120px; object-fit: cover; object-position: top; border-radius: 8px; background: #fffdf8; }
 
 .bm { margin: 10px 0; } .bm summary { cursor: pointer; padding: 6px 0; }
+/* sign-in page */
+.login-page { display: grid; place-items: center; min-height: 100vh; }
+.login { width: min(420px, 92vw); padding: 0; }
+.login .brand { justify-content: center; margin-bottom: 16px; font-size: 22px; }
+.login form { display: flex; flex-direction: column; gap: 12px; }
+.login h1 { margin: 0; }

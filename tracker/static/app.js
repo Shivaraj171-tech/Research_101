@@ -768,8 +768,30 @@ $("#anki-file").onchange = async (e) => {
   } catch (err) { st.textContent = err.message; }
 };
 
+// --- laptop access (sign-in for other devices)
+async function loadLan() {
+  const a = await api("/api/auth");
+  const url = a.ip ? `http://${a.ip}:${a.port}` : "";
+  $("#lan-state").textContent = a.lan ? "On (home Wi-Fi, sign-in required)" : "Off: only this tablet can open Lumen";
+  $("#lan-body").innerHTML = `
+    ${a.lan && url ? `<p>On the laptop, open <b>${url}</b> and sign in. ${a.signed_in ? `${a.signed_in} device(s) signed in.` : ""}</p>` : ""}
+    ${!a.lan ? `<p class="muted">When it's on, your laptop opens Lumen in its browser over home Wi-Fi after signing in with the password below.</p>` : ""}
+    ${a.here ? `<form id="lan-pw" class="row"><input name="password" type="password" minlength="8" autocomplete="new-password"
+        placeholder="${a.password ? "New password (signs every device out)" : "Set a password (8+ characters)"}" required>
+        <button type="submit">${a.password ? "Change" : "Set password"}</button>
+        ${a.signed_in ? `<button type="button" class="ghost" id="lan-out">Sign out all devices</button>` : ""}</form>` : ""}`;
+  $("#lan-pw")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    await api("/api/auth/set", { password: e.target.password.value });
+    toast("Password saved");
+    loadLan();
+  });
+  $("#lan-out")?.addEventListener("click", async () => { await api("/api/auth/logout-all", {}); loadLan(); });
+}
+
 async function loadSystem() {
   loadTransfer().catch((e) => toast(e.message));
+  loadLan().catch(() => {});
   loadPower().catch((e) => { $("#pw-info").innerHTML = `<dt>Error</dt><dd>${esc(e.message)}</dd>`; });
   const s = await api("/api/system");
   const app = OS ? OS.version() : (navigator.userAgent.match(/PhDOS\/([\d.]+)/) || [])[1];
