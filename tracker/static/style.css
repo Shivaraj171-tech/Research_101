@@ -1055,3 +1055,14 @@ dialog.tk { max-width: 640px; width: calc(100% - 32px); }
 .tk-claim { display: flex; gap: 10px; align-items: center; font-size: 14px; }
 .tk-claim span { flex: 1; }
 .th-takes li { margin-bottom: 8px; font-size: 13.5px; }
+
+/* screen overviews + design-A stats */
+.ov { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 4px 0 16px; }
+.ov:empty { display: none; }
+.ov-c { min-height: 112px; padding: 14px 16px; }
+.ov-c .dm-v { font-size: 26px; }
+.ov-c .muted { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+@media (max-width: 760px) { .ov { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.stat { border-radius: 16px; box-shadow: none; }
+.stat::before { display: none; }
+.stat b { font-size: 26px; }

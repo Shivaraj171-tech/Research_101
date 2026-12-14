@@ -53,6 +53,7 @@ function show(route) {
   document.body.dataset.view = view;
   const load = { today: loadToday, calendar: loadCalendar, library: loadLibrary, learn: loadLearn, research: loadResearch, system: loadSystem }[view];
   load().catch((e) => toast(e.message));
+  loadOverview(view).catch(() => {});
   loaded[view] = true;
   window.scrollTo(0, 0);
 }
@@ -1948,3 +1949,45 @@ async function loadDash(L) {
     toast(want === auto ? "Back to auto (light by day, night look after 18:30)" : want === "dark" ? "Night look" : "Light look");
   };
 })();
+
+
+// ================================================================== SCREEN OVERVIEWS (design A)
+// A row of small cards at the top of Library, Research and System: the state of that screen at a glance.
+async function loadOverview(view) {
+  const sec = $(`#view-${view}`);
+  if (!sec || !["library", "research", "system"].includes(view)) return;
+  let ov = $(`#ov-${view}`);
+  if (!ov) { ov = document.createElement("div"); ov.id = `ov-${view}`; ov.className = "ov"; sec.prepend(ov); }
+  const card = (k, v, s, href, sub) => `<a class="card dm ov-c" href="${href}"${sub ? ` data-ovsub="${sub}"` : ""}><span class="dm-k">${k}</span>
+    <span class="dm-v">${v}</span><span class="muted">${s}</span></a>`;
+  const get = (p) => api(p).catch(() => null);
+  if (view === "library") {
+    const d = await get("/api/dashboard");
+    if (!d) return;
+    const r = d.reading || {}, total = (r["to-read"] || 0) + (r.reading || 0) + (r.done || 0), c = (d.continue || [])[0];
+    ov.innerHTML = card("Papers", `${r.done || 0}<small> / ${total}</small>`, `read · ${r.reading || 0} in progress`, "#library") +
+      card("Reading now", c ? `${c.pages ? Math.round((100 * c.page) / c.pages) : 0}%` : "–", c ? esc(c.title || c.doc.split("/").pop()) : "Nothing open", c ? readerUrl(c.doc, c.paper_id) : "#library") +
+      card("Highlights", d.annotations_total || 0, "across your papers", "#library/highlights", "highlights") +
+      card("Up next", d.next_paper ? "→" : "–", d.next_paper ? esc(d.next_paper.title) : "Add papers to get a suggestion", "#library");
+  }
+  if (view === "research") {
+    const [st, th, ex, cl] = await Promise.all([get("/api/plan/today"), get("/api/thesis"), get("/api/experiments"), get("/api/claims")]);
+    const exps = ex?.experiments || [], cls = cl?.claims || [];
+    const running = exps.filter((x) => ["ready", "running", "analysing"].includes(x.status)).length;
+    ov.innerHTML = card("This week's step", st?.step ? `${st.step.days_left}<small> days</small>` : "–", st?.step ? `${esc(st.step.step)} · ${esc(st.step.deadline)}` : "No open deadlines", "#research/plan", "plan") +
+      card("Thesis", th ? `${th.total.toLocaleString()}<small> words</small>` : "–", th ? `${th.today} of ${th.goal} today` : "", "#research/thesis", "thesis") +
+      card("Experiments", `${exps.filter((x) => x.status === "done").length}<small> / ${exps.length} done</small>`, `${running} under way`, "#research/experiments", "experiments") +
+      card("Claims", `${cls.filter((x) => x.evidence === "ok").length}<small> / ${cls.length} backed</small>`, `${cls.filter((x) => x.evidence === "untested").length} with no evidence yet`, "#research/claims", "claims");
+  }
+  if (view === "system") {
+    const [s, lp] = await Promise.all([get("/api/storage"), get("/api/laptops")]);
+    ov.innerHTML = (s ? card("Tablet storage", `${s.internal.free_gb}<small> GB free</small>`, `of ${s.internal.total_gb} GB`, "#system") : "") +
+      (s?.sd ? card("SD card", `${s.sd.free_gb}<small> GB free</small>`, `of ${s.sd.total_gb} GB`, "#system") : "") +
+      (lp ? card("Laptop", lp.pending.length ? "!" : lp.laptops.length, lp.pending.length ? "asking to connect" : lp.laptops.length ? "connected" : "not connected yet", "#system") : "");
+  }
+  ov.onclick = (e) => {
+    const a = e.target.closest("[data-ovsub]");
+    if (!a) return;
+    if (view === "research") { e.preventDefault(); showResSub(a.dataset.ovsub); }
+  };
+}
