@@ -5,7 +5,7 @@
   let D = null;   // {key, title, slides:[{h, html}], i, onDone}
 
   const words = (s) => (s.replace(/<[^>]+>|[#*_`>|-]/g, " ").match(/\S+/g) || []).length;
-  const BUDGET = 120;   // words per slide before it continues on the next one
+  const BUDGET = 130;   // words per slide before it continues on the next one
 
   // split markdown into blocks (paragraphs, lists, tables, code) that must stay whole
   function blocks(text) {
@@ -41,7 +41,8 @@
       };
       for (const b of bl) {
         const w = words(b), sub = /^#{3,6}\s/.test(b);
-        if (cur.length && (n + w > BUDGET || (sub && n > 45))) flush();
+        const small = w < 35 && n + w < BUDGET * 1.3 && !sub;   // a short tail stays on its slide
+        if (cur.length && !small && (n + w > BUDGET || (sub && n > 45))) flush();
         cur.push(b); n += w;
         if (/^\*?(Figure|Fig\.)/.test(b.trim()) && n > BUDGET * 0.7) flush();   // a figure caption closes a slide
       }
