@@ -864,3 +864,11 @@ html { scroll-behavior: smooth; }
 .pv-slide .vid-scene .vs-ic path { stroke-dashoffset: 0; }
 .pv-slide .vid-scene .muted, .pv-slide .vid-scene .vs-cite { color: #6b7280; }
 .vid-share { font-size: 14px; background: #e8efff; color: #1d4ed8; border-radius: 999px; padding: 6px 12px; white-space: nowrap; }
+
+/* video glossary: underlined jargon, tap for a one-line explanation */
+.vs .w.term { text-decoration: underline dotted #2457d6 2px; text-underline-offset: 5px; cursor: help; }
+.vid-stage { position: relative; }
+.vid-term { position: absolute; z-index: 3; width: 420px; max-width: calc(100% - 20px); background: #fff; border-radius: 14px; padding: 14px 16px;
+  box-shadow: 0 12px 36px rgba(0,0,0,.18); border: 1px solid #dbe5fb; animation: rise .2s ease both; }
+.vid-term p { margin: 6px 0 10px; font-size: 17px; line-height: 1.45; }
+.pv-slide .vs .w.term { text-decoration: none; }

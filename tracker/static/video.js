@@ -24,6 +24,10 @@
     const html = String(text || "").split(/(\s+)/).map((t) => {
       if (/^\s+$/.test(t) || !t) return t;
       const num = /\d/.test(t) ? " num" : "";
+      const bare = t.replace(/^[("'“]+|[)"'”.,;:!?]+$/g, "");
+      const g = W.data.glossary || {};
+      const term = g[bare] ? bare : g[bare.toLowerCase()] ? bare.toLowerCase() : "";
+      if (term) return `<span class="w term${num}" data-term="${esc(term)}" role="button" tabindex="0" style="--w:${k++}">${esc(t)}</span>`;
       return `<span class="w${num}" style="--w:${k++}">${esc(t)}</span>`;
     }).join("");
     return `<p class="${cls}">${html}</p>`;
@@ -151,12 +155,26 @@
     $("#vid-chips").onclick = (e) => { const b = e.target.closest("[data-i]"); if (b) go(+b.dataset.i, true); };
     $("#vid-bar").onclick = (e) => { const b = e.target.closest("[data-i]"); if (b) go(+b.dataset.i, true); };
     $("#vid-present").onclick = presentToggle;
+    $("#vid-stage").addEventListener("click", (e) => {      // tap a jargon word: a plain one-line explanation
+      const w = e.target.closest(".term");
+      $("#vid-term")?.remove();
+      if (!w) return;
+      e.stopPropagation();
+      const was = W.playing;
+      if (was) pause();
+      const r = w.getBoundingClientRect(), box = $("#vid-stage").getBoundingClientRect();
+      $("#vid-stage").insertAdjacentHTML("beforeend", `<div class="vid-term" id="vid-term" style="left:${Math.max(10, Math.min(r.left - box.left, box.width - 440))}px;top:${r.bottom - box.top + $("#vid-stage").scrollTop + 8}px">
+        <b>${esc(w.textContent.replace(/[.,;:]$/, ""))}</b><p>${esc(W.data.glossary[w.dataset.term])}</p>
+        <button class="small" id="vid-term-ok">${was ? "Got it, continue" : "Got it"}</button></div>`);
+      if (window.LumenOS && LumenOS.speak && W.voice) LumenOS.speak(W.data.glossary[w.dataset.term], 0.95);
+      $("#vid-term-ok").onclick = (ev) => { ev.stopPropagation(); $("#vid-term").remove(); if (was) play(); };
+    });
     let x0 = null;
     $("#vid-stage").addEventListener("pointerdown", (e) => { x0 = e.clientX; });
     $("#vid-stage").addEventListener("pointerup", (e) => {
       if (x0 === null) return;
       const dx = e.clientX - x0; x0 = null;
-      if (Math.abs(dx) > 70) go(W.i + (dx < 0 ? 1 : -1), true);
+      if (Math.abs(dx) > 70 && !e.target.closest(".vid-term")) go(W.i + (dx < 0 ? 1 : -1), true);
     });
     document.addEventListener("keydown", (e) => {
       if ($("#video").hidden || /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
@@ -297,7 +315,7 @@
     const seen = d.videos.filter((v) => w[v.slug]).length;
     $("#videos-box").innerHTML = `<div class="card"><div class="section-head"><h2>Paper videos</h2>
         <span class="muted">${seen} of ${d.videos.length} watched</span></div>
-        <p class="muted">Each paper in about two minutes: the goal, what they did step by step, the results, the flaw and the fix, then a quick check. Read aloud by the tablet; tap “Pause after each scene” to go at your own pace.</p></div>
+        <p class="muted">Each paper in about two minutes: the goal, what they did step by step, the results, the flaw and the fix, then a quick check. Read aloud by the tablet. Tap an underlined word for a plain explanation, or turn on “Pause after each scene” to go at your own pace.</p></div>
       ${Object.keys(groups).sort().map((f) => `<h3 class="vid-group">${esc(topicName(f))}</h3><div class="vid-grid">
         ${groups[f].map((v, k) => `<button class="vid-tile ${w[v.slug] ? "seen" : ""}" data-v="${esc(v.slug)}" style="--k:${k}">
           <span class="vid-icons">${v.steps.map((s) => icon(s.icon, "mini")).join("")}</span>

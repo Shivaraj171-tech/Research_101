@@ -16,6 +16,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import paper_results as PR  # noqa: E402
 import paper_reviews as P  # noqa: E402
 from make_whiteboards import ICONS  # noqa: E402
+from video_glossary import ALIASES, GLOSSARY  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "assets", "papers", "videos.json")
@@ -61,7 +62,8 @@ def main():
     vids = [video(p) for p in papers]
     used = sorted({s["icon"] for v in vids for s in v["steps"]} | {"chart", "warn", "bulb", "check", "target"})
     data = {"generated": "from scripts/paper_reviews.py and scripts/paper_results.py",
-            "icons": {k: ICONS[k] for k in used if k in ICONS}, "videos": vids}
+            "icons": {k: ICONS[k] for k in used if k in ICONS},
+            "glossary": {**GLOSSARY, **{a: GLOSSARY[t] for a, t in ALIASES.items()}}, "videos": vids}
     with open(OUT, "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, indent=1)
     print(f"{len(vids)} videos -> {os.path.relpath(OUT, ROOT)}")
