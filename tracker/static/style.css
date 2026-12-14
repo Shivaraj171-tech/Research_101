@@ -873,3 +873,5 @@ html { scroll-behavior: smooth; }
   box-shadow: 0 12px 36px rgba(0,0,0,.18); border: 1px solid #dbe5fb; }
 .vid-term p { margin: 6px 0 10px; font-size: 17px; line-height: 1.45; }
 .pv-slide .vs .w.term { text-decoration: none; }
+
+.pc-copy-bar { background: #fff4d6; color: #6b4e00; text-align: center; font-size: 14px; padding: 6px 12px; border-bottom: 1px solid #f0dca0; }

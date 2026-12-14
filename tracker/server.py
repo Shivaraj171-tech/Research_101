@@ -80,6 +80,7 @@ ALLOWED_HOSTS = {"localhost", "127.0.0.1", "[::1]"} | {
     h.strip().lower() for h in os.environ.get("PHD_ALLOWED_HOSTS", "").split(",") if h.strip()}
 # Laptop/PC over home Wi-Fi: off unless PHD_LAN=1 (then other devices must sign in; see auth.py)
 LAN = os.environ.get("PHD_LAN") == "1"
+PC_COPY = os.environ.get("PHD_PC_COPY", "")     # set by lumen_pc.py serve: the time of the copy
 PUBLIC_PATHS = {"/login.html", "/login.js", "/style.css", "/icon.svg", "/manifest.webmanifest", "/api/login"}
 
 
@@ -727,6 +728,9 @@ class Handler(BaseHTTPRequestHandler):
             ".png": "image/png", ".wasm": "application/wasm",
         }.get(path.suffix, "application/octet-stream")
         body = path.read_bytes()
+        if PC_COPY and path.name == "index.html":      # running on the PC from the tablet copy: say so on every page
+            body = body.replace(b"<body>", b'<body><div class="pc-copy-bar">PC copy of your tablet, from '
+                                + PC_COPY.encode() + b'. Changes here stay on this PC.</div>', 1)
         self.send_response(HTTPStatus.OK)
         self.send_header("Content-Type", ctype)
         self.send_header("Cache-Control", "max-age=86400" if "/vendor/" in path.as_posix() else "no-cache")
