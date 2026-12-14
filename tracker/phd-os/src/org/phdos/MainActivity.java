@@ -70,6 +70,9 @@ public class MainActivity extends Activity {
         }
     }
     LumenBridge bridge;
+    Button appsBtn;
+    android.app.Presentation big;     // slides on a TV / projector the tablet casts to (a second display)
+    android.hardware.display.DisplayManager dm;
     String pending;            // URL (from a share/notification) to open once the server answers
     static boolean screenRx;   // screen on/off receiver registered once per process
     final Handler handler = new Handler();
@@ -114,6 +117,7 @@ public class MainActivity extends Activity {
         root.addView(web, new FrameLayout.LayoutParams(-1, -1));
 
         Button apps = new Button(this);
+        appsBtn = apps;
         apps.setText("⊞");
         apps.setTextSize(20);
         apps.setTextColor(Color.parseColor("#E8E9EC"));
@@ -131,6 +135,47 @@ public class MainActivity extends Activity {
         registerScreenReporter();
         takeOpenUrl(getIntent());
         openPlatform();
+        dm = (android.hardware.display.DisplayManager) getSystemService(DISPLAY_SERVICE);
+        dm.registerDisplayListener(new android.hardware.display.DisplayManager.DisplayListener() {
+            @Override public void onDisplayAdded(int id) { showBigScreen(); }
+            @Override public void onDisplayRemoved(int id) { showBigScreen(); }
+            @Override public void onDisplayChanged(int id) { }
+        }, handler);
+        showBigScreen();
+    }
+
+    /** When a TV or projector is connected (cast / wireless display), show the presenter view there. */
+    void showBigScreen() {
+        android.view.Display[] ds = dm.getDisplays(android.hardware.display.DisplayManager.DISPLAY_CATEGORY_PRESENTATION);
+        android.view.Display d = ds.length > 0 ? ds[0] : null;
+        if (big != null && (d == null || big.getDisplay().getDisplayId() != d.getDisplayId())) {
+            try { big.dismiss(); } catch (Exception ignored) { }
+            big = null;
+        }
+        if (d == null || big != null) return;
+        big = new android.app.Presentation(this, d);
+        WebView w = new WebView(big.getContext());
+        w.getSettings().setJavaScriptEnabled(true);
+        w.getSettings().setDomStorageEnabled(true);
+        w.setBackgroundColor(Color.WHITE);
+        w.setWebViewClient(new WebViewClient() {
+            @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) { return true; }
+        });
+        w.loadUrl(HOME + "present.html");
+        big.setContentView(w);
+        try { big.show(); } catch (Exception e) { big = null; }
+    }
+
+    String bigScreenName() {
+        return big != null ? String.valueOf(big.getDisplay().getName()) : "";
+    }
+
+    void immersive(boolean on) {
+        android.view.View dv = getWindow().getDecorView();
+        dv.setSystemUiVisibility(on ? (android.view.View.SYSTEM_UI_FLAG_FULLSCREEN | android.view.View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+                | android.view.View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY | android.view.View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+                | android.view.View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION | android.view.View.SYSTEM_UI_FLAG_LAYOUT_STABLE) : 0);
+        appsBtn.setVisibility(on ? android.view.View.GONE : android.view.View.VISIBLE);
     }
 
     class Client extends WebViewClient {

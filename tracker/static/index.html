@@ -36,6 +36,7 @@
     <div id="qs-results" class="qs-results" hidden></div>
   </div>
   <div class="hero" id="hero"></div>
+  <div class="card plan" id="plan" hidden></div>
   <div class="tiles" id="tiles"></div>
   <details class="card week-card" id="week-card">
     <summary><b>This week</b><span class="muted" id="week-sum"></span></summary>
@@ -289,7 +290,7 @@
   </div>
 
   <div class="rsub" id="rsub-meetings" hidden>
-    <div class="row"><button id="mt-new">New meeting</button><span class="muted">Actions with a date also appear as deadlines.</span></div>
+    <div class="row"><button id="mt-new">New meeting</button><button class="ghost" id="mt-deck">Slides for the next meeting</button><span class="muted">Actions with a date also appear as deadlines.</span></div>
     <form class="card" id="mt-form" hidden>
       <input type="hidden" name="id">
       <div class="row"><input name="day" type="date" aria-label="Day"><input name="who" placeholder="With (Supervisor)"></div>
@@ -464,10 +465,23 @@
 <!-- slides view for long pages and papers -->
 <div id="deck" hidden>
   <div class="deck-head"><b id="deck-title"></b><span class="muted" id="deck-count"></span>
+    <button class="ghost small" id="deck-gridbtn" title="All slides (G)">All slides</button>
+    <button class="ghost small" id="deck-present" title="Present: pen, pointer, big screen">Present</button>
     <button class="ghost small" id="deck-page">Page view</button><button class="ghost small" id="deck-close" aria-label="Close">Close</button></div>
   <div class="deck-progress"><i id="deck-bar"></i></div>
-  <article id="deck-slide" class="deck-slide"></article>
-  <div class="deck-foot"><button class="ghost" id="deck-prev">Back</button><span class="muted">Swipe, or use the arrow keys</span><button id="deck-next">Next</button></div>
+  <div class="deck-tools" id="deck-tools" hidden>
+    <button data-tool="laser" title="Laser pointer (L)">● Pointer</button><button data-tool="pen" title="Pen (P)">✎ Pen</button>
+    <button id="deck-clear">Clear ink</button><button id="deck-black" title="Black screen (B)">◼ Black</button>
+    <span class="sep"></span><span class="deck-timer" id="deck-timer">0:00</span><span class="sep"></span>
+    <button id="deck-cast">📺 TV or projector</button><button id="deck-link">💻 Laptop browser</button>
+  </div>
+  <div class="deck-share card" id="deck-share" hidden></div>
+  <div class="deck-stage" id="deck-stage">
+    <article id="deck-slide" class="deck-slide"></article>
+    <canvas id="deck-ink"></canvas>
+    <div class="deck-grid" id="deck-grid" hidden></div>
+  </div>
+  <div class="deck-foot"><button class="ghost" id="deck-prev">Back</button><span class="muted">Swipe, tap the edges, or use the arrow keys · G for all slides</span><button id="deck-next">Next</button></div>
 </div>
 
 <!-- study assistant (on-device model) -->

@@ -54,6 +54,7 @@ import anki
 import sketches
 import auth
 import decks
+import present
 import ipaddress
 import inbox
 import learn  # noqa: E402  (tracker/learn.py)
@@ -770,6 +771,9 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header("Cache-Control", "max-age=86400")
             self.end_headers()
             return self.wfile.write(body)
+        if u.path == "/api/present":      # long-poll for the big-screen view (no database)
+            v = int(parse_qs(u.query).get("v", ["0"])[0] or 0)
+            return self.send_json(present.wait(v) | {"sharing": present.sharing()})
         if u.path == "/api/med/search":   # kiwix full-text search, outside the database lock
             mq = parse_qs(u.query).get("q", [""])[0]
             return self.send_json({"results": medicine.search(mq), "notice": medicine.NOTICE})
@@ -866,6 +870,16 @@ class Handler(BaseHTTPRequestHandler):
                 shutil.move(str(src), str(dest))
                 return self.import_pdf({"file": f"Inbox/{src.name}"})
             except (ValueError, KeyError, OSError) as e:
+                return self.send_json({"error": str(e)}, HTTPStatus.BAD_REQUEST)
+        if u.path == "/api/present":
+            return self.send_json({"v": present.update(self.read_json())})
+        if u.path == "/api/present/share":
+            if not self.local():
+                return self.send_json({"error": "do this on the tablet itself"}, HTTPStatus.FORBIDDEN)
+            try:
+                return self.send_json(present.share(bool(self.read_json().get("on")), STATIC, {
+                    "/repo/": REPO_ROOT, "/sketch/": DB_PATH.parent / "sketches", "/anki/": DB_PATH.parent / "anki-media"}))
+            except (ValueError, OSError) as e:
                 return self.send_json({"error": str(e)}, HTTPStatus.BAD_REQUEST)
         if u.path == "/api/ai/ask":   # streams the answer; the model is slow, so no DB lock while it writes
             try:

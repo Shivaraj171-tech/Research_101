@@ -140,6 +140,22 @@ public class LumenBridge {
     // ---- Do not disturb / focus ----
     NotificationManager nm() { return (NotificationManager) act.getSystemService(Context.NOTIFICATION_SERVICE); }
 
+    /** Open Android's screen-casting picker (wireless display / Miracast: smart TVs, projectors, Windows "Connect"). */
+    @JavascriptInterface public void openCast() {
+        if (!ok()) return;
+        act.runOnUiThread(() -> {
+            for (String a : new String[]{"android.settings.WIFI_DISPLAY_SETTINGS", "android.settings.CAST_SETTINGS", Settings.ACTION_DISPLAY_SETTINGS}) {
+                try { act.startActivity(new Intent(a)); return; } catch (Exception ignored) { }
+            }
+        });
+    }
+
+    /** Name of the TV or projector showing the presenter view, or "" when none is connected. */
+    @JavascriptInterface public String bigScreen() { return ok() ? act.bigScreenName() : ""; }
+
+    /** Hide the status and navigation bars (presenting). */
+    @JavascriptInterface public void immersive(boolean on) { if (ok()) act.runOnUiThread(() -> act.immersive(on)); }
+
     @JavascriptInterface public boolean dndAccess() { return ok() && nm().isNotificationPolicyAccessGranted(); }
 
     @JavascriptInterface public void requestDnd() {

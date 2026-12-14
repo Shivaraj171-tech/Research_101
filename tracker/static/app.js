@@ -111,6 +111,7 @@ async function loadToday() {
       <div class="row"><a class="btn" href="${readerUrl(heroDoc.doc, heroDoc.id)}">${heroDoc.verb}</a>
       <button class="ghost" id="hero-focus">Start ${focus.mins} min focus</button></div>`
     : `<div class="k">Your next step</div><b>Add a paper to start</b><div class="row"><a class="btn" href="#library/add">Add a paper</a></div>`;
+  buildPlan(d, heroDoc).catch(() => {});
   $("#hero-focus")?.addEventListener("click", () => { $("#focus").scrollIntoView({ behavior: "smooth" }); $("#focus-go").click(); });
   $("#tiles").innerHTML = [
     ["ask", "✦", "Ask your papers", `${total} papers, offline`, "c-ask"],
@@ -950,6 +951,36 @@ $("#ask-form").onsubmit = (e) => {
   askQ(q);
 };
 
+// ---- today's study plan: about 45 minutes, mixing kinds of work (retrieval, a lesson, reading, recall)
+let pendingLesson = null;
+async function buildPlan(d, heroDoc) {
+  const key = "plan:" + todayISO();
+  const done = new Set(JSON.parse(localStorage.getItem(key) || "[]"));
+  const L = d.learn, n = L.due + L.new;
+  const courses = (await api("/api/courses").catch(() => ({ courses: [] }))).courses;
+  const lesson = courses.flatMap((c) => c.lessons.map((l) => ({ ...l, course: c.title }))).find((l) => !l.done);
+  const recall = (d.continue || [])[1] || (d.continue || [])[0];
+  const items = [
+    n && { id: "cards", min: Math.min(15, Math.max(5, Math.ceil(n / 4))), t: "Review flashcards", s: `${n} cards due or new`, go: () => (location.hash = "#learn") },
+    lesson && { id: "lesson:" + lesson.path, min: 10, t: "One lesson, as slides", s: `${lesson.title}`, go: () => { pendingLesson = lesson.path; location.hash = "#learn/courses"; } },
+    heroDoc && { id: "read:" + heroDoc.doc, min: 15, t: heroDoc.verb, s: heroDoc.title, go: () => (location.href = readerUrl(heroDoc.doc, heroDoc.id)) },
+    recall && { id: "recall:" + recall.doc, min: 5, t: "Recall without looking", s: `Write 3 lines on what you remember of ${recall.title || "your last paper"}, then check`, go: () => { location.hash = "#research/notebook"; } },
+  ].filter(Boolean);
+  if (!items.length) return;
+  const total = items.reduce((a, x) => a + x.min, 0), left = items.filter((x) => !done.has(x.id));
+  const box = $("#plan");
+  box.hidden = false;
+  box.innerHTML = `<div class="section-head"><h2>Today's plan</h2><span class="muted">${left.length ? `${left.reduce((a, x) => a + x.min, 0)} of ${total} min left` : "All done, well done"}</span></div>
+    <ol class="plan-list">${items.map((x, i) => `<li class="${done.has(x.id) ? "done" : ""}" style="--i:${i}">
+      <button class="plan-tick" data-tick="${esc(x.id)}" aria-label="Mark done">${done.has(x.id) ? "✓" : ""}</button>
+      <button class="plan-go" data-go="${i}"><b>${esc(x.t)}</b><span class="muted">${esc(x.s)}</span></button><span class="pill">${x.min} min</span></li>`).join("")}</ol>`;
+  box.onclick = (e) => {
+    const tk = e.target.closest("[data-tick]"), go = e.target.closest("[data-go]");
+    if (tk) { done.has(tk.dataset.tick) ? done.delete(tk.dataset.tick) : done.add(tk.dataset.tick); localStorage.setItem(key, JSON.stringify([...done])); buildPlan(d, heroDoc); }
+    if (go) { const x = items[+go.dataset.go]; done.add(x.id); localStorage.setItem(key, JSON.stringify([...done])); x.go(); }
+  };
+}
+
 // ================================================================== HOME: tiles + instant search
 $("#tiles").addEventListener("click", (e) => {
   const t = e.target.closest("[data-tile]")?.dataset.tile;
@@ -1175,6 +1206,7 @@ async function loadCourses() {
       <div class="course-quiz"></div>
       <p class="small-note">Educational material, not for patient care.</p></div>`;
   }).join("") || `<p class="muted">No courses yet.</p>`;
+  if (pendingLesson) { const p = pendingLesson; pendingLesson = null; $(`#courses-box a[data-path="${CSS.escape(p)}"]`)?.click(); }
 }
 $("#courses-box").addEventListener("click", async (e) => {
   const card = e.target.closest(".course");
@@ -1280,13 +1312,15 @@ function nextCard() {
   }
 }
 const GRADE = { 0: ["Again", "bad"], 1: ["Hard", "warn"], 2: ["Good", "good"], 3: ["Easy", "accent"] };
-const gradeBtns = (gs) => gs.map((g) => `<button class="grade ${GRADE[g][1]}" data-g="${g}">${GRADE[g][0]}</button>`).join("");
+const ivl = (d) => (d === 0 ? "today" : d < 31 ? `${d} d` : d < 365 ? `${Math.round(d / 30)} mo` : `${(d / 365).toFixed(1)} y`);
+const gradeBtns = (gs) => gs.map((g) => `<button class="grade ${GRADE[g][1]}" data-g="${g}">${GRADE[g][0]}${
+  rq[0]?.next ? `<small class="ivl">${ivl(rq[0].next[g])}</small>` : ""}</button>`).join("");
 function bindGrades(c) {
   $$(".grade").forEach((b) => (b.onclick = async () => {
     const g = +b.dataset.g;
     await api("/api/learn/review", { id: c.id, grade: g });
     rq.shift();
-    if (g === 0) rq.splice(Math.min(rq.length, 3), 0, { ...c, due: todayISO() }); // see it again soon
+    if (g === 0) rq.splice(Math.min(rq.length, 3), 0, { ...c, due: todayISO(), next: undefined }); // see it again soon
     nextCard();
     api("/api/learn/stats").then((s) => {
       const b0 = $$("#learn-stats .stat b");
@@ -1652,3 +1686,32 @@ $("#theorem-form").onsubmit = async (e) => {
 $("#log-form").day.value = todayISO();
 show(location.hash.slice(1) || "today");
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});
+
+// ---- supervisor meeting deck: built from everything logged since the last meeting
+$("#mt-deck").onclick = async () => {
+  const [w, nb, mt] = await Promise.all([api("/api/week"), api("/api/notebook"), api("/api/meetings")]);
+  const today = todayISO();
+  const past = mt.meetings.filter((m) => m.day <= today).sort((a, b) => b.day.localeCompare(a.day));
+  const nextM = mt.meetings.filter((m) => m.day > today).sort((a, b) => a.day.localeCompare(b.day))[0];
+  const last = past[0], since = last ? last.day : "";
+  const entries = nb.entries.filter((e) => !since || e.day > since);
+  const by = (k) => entries.filter((e) => e.kind === k);
+  const li = (xs, f) => `<ul>${xs.map((x) => `<li>${f(x)}</li>`).join("")}</ul>`;
+  const entry = (e) => `<span class="muted">${esc(e.day.slice(5))}${e.project ? " · " + esc(e.project) : ""}</span> ${md.render(e.text, "")}`;
+  const slides = [];
+  const add = (h, html) => html && slides.push({ h: esc(h), html });
+  const chunk = (h, xs, f, n = 4) => { for (let i = 0; i < xs.length; i += n) add(h + (i ? " (continued)" : ""), li(xs.slice(i, i + n), f)); };
+  add(`Progress update${nextM ? " · " + new Date(nextM.day).toLocaleDateString(undefined, { day: "numeric", month: "short" }) : ""}`,
+    `<p>${since ? `Since our meeting on ${esc(since)}` : "This period"}: ${entries.length} notebook entries, ${(w.minutes / 60).toFixed(1)} h focused work this week, ${w.papers_opened.length} papers read.</p>`);
+  slides[0] && (slides[0].cover = true);
+  if (last) { const acts = Array.isArray(last.actions) ? last.actions : JSON.parse(last.actions || "[]"); acts.length && add("Actions from last time", li(acts, (a) => `${a.done ? "✓" : "○"} ${esc(a.text)}${a.due ? ` <span class="muted">(due ${esc(a.due)})</span>` : ""}`)); }
+  chunk("What I did", [...by("experiment"), ...by("note")], entry);
+  chunk("Results", by("result"), entry, 2);
+  chunk("Where I'm stuck", by("problem"), entry, 3);
+  chunk("Ideas to discuss", by("idea"), entry, 3);
+  w.papers_opened.length && chunk("Papers I read", w.papers_opened, (p) => esc(p.title || p.doc), 6);
+  w.upcoming?.length && add("Coming up", li(w.upcoming.slice(0, 6), (u) => `${esc(u.due || u.day || "")} · ${esc(u.title || u.text || "")}`));
+  const qs = (nextM?.agenda || "").split("\n").map((x) => x.replace(/^[-*\d.\s]+/, "").trim()).filter(Boolean);
+  add("Questions for you", qs.length ? li(qs, esc) : `<p class="muted">Add your questions to the next meeting's agenda and they appear here.</p>`);
+  openDeckSlides({ key: "meeting:" + (nextM?.day || today), title: "Supervisor meeting", slides });
+};

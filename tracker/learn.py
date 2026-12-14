@@ -17,6 +17,7 @@ from __future__ import annotations
 import csv
 import datetime as dt
 import json
+import math
 import runpy
 import sqlite3
 from pathlib import Path
@@ -73,6 +74,10 @@ def now() -> str:
 
 def init(con: sqlite3.Connection, repo_root: Path) -> int:
     con.executescript(SCHEMA)
+    cols = {r[1] for r in con.execute("PRAGMA table_info(cards)")}
+    for col, typ in (("stability", "REAL"), ("difficulty", "REAL"), ("last_review", "TEXT")):
+        if col not in cols:   # FSRS memory state (added 2026-12-14); NULL until the card's next review
+            con.execute(f"ALTER TABLE cards ADD COLUMN {col} {typ}")
     return seed(con, repo_root)
 
 
@@ -114,22 +119,77 @@ def seed(con: sqlite3.Connection, repo_root: Path) -> int:
 
 # ------------------------------------------------------------------ scheduling
 
-def schedule(card: sqlite3.Row, grade: int) -> dict:
-    """SM-2 style update (close to Anki's defaults). Returns the new fields."""
-    ease, interval, reps, lapses = card["ease"], card["interval"], card["reps"], card["lapses"]
-    if grade == 0:
-        return {"ease": max(1.3, ease - 0.2), "interval": 0, "reps": 0,
-                "lapses": lapses + 1, "due": today().isoformat()}
-    if reps == 0:
-        interval = {1: 1, 2: 1, 3: 4}[grade]
-    elif reps == 1:
-        interval = {1: 2, 2: 4, 3: 7}[grade]
+# FSRS-6 (Free Spaced Repetition Scheduler, open-spaced-repetition.github.io), default parameters, whole days.
+# It models each card's memory with stability S (days until recall drops to 90%) and difficulty D (1-10),
+# and schedules the next review for when recall is predicted to fall to RETENTION.
+W = [0.212, 1.2931, 2.3065, 8.2956, 6.4133, 0.8334, 3.0194, 0.001, 1.8722, 0.1666, 0.796, 1.4835,
+     0.0614, 0.2629, 1.6483, 0.6014, 1.8729, 0.5425, 0.0912, 0.0658, 0.1542]
+RETENTION = 0.9
+MAX_IVL = 3650
+
+
+def _decay():
+    return -W[20]
+
+
+def _factor():
+    return 0.9 ** (1 / _decay()) - 1
+
+
+def recall(elapsed: float, s: float) -> float:
+    return (1 + _factor() * elapsed / s) ** _decay()
+
+
+def _clamp_d(d):
+    return min(10.0, max(1.0, d))
+
+
+def _d0(g):
+    return _clamp_d(W[4] - math.exp(W[5] * (g - 1)) + 1)
+
+
+def _interval(s: float) -> int:
+    ivl = s / _factor() * (RETENTION ** (1 / _decay()) - 1)
+    return int(min(MAX_IVL, max(1, round(ivl))))
+
+
+def schedule(card, grade: int) -> dict:
+    """FSRS update. grade 0 again, 1 hard, 2 good, 3 easy (FSRS ratings 1-4). Returns the new fields."""
+    g = grade + 1
+    s, d = card["stability"], card["difficulty"]
+    reps, lapses = card["reps"], card["lapses"]
+    last = card["last_review"]
+    if s is None or d is None:
+        if reps == 0:                                   # brand new card
+            s, d = W[g - 1], _d0(g)
+            return _out(s, d, reps + 1, lapses + (g == 1), g)
+        s = max(1.0, float(card["interval"] or 1))      # a card scheduled by the old method: start from its interval
+        d = _clamp_d(11 - 4 * (card["ease"] - 1.3))    # ease 1.3..2.8 -> difficulty ~11..5
+    elapsed = max(0, (today() - dt.date.fromisoformat(last)).days) if last else int(card["interval"] or 0)
+    if elapsed == 0:                                    # reviewed again the same day
+        s2 = s * math.exp(W[17] * (g - 3 + W[18])) * s ** -W[19]
+        s = max(s2, s) if g >= 3 else s2
     else:
-        factor = {1: 1.2, 2: ease, 3: ease * 1.3}[grade]
-        interval = max(interval + 1, round(interval * factor))
-    ease = max(1.3, ease + {1: -0.15, 2: 0.0, 3: 0.15}[grade])
-    return {"ease": ease, "interval": interval, "reps": reps + 1, "lapses": lapses,
-            "due": (today() + dt.timedelta(days=interval)).isoformat()}
+        r = recall(elapsed, s)
+        if g == 1:
+            s = min(s, W[11] * d ** -W[12] * ((s + 1) ** W[13] - 1) * math.exp(W[14] * (1 - r)))
+        else:
+            s = s * (math.exp(W[8]) * (11 - d) * s ** -W[9] * (math.exp(W[10] * (1 - r)) - 1)
+                     * (W[15] if g == 2 else 1) * (W[16] if g == 4 else 1) + 1)
+    dd = -W[6] * (g - 3)
+    d = _clamp_d(W[7] * _d0(4) + (1 - W[7]) * (d + dd * (10 - d) / 9))
+    return _out(max(0.01, s), d, reps + 1, lapses + (g == 1), g)
+
+
+def _out(s, d, reps, lapses, g):
+    ivl = 0 if g == 1 else _interval(s)               # "again": see it again today
+    return {"stability": s, "difficulty": d, "interval": ivl, "reps": reps, "lapses": lapses,
+            "ease": round(1.3 + (11 - d) / 4, 2), "due": (today() + dt.timedelta(days=ivl)).isoformat()}
+
+
+def preview(card) -> dict:
+    """Next interval in days for each grade, shown on the buttons."""
+    return {gr: schedule(card, gr)["interval"] for gr in GRADES}
 
 
 def review(con: sqlite3.Connection, card_id: int, grade: int) -> dict:
@@ -139,8 +199,9 @@ def review(con: sqlite3.Connection, card_id: int, grade: int) -> dict:
     if not card:
         raise ValueError("no such card")
     new = schedule(card, grade)
-    con.execute("UPDATE cards SET ease=?, interval=?, reps=?, lapses=?, due=? WHERE id=?",
-                (new["ease"], new["interval"], new["reps"], new["lapses"], new["due"], card_id))
+    con.execute("UPDATE cards SET ease=?, interval=?, reps=?, lapses=?, due=?, stability=?, difficulty=?, last_review=?"
+                " WHERE id=?", (new["ease"], new["interval"], new["reps"], new["lapses"], new["due"],
+                               new["stability"], new["difficulty"], today().isoformat(), card_id))
     con.execute("INSERT INTO reviews(card_id, day, grade, at) VALUES (?,?,?,?)",
                 (card_id, today().isoformat(), grade, now()))
     con.commit()
@@ -153,6 +214,8 @@ def _rows(con, sql, args=()):
 
 def _card(d: dict) -> dict:
     d["options"] = json.loads(d.get("options") or "[]")
+    if "reps" in d and "stability" in d:
+        d["next"] = preview(d)
     return d
 
 
