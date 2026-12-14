@@ -1993,10 +1993,10 @@ async function loadOverview(view) {
       card("Claims", `${cls.filter((x) => x.evidence === "ok").length}<small> / ${cls.length} backed</small>`, `${cls.filter((x) => x.evidence === "untested").length} with no evidence yet`, "#research/claims", "claims");
   }
   if (view === "system") {
-    const [s, lp] = await Promise.all([get("/api/storage"), get("/api/laptops")]);
+    const [s, br] = await Promise.all([get("/api/storage"), get("/api/bridge")]);
     ov.innerHTML = (s ? card("Tablet storage", `${s.internal.free_gb}<small> GB free</small>`, `of ${s.internal.total_gb} GB`, "#system") : "") +
       (s?.sd ? card("SD card", `${s.sd.free_gb}<small> GB free</small>`, `of ${s.sd.total_gb} GB`, "#system") : "") +
-      (lp ? card("Laptop", lp.pending.length ? "!" : lp.laptops.length, lp.pending.length ? "asking to connect" : lp.laptops.length ? "connected" : "not connected yet", "#system") : "");
+      (br ? card("Laptop", br.laptop ? "On" : "Off", br.laptop ? `${esc(br.laptop.name)}${br.ai ? ` · AI: ${esc(br.ai)}` : ""}` : "open Lumen Bridge on the laptop", "#system") : "");
   }
   ov.onclick = (e) => {
     const a = e.target.closest("[data-ovsub]");
