@@ -49,6 +49,7 @@ import research
 import medicine
 import calendar_view
 import transfer
+import anki
 import inbox
 import learn  # noqa: E402  (tracker/learn.py)
 
@@ -718,6 +719,8 @@ class Handler(BaseHTTPRequestHandler):
         if u.path == "/api/med/search":   # kiwix full-text search, outside the database lock
             mq = parse_qs(u.query).get("q", [""])[0]
             return self.send_json({"results": medicine.search(mq), "notice": medicine.NOTICE})
+        if u.path.startswith("/anki/"):     # images from imported Anki decks
+            return self.serve_file(DB_PATH.parent / "anki-media", u.path[6:])
         if u.path.startswith("/transfer/"):
             try:
                 f = transfer.path_of(unquote(u.path[10:]))
@@ -1262,6 +1265,13 @@ class Handler(BaseHTTPRequestHandler):
             return self.send_json({"ok": True})
         if path == "/api/calendar":
             return self.send_json({"id": calendar_view.save(c, b)})
+        if path == "/api/learn/anki":
+            f = transfer.path_of(str(b.get("name", "")))
+            if f.suffix.lower() not in (".apkg", ".colpkg"):
+                raise ValueError("choose an Anki deck file (.apkg)")
+            r = anki.import_apkg(c, f, DB_PATH.parent / "anki-media", b.get("deck") or None)
+            f.unlink()
+            return self.send_json(r)
         if path == "/api/transfer/text":
             ua = self.headers.get("User-Agent", "")
             transfer.add_clip(c, b.get("text", ""), "tablet" if "PhDOS" in ua or "Android" in ua else "computer")

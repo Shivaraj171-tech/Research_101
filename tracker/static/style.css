@@ -556,3 +556,5 @@ input.sw-sm { width: 20px; height: 20px; min-height: 0; margin: 0; flex: none; a
 .xf-row > div { display: flex; flex-direction: column; min-width: 0; }
 .xf-row b, .clip-t { overflow-wrap: anywhere; }
 #xf-text textarea { flex: 1; min-width: 200px; }
+
+.card-img { max-width: 100%; max-height: 360px; border-radius: 8px; display: block; margin: 6px 0; }

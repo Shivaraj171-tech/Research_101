@@ -5,7 +5,7 @@ const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) =>
   ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const nl2br = (s) => esc(s).replace(/\n/g, "<br>");
+const nl2br = (s) => esc(s).replace(/\[img:(\/anki\/[\w.\-]+)\]/g, '<img class="card-img" src="$1" alt="">').replace(/\n/g, "<br>");
 
 async function api(path, body) {
   const opts = body === undefined ? {} : {
@@ -746,6 +746,24 @@ $("#xfer").addEventListener("click", async (e) => {
   if (act === "cdel") await api("/api/transfer/clipdel", { i: +row.dataset.i });
   loadTransfer();
 });
+
+// --- Anki import (Learn -> Decks)
+$("#anki-file").onchange = async (e) => {
+  const f = e.target.files[0];
+  e.target.value = "";
+  if (!f) return;
+  const st = $("#anki-state");
+  st.textContent = `Uploading ${f.name}…`;
+  try {
+    const up = await fetch("/api/transfer/upload", { method: "POST", body: f,
+      headers: { "Content-Type": "application/octet-stream", "X-File-Name": encodeURIComponent(f.name) } }).then((r) => r.json());
+    if (up.error) throw new Error(up.error);
+    st.textContent = "Importing cards… (big decks take a minute)";
+    const r = await api("/api/learn/anki", { name: up.name });
+    st.textContent = `Added ${r.added} cards to "${r.deck}"${r.images ? ` with ${r.images} images` : ""}${r.skipped ? ` (${r.skipped} skipped: empty or already there)` : ""}.`;
+    loadDecks().catch(() => {});
+  } catch (err) { st.textContent = err.message; }
+};
 
 async function loadSystem() {
   loadTransfer().catch((e) => toast(e.message));

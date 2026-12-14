@@ -227,6 +227,12 @@
 
   <div class="sub" id="sub-decks" hidden>
     <div id="decks-box"></div>
+    <div class="card">
+      <h2>Import an Anki deck</h2>
+      <p class="muted">Shared decks (.apkg), for example anatomy or radiology decks, become Lumen flashcards with their images.</p>
+      <label class="btn small ghost">Choose .apkg file<input type="file" id="anki-file" accept=".apkg,.colpkg" hidden></label>
+      <p class="muted" id="anki-state"></p>
+    </div>
     <form id="card-form" class="card">
       <h2>Write a card</h2>
       <input name="deck" placeholder="Deck (default: My cards)" list="deck-names">
