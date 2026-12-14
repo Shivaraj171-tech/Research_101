@@ -1936,8 +1936,11 @@ async function loadDash(L) {
   if (!b) return;
   b.onclick = () => {
     const cur = document.documentElement.dataset.theme;
-    localStorage.setItem("theme", cur === "dark" ? "light" : "dark");
+    const want = cur === "dark" ? "light" : "dark";
+    const h = new Date().getHours() + new Date().getMinutes() / 60;
+    const auto = h >= 7 && h < 18.5 ? "light" : "dark";
+    localStorage.setItem("theme", want === auto ? "auto" : want);   // switching back to the time-of-day look means auto again
     applyTheme();
-    toast(cur === "dark" ? "Light look" : "Night look · back to auto in System → Look");
+    toast(want === auto ? "Back to auto (light by day, night look after 18:30)" : want === "dark" ? "Night look" : "Light look");
   };
 })();
