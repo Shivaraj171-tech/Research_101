@@ -815,6 +815,8 @@ async function runSearch() {
     sec("Deadlines", (r.deadlines || []).map((x) => `<a class="qs-row" href="#research"><b>${hl(x.title)}</b><span class="muted">${x.due}</span></a>`)),
     sec("Your explanations", (r.explanations || []).map((x) => `<a class="qs-row" href="#learn"><b>${hl(x.topic)}</b><span class="muted">${hl(x.text)}</span></a>`)),
     sec("Log", (r.log || []).map((x) => `<a class="qs-row" href="#today"><b>${hl(x.text)}</b><span class="muted">${x.day}</span></a>`)),
+    sec("Lab notebook", (r.notebook || []).map((x) => `<a class="qs-row" href="#research" data-rsub="notebook"><b>${hl(x.text)}</b><span class="muted">${x.day}${x.project ? " · " + hl(x.project) : ""}</span></a>`)),
+    sec("Meetings", (r.meetings || []).map((x) => `<a class="qs-row" href="#research" data-rsub="meetings"><b>${hl(x.notes)}</b><span class="muted">${hl(x.who)}, ${x.day}</span></a>`)),
     sec("Docs", (r.docs || []).map((x) => `<a class="qs-row" href="#" data-doc="${esc(x.path)}"><b>${hl(x.title || x.path)}</b><span class="muted">${hl(x.snippet || x.path)}</span></a>`)),
     sec("Apps", apps.map((a) => `<a class="qs-row" href="#" data-app="${esc(a.pkg)}"><b>${esc(a.label)}</b><span class="muted">App</span></a>`)),
   ].join("") || `<div class="qs-sec muted">Nothing found. <a href="#" id="qs-ask">Ask the assistant instead</a></div>`;
@@ -823,6 +825,8 @@ async function runSearch() {
 $("#qs-results").addEventListener("click", (e) => {
   const app = e.target.closest("[data-app]"), doc = e.target.closest("[data-doc]");
   if (app) { e.preventDefault(); OS?.launch(app.dataset.app); }
+  const rs = e.target.closest("[data-rsub]");
+  if (rs) resSub = rs.dataset.rsub;
   if (doc) { e.preventDefault(); openDoc(doc.dataset.doc); }
   if (e.target.id === "qs-ask") { e.preventDefault(); $("#ask-fab").click(); $("#ask-form").q.value = $("#qs").value; }
 });
@@ -861,10 +865,79 @@ function showSub(sub) {
   currentSub = sub;
   $$("#learn-tabs button").forEach((b) => b.classList.toggle("on", b.dataset.sub === sub));
   $$("#view-learn .sub").forEach((d) => (d.hidden = d.id !== `sub-${sub}`));
-  ({ review: startReview, quiz: setupQuiz, explain: loadExplain, gaps: loadGaps, decks: loadDecks })[sub]()
+  ({ review: startReview, quiz: setupQuiz, explain: loadExplain, gaps: loadGaps, decks: loadDecks, courses: loadCourses })[sub]()
     .catch((e) => toast(e.message));
 }
 $("#learn-tabs").onclick = (e) => { const b = e.target.closest("button"); if (b) showSub(b.dataset.sub); };
+
+// --- courses: lessons you read in order, a self-check quiz, and flashcards from it
+let courseList = [];
+async function loadCourses() {
+  courseList = (await api("/api/courses")).courses;
+  $("#courses-box").innerHTML = courseList.map((c) => {
+    const done = c.lessons.filter((l) => l.done).length;
+    const pct = c.lessons.length ? Math.round((100 * done) / c.lessons.length) : 0;
+    return `<div class="card course" data-slug="${esc(c.slug)}">
+      <div class="section-head"><h2>${esc(c.title)}</h2><span class="muted">${done} of ${c.lessons.length} lessons</span></div>
+      ${c.subtitle ? `<p class="muted">${esc(c.subtitle)}</p>` : ""}
+      <div class="bar"><i style="width:${pct}%"></i></div>
+      <ol class="lessons">${c.lessons.map((l) => `<li class="${l.done ? "done" : ""}">
+        <input type="checkbox" class="sw-sm" data-file="${esc(l.file)}" ${l.done ? "checked" : ""} aria-label="Done">
+        <a href="#" data-path="${esc(l.path)}">${esc(l.title)}</a></li>`).join("")}</ol>
+      <div class="row">
+        ${c.quiz.length ? `<button class="small" data-act="quiz">Self-check quiz (${c.quiz.length})</button>` : ""}
+        ${c.quiz.length ? `<button class="small ghost" data-act="cards">${c.cards ? `${c.cards} flashcards made · add new ones` : "Turn the quiz into flashcards"}</button>` : ""}
+        <button class="small ghost" data-act="ask">Ask about this course</button>
+      </div>
+      <div class="course-quiz"></div>
+      <p class="small-note">Educational material, not for patient care.</p></div>`;
+  }).join("") || `<p class="muted">No courses yet.</p>`;
+}
+$("#courses-box").addEventListener("click", async (e) => {
+  const card = e.target.closest(".course");
+  if (!card) return;
+  const c = courseList.find((x) => x.slug === card.dataset.slug);
+  const lesson = e.target.closest("a[data-path]");
+  if (lesson) { e.preventDefault(); return openDoc(lesson.dataset.path); }
+  const act = e.target.closest("[data-act]")?.dataset.act;
+  if (act === "cards") {
+    const r = await api("/api/courses/cards", { slug: c.slug });
+    toast(r.added ? `${r.added} flashcards added to "${c.deck}"` : "All quiz questions are already flashcards");
+    loadCourses();
+  }
+  if (act === "ask") { $("#ask-fab").click(); $("#ask-form").q.value = ""; $("#ask-form").q.placeholder = `Ask about ${c.title}`; }
+  if (act === "quiz") runCourseQuiz(card.querySelector(".course-quiz"), c, 0, 0);
+  const opt = e.target.closest("[data-opt]");
+  if (opt) {
+    const box = card.querySelector(".course-quiz"), i = +box.dataset.i, q = c.quiz[i];
+    const right = +opt.dataset.opt === q.answer;
+    box.querySelectorAll("[data-opt]").forEach((b) => { b.disabled = true; b.classList.toggle("right", +b.dataset.opt === q.answer); });
+    if (!right) opt.classList.add("wrong");
+    box.insertAdjacentHTML("beforeend", `<div class="explain">${right ? "Correct. " : ""}${md.render(q.explain || "")}</div>
+      <button class="small" data-next>${i + 1 < c.quiz.length ? "Next question" : "Finish"}</button>`);
+    box.dataset.score = +box.dataset.score + (right ? 1 : 0);
+  }
+  if (e.target.closest("[data-next]")) {
+    const box = card.querySelector(".course-quiz");
+    runCourseQuiz(box, c, +box.dataset.i + 1, +box.dataset.score);
+  }
+  if (e.target.closest("[data-reveal]")) e.target.closest(".course-quiz").querySelector(".explain").hidden = false;
+});
+$("#courses-box").addEventListener("change", async (e) => {
+  const f = e.target.dataset.file;
+  if (!f) return;
+  await api("/api/courses/done", { slug: e.target.closest(".course").dataset.slug, file: f, done: e.target.checked });
+  loadCourses();
+});
+function runCourseQuiz(box, c, i, score) {
+  box.dataset.i = i; box.dataset.score = score;
+  if (i >= c.quiz.length) { box.innerHTML = `<p><b>${score} of ${c.quiz.filter((q) => q.options?.length).length}</b> right. Turn the quiz into flashcards to keep it fresh.</p>`; return; }
+  const q = c.quiz[i];
+  box.innerHTML = `<p class="muted">Question ${i + 1} of ${c.quiz.length}</p><p><b>${esc(q.q)}</b></p>` + (q.options?.length
+    ? `<div class="opts">${q.options.map((o, k) => `<button class="ghost opt" data-opt="${k}">${esc(o)}</button>`).join("")}</div>`
+    : `<button class="small ghost" data-reveal>Show the model answer</button><div class="explain" hidden>${md.render(q.explain || "")}</div>
+       <button class="small" data-next>Next question</button>`);
+}
 
 // --- review (spaced repetition)
 let rq = [];
@@ -1073,7 +1146,141 @@ $("#new-per-day").onchange = async (e) => {
 
 // ================================================================== RESEARCH
 let research = null, pollTimer = null;
+// ================================================================== WEEK / NOTEBOOK / MEETINGS
+let resSub = "week", wkOffset = 0, wkData = null;
+function showResSub(sub) {
+  resSub = sub;
+  $$("#res-tabs button").forEach((b) => b.classList.toggle("on", b.dataset.rsub === sub));
+  $$("#view-research .rsub").forEach((d) => (d.hidden = d.id !== `rsub-${sub}`));
+  ({ week: loadWeek, notebook: loadNotebook, meetings: loadMeetings, work: async () => {} })[sub]().catch((e) => toast(e.message));
+}
+$("#res-tabs").onclick = (e) => { const b = e.target.closest("button"); if (b) showResSub(b.dataset.rsub); };
+const fmtH = (m) => `${(m / 60).toFixed(1)} h`;
+const fmtDay = (d, o = { day: "numeric", month: "short" }) => new Date(d + "T12:00").toLocaleDateString(undefined, o);
+
+async function loadWeek() {
+  const w = wkData = await api(`/api/week?offset=${wkOffset}`);
+  $("#wk-title").textContent = wkOffset === 0 ? "This week" : `Week of ${fmtDay(w.start)}`;
+  $("#wk-next").disabled = wkOffset >= 0;
+  const diff = w.minutes - w.prev_minutes;
+  $("#wk-stats").innerHTML = [
+    [fmtH(w.minutes), `studied${w.prev_minutes ? ` (${diff >= 0 ? "+" : "-"}${fmtH(Math.abs(diff))} vs the week before)` : ""}`],
+    [`${w.days_logged} / 7`, "days with a log entry"],
+    [`${w.papers_opened.length}`, "papers read"],
+    [`${w.cards_reviewed}`, "cards reviewed"],
+    [`${w.highlights + w.notebook}`, "highlights and notebook entries"],
+  ].map(([b, t]) => `<div class="stat"><b>${b}</b><span>${t}</span></div>`).join("");
+  const max = Math.max(1, ...Object.values(w.by_tag));
+  $("#wk-tags").innerHTML = Object.entries(w.by_tag).map(([t, m]) => `<div class="hbar"><span>${esc(t)}</span>
+    <div><i style="width:${(100 * m) / max}%"></i></div><b>${fmtH(m)}</b></div>`).join("")
+    || `<p class="muted">Nothing logged yet. Focus sessions are logged by themselves.</p>`;
+  $("#wk-up").innerHTML = [
+    ...w.upcoming.map((d) => `<div class="li"><b>${esc(d.title)}</b><span class="muted">${fmtDay(d.due)} · ${daysUntil(d.due)} days</span></div>`),
+    ...w.open_actions.map((a) => `<div class="li"><b>${esc(a.text)}</b><span class="muted">action from the meeting on ${fmtDay(a.meeting)}</span></div>`),
+  ].join("") || `<p class="muted">Nothing due.</p>`;
+  $("#wk-papers").innerHTML = w.papers_opened.map((p) => `<a class="li" href="${readerUrl(p.doc, null)}"><b>${esc(p.title || p.doc.split("/").pop())}</b>
+    <span class="muted">page ${p.page}${p.pages ? ` of ${p.pages}` : ""}</span></a>`).join("") || `<p class="muted">None this week.</p>`;
+  const f = $("#wk-form");
+  ["well", "stuck", "next"].forEach((k) => (f[k].value = w.reflection[k] || ""));
+  $("#wk-saved").textContent = "";
+}
+$("#wk-prev").onclick = () => { wkOffset--; loadWeek(); };
+$("#wk-next").onclick = () => { if (wkOffset < 0) { wkOffset++; loadWeek(); } };
+$("#wk-form").onsubmit = async (e) => {
+  e.preventDefault();
+  const f = e.target;
+  await api("/api/week/reflect", { key: wkData.key, well: f.well.value, stuck: f.stuck.value, next: f.next.value });
+  $("#wk-saved").textContent = "Saved";
+};
+
+let nbTimer = null;
+async function loadNotebook() {
+  const d = await api(`/api/notebook?q=${encodeURIComponent($("#nb-q").value)}`);
+  if (!$("#nb-form").day.value) $("#nb-form").day.value = todayISO();
+  $("#nb-projects").innerHTML = d.projects.map((p) => `<option value="${esc(p)}">`).join("");
+  let last = "";
+  $("#nb-list").innerHTML = d.entries.map((x) => {
+    const head = x.day !== last ? `<h3 class="nb-day">${fmtDay(x.day, { weekday: "short", day: "numeric", month: "short", year: "numeric" })}</h3>` : "";
+    last = x.day;
+    return `${head}<div class="card nb ${x.kind}" data-id="${x.id}"><div class="nb-meta"><span class="tag">${x.kind}</span>${x.project ? `<span class="muted">${esc(x.project)}</span>` : ""}
+      <button class="small ghost nb-del" title="Delete">Delete</button></div><div class="md">${md.render(x.text)}</div></div>`;
+  }).join("") || `<p class="muted">Your lab notebook is empty. Write down every experiment, result and idea with the date: you will need it for the thesis.</p>`;
+}
+$("#nb-form").onsubmit = async (e) => {
+  e.preventDefault();
+  const f = e.target;
+  await api("/api/notebook", { text: f.text.value, day: f.day.value, project: f.project.value, kind: f.kind.value });
+  f.text.value = "";
+  loadNotebook();
+};
+$("#nb-q").addEventListener("input", () => { clearTimeout(nbTimer); nbTimer = setTimeout(loadNotebook, 200); });
+$("#nb-list").addEventListener("click", async (e) => {
+  const b = e.target.closest(".nb-del");
+  if (!b || !confirm("Delete this notebook entry?")) return;
+  await api("/api/notebook/delete", { id: +b.closest(".nb").dataset.id });
+  loadNotebook();
+});
+
+let mtList = [];
+function actRow(a = {}) {
+  return `<div class="row act"><input type="checkbox" ${a.done ? "checked" : ""} aria-label="Done">
+    <input class="grow" placeholder="Action" value="${esc(a.text || "")}"><input type="date" value="${esc(a.due || "")}" aria-label="Due"></div>`;
+}
+async function loadMeetings() {
+  mtList = (await api("/api/meetings")).meetings;
+  $("#mt-list").innerHTML = mtList.map((m) => `<div class="card mt" data-id="${m.id}">
+    <div class="section-head"><h2>${esc(m.who)} · ${fmtDay(m.day, { day: "numeric", month: "short", year: "numeric" })}</h2>
+      <span class="row"><button class="small ghost" data-edit>Edit</button><button class="small ghost" data-del>Delete</button></span></div>
+    ${m.agenda ? `<h3>Agenda</h3><div class="md">${md.render(m.agenda)}</div>` : ""}
+    ${m.notes ? `<h3>Notes</h3><div class="md">${md.render(m.notes)}</div>` : ""}
+    ${m.actions.length ? `<h3>Actions</h3><ul class="checks">${m.actions.map((a, i) => `<li><label><input type="checkbox" data-act="${i}" ${a.done ? "checked" : ""}>
+      ${esc(a.text)}${a.due ? ` <span class="muted">by ${a.due}</span>` : ""}</label></li>`).join("")}</ul>` : ""}</div>`).join("")
+    || `<p class="muted">No meetings yet. Before each meeting, write the agenda here; after it, the notes and the actions.</p>`;
+}
+function editMeeting(m = {}) {
+  const f = $("#mt-form");
+  f.hidden = false;
+  f.id.value = m.id || ""; f.day.value = m.day || todayISO(); f.who.value = m.who || "Supervisor";
+  f.agenda.value = m.agenda || ""; f.notes.value = m.notes || "";
+  $("#mt-actions").innerHTML = (m.actions && m.actions.length ? m.actions : [{}]).map(actRow).join("");
+  f.scrollIntoView({ behavior: "smooth" });
+}
+$("#mt-new").onclick = () => editMeeting();
+$("#mt-cancel").onclick = () => { $("#mt-form").hidden = true; };
+$("#mt-add-act").onclick = () => $("#mt-actions").insertAdjacentHTML("beforeend", actRow());
+$("#mt-form").onsubmit = async (e) => {
+  e.preventDefault();
+  const f = e.target;
+  const actions = $$("#mt-actions .act").map((row) => {
+    const [d, t, due] = row.querySelectorAll("input");
+    return { done: d.checked, text: t.value, due: due.value };
+  });
+  await api("/api/meetings", { id: f.id.value ? +f.id.value : null, day: f.day.value, who: f.who.value,
+    agenda: f.agenda.value, notes: f.notes.value, actions });
+  f.hidden = true;
+  toast("Meeting saved");
+  loadMeetings();
+};
+$("#mt-list").addEventListener("click", async (e) => {
+  const card = e.target.closest(".mt");
+  if (!card) return;
+  const m = mtList.find((x) => x.id === +card.dataset.id);
+  if (e.target.closest("[data-edit]")) editMeeting(m);
+  if (e.target.closest("[data-del]") && confirm("Delete this meeting?")) {
+    await api("/api/meetings/delete", { id: m.id });
+    loadMeetings();
+  }
+});
+$("#mt-list").addEventListener("change", async (e) => {
+  const i = e.target.dataset.act;
+  if (i === undefined) return;
+  const m = mtList.find((x) => x.id === +e.target.closest(".mt").dataset.id);
+  m.actions[+i].done = e.target.checked;
+  await api("/api/meetings", m);
+});
+
 async function loadResearch() {
+  showResSub(resSub);
   research = await api("/api/research");
   const statuses = ["open", "sketch", "checked", "proved"];
   $("#theorem-list").innerHTML = research.theorems.map((t) => `

@@ -173,6 +173,7 @@
     <button data-sub="explain">Explain it</button>
     <button data-sub="gaps">Gaps</button>
     <button data-sub="decks">Decks</button>
+    <button data-sub="courses">Courses</button>
   </div>
 
   <div class="sub" id="sub-review">
@@ -205,6 +206,8 @@
 
   <div class="sub" id="sub-gaps" hidden><div id="gaps-box"></div></div>
 
+  <div class="sub" id="sub-courses" hidden><div id="courses-box"></div></div>
+
   <div class="sub" id="sub-decks" hidden>
     <div id="decks-box"></div>
     <form id="card-form" class="card">
@@ -221,6 +224,62 @@
 
 <!-- ============================================================ RESEARCH -->
 <section class="view" id="view-research" hidden>
+  <div class="subtabs" id="res-tabs">
+    <button data-rsub="week" class="on">Weekly review</button>
+    <button data-rsub="notebook">Lab notebook</button>
+    <button data-rsub="meetings">Meetings</button>
+    <button data-rsub="work">Theory &amp; runs</button>
+  </div>
+
+  <div class="rsub" id="rsub-week">
+    <div class="section-head"><h2 id="wk-title">This week</h2>
+      <span class="row"><button class="small ghost" id="wk-prev">‹ Earlier</button><button class="small ghost" id="wk-next">Later ›</button></span></div>
+    <div class="stats" id="wk-stats"></div>
+    <div class="grid2">
+      <div class="card"><h2>Where the time went</h2><div id="wk-tags"></div></div>
+      <div class="card"><h2>Coming up (3 weeks)</h2><div id="wk-up"></div></div>
+    </div>
+    <form class="card" id="wk-form">
+      <h2>Reflect (5 minutes)</h2>
+      <label>What went well?<textarea name="well" rows="2"></textarea></label>
+      <label>Where did I get stuck?<textarea name="stuck" rows="2"></textarea></label>
+      <label>The 3 things for next week<textarea name="next" rows="3"></textarea></label>
+      <div class="row"><button type="submit">Save</button><span class="muted" id="wk-saved"></span></div>
+    </form>
+    <div class="card"><h2>Papers you opened</h2><div id="wk-papers"></div></div>
+  </div>
+
+  <div class="rsub" id="rsub-notebook" hidden>
+    <form class="card" id="nb-form">
+      <h2>New entry</h2>
+      <textarea name="text" rows="4" placeholder="What did you try, what happened, what does it mean? Numbers, settings, file names." required></textarea>
+      <div class="row">
+        <input name="day" type="date" aria-label="Day">
+        <input name="project" placeholder="Project" list="nb-projects" aria-label="Project"><datalist id="nb-projects"></datalist>
+        <select name="kind" aria-label="Kind"><option>note</option><option>experiment</option><option>result</option><option>idea</option><option>problem</option></select>
+        <button type="submit">Add</button>
+      </div>
+    </form>
+    <input id="nb-q" type="search" placeholder="Search the notebook">
+    <div id="nb-list"></div>
+  </div>
+
+  <div class="rsub" id="rsub-meetings" hidden>
+    <div class="row"><button id="mt-new">New meeting</button><span class="muted">Actions with a date also appear as deadlines.</span></div>
+    <form class="card" id="mt-form" hidden>
+      <input type="hidden" name="id">
+      <div class="row"><input name="day" type="date" aria-label="Day"><input name="who" placeholder="With (Supervisor)"></div>
+      <label>Agenda: what I want to ask or show<textarea name="agenda" rows="3"></textarea></label>
+      <label>Notes: what was said<textarea name="notes" rows="4"></textarea></label>
+      <h3>Actions</h3>
+      <div id="mt-actions"></div>
+      <button type="button" class="small ghost" id="mt-add-act">+ Action</button>
+      <div class="row"><button type="submit">Save meeting</button><button type="button" class="ghost" id="mt-cancel">Cancel</button></div>
+    </form>
+    <div id="mt-list"></div>
+  </div>
+
+  <div class="rsub" id="rsub-work" hidden>
   <h2>Theory</h2>
   <div id="theorem-list"></div>
   <form id="theorem-form" class="row">
@@ -236,6 +295,7 @@
 
   <h2>Result figures</h2>
   <div id="image-list" class="images"></div>
+  </div>
 </section>
 
 <!-- ============================================================ SYSTEM -->

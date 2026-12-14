@@ -45,6 +45,7 @@ from urllib.parse import parse_qs, unquote, urlparse
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import assistant
 import power
+import research
 import inbox
 import learn  # noqa: E402  (tracker/learn.py)
 
@@ -82,7 +83,8 @@ DEFAULT_DISCOVER = ("control barrier function, conformal prediction, robotic ult
                     "world model, active sensing")
 DOCS_DIR = REPO_ROOT / "docs"
 # Repo folders the page may read files from (docs, explainer pages and their assets, sim plots).
-REPO_FILES = ("docs", "explainers", "assets", "sim/results", "stage0", "library", "paper")
+REPO_FILES = ("docs", "explainers", "assets", "sim/results", "stage0", "library", "paper", "tracker/courses")
+COURSES_DIR = HERE / "courses"
 RUN_DIRS = ("stage0", "sim")
 
 SCHEMA = """
@@ -188,6 +190,7 @@ def connect() -> sqlite3.Connection:
 
 def init_db(con: sqlite3.Connection) -> None:
     con.executescript(SCHEMA)
+    con.executescript(research.SCHEMA)
     if con.execute("SELECT COUNT(*) FROM deadlines").fetchone()[0] == 0:
         con.executemany("INSERT INTO deadlines(title, due, note) VALUES (?,?,?)", SEED_DEADLINES)
     for name, status, note in SEED_THEOREMS:
@@ -412,7 +415,8 @@ def reindex(con) -> None:
     """Refresh the assistant's search index in the background."""
     with _db_lock:
         titles = paper_titles(con)
-    docs = [d["path"] for d in doc_list()]
+    docs = [d["path"] for d in doc_list()] + [
+        p.relative_to(REPO_ROOT).as_posix() for p in sorted(COURSES_DIR.rglob("*.md"))]
     threading.Thread(target=assistant.build_index, args=(DB_PATH, INDEX_PATH, PDF_DIR, REPO_ROOT, docs, titles),
                      daemon=True).start()
 
@@ -430,6 +434,46 @@ def textbooks() -> list[dict]:
         return []
     with TEXTBOOKS_CSV.open(newline="", encoding="utf-8") as f:
         return [dict(r) for r in csv.DictReader(f)]
+
+
+def courses(con) -> list[dict]:
+    """Courses in tracker/courses/<slug>/course.json, with the lessons you've ticked off."""
+    out = []
+    for f in sorted(COURSES_DIR.glob("*/course.json")):
+        try:
+            c = json.loads(f.read_text(encoding="utf-8"))
+        except ValueError:
+            continue
+        slug = f.parent.name
+        row = con.execute("SELECT v FROM kv WHERE k=?", (f"course:{slug}",)).fetchone()
+        done = set(json.loads(row["v"]) if row else [])
+        lessons = [{**ls, "path": f"tracker/courses/{slug}/{ls['file']}", "done": ls["file"] in done}
+                   for ls in c.get("lessons", [])]
+        deck = f"Course: {c.get('title', slug)}"[:80]
+        cards = con.execute("SELECT COUNT(*) FROM cards WHERE deck=?", (deck,)).fetchone()[0]
+        out.append({"slug": slug, "title": c.get("title", slug), "subtitle": c.get("subtitle", ""),
+                    "lessons": lessons, "quiz": c.get("quiz", []), "deck": deck, "cards": cards})
+    return out
+
+
+def course_cards(con, slug: str) -> int:
+    """Turn a course's quiz into flashcards (once per question)."""
+    c = next((x for x in courses(con) if x["slug"] == slug), None)
+    if not c:
+        raise ValueError("no such course")
+    have = {r[0] for r in con.execute("SELECT front FROM cards WHERE deck=?", (c["deck"],))}
+    n = 0
+    for q in c["quiz"]:
+        opts = q.get("options") or []
+        ans = opts[q["answer"]] if opts and isinstance(q.get("answer"), int) and q["answer"] < len(opts) else ""
+        back = "\n\n".join(x for x in (ans, q.get("explain", "")) if x)
+        if q["q"] in have or not back:
+            continue
+        con.execute("INSERT INTO cards(deck, kind, front, back, created) VALUES (?,?,?,?,?)",
+                    (c["deck"], "basic", q["q"], back, now()))
+        n += 1
+    con.commit()
+    return n
 
 
 def doc_list() -> list[dict]:
@@ -461,6 +505,8 @@ def search_all(con, q: str) -> dict:
         "log": one("SELECT id, day, text FROM log WHERE text LIKE ? ORDER BY day DESC", 4),
         "explanations": one("SELECT id, topic, text FROM explanations WHERE topic LIKE ? OR text LIKE ?", 4),
         "docs": search_docs(q, 4)[:4],
+        "notebook": one("SELECT id, day, project, text FROM notebook WHERE text LIKE ? OR project LIKE ? ORDER BY day DESC", 4),
+        "meetings": one("SELECT id, day, who, notes FROM meetings WHERE notes LIKE ? OR agenda LIKE ? ORDER BY day DESC", 3),
     }
 
 
@@ -934,6 +980,14 @@ class Handler(BaseHTTPRequestHandler):
             })
         if path == "/api/search":
             return self.send_json({"docs": search_docs(q.get("q", ""))})
+        if path == "/api/notebook":
+            return self.send_json(research.notebook(self.con, q.get("q", "")))
+        if path == "/api/meetings":
+            return self.send_json({"meetings": research.meetings(self.con)})
+        if path == "/api/week":
+            return self.send_json(research.week(self.con, int(q.get("offset", 0) or 0)))
+        if path == "/api/courses":
+            return self.send_json({"courses": courses(self.con)})
         if path == "/api/learn/stats":
             return self.send_json(learn.stats(self.con))
         if path == "/api/learn/queue":
@@ -1003,7 +1057,7 @@ class Handler(BaseHTTPRequestHandler):
             return None
         if path == "/api/export":
             out = {t: self.rows(f"SELECT * FROM {t}")
-                   for t in ("log", "papers", "deadlines", "theorems", "cards", "reviews",
+                   for t in ("log", "papers", "deadlines", "theorems", "cards", "reviews", "notebook", "meetings",
                              "explanations", "runs", "annotations", "reading_pos")}
             out["exported"] = now()
             return self.send_json(out)
@@ -1107,6 +1161,32 @@ class Handler(BaseHTTPRequestHandler):
             return self.send_json({"ok": True})
         if path == "/api/learn/review":
             return self.send_json(learn.review(c, int(b["id"]), int(b["grade"])))
+        if path == "/api/notebook":
+            research.save_entry(c, b)
+            return self.send_json({"ok": True})
+        if path == "/api/notebook/delete":
+            c.execute("DELETE FROM notebook WHERE id=?", (int(b["id"]),))
+            c.commit()
+            return self.send_json({"ok": True})
+        if path == "/api/meetings":
+            return self.send_json({"id": research.save_meeting(c, b)})
+        if path == "/api/meetings/delete":
+            c.execute("DELETE FROM meetings WHERE id=?", (int(b["id"]),))
+            c.commit()
+            return self.send_json({"ok": True})
+        if path == "/api/week/reflect":
+            research.save_reflection(c, b)
+            return self.send_json({"ok": True})
+        if path == "/api/courses/done":
+            slug, file = str(b.get("slug", "")), str(b.get("file", ""))
+            row = c.execute("SELECT v FROM kv WHERE k=?", (f"course:{slug}",)).fetchone()
+            done = set(json.loads(row["v"]) if row else [])
+            (done.add if b.get("done") else done.discard)(file)
+            c.execute("INSERT OR REPLACE INTO kv(k, v) VALUES (?,?)", (f"course:{slug}", json.dumps(sorted(done))))
+            c.commit()
+            return self.send_json({"ok": True})
+        if path == "/api/courses/cards":
+            return self.send_json({"added": course_cards(c, str(b.get("slug", "")))})
         if path == "/api/learn/card":
             front, back = str(b.get("front", "")).strip(), str(b.get("back", "")).strip()
             deck = str(b.get("deck") or "My cards").strip()[:80]

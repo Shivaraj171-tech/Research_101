@@ -472,3 +472,37 @@ input.sw { appearance: none; -webkit-appearance: none; width: 46px; height: 28px
 input.sw::after { content: ""; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #cfd5e2; transition: left .15s; }
 input.sw:checked { background: var(--good); } input.sw:checked::after { left: 21px; background: #fff; }
 .theme-row { margin-top: 10px; align-items: center; }
+
+/* courses */
+.course .bar { height: 6px; border-radius: 9px; background: var(--line); overflow: hidden; margin: 6px 0 10px; }
+.course .bar i { display: block; height: 100%; background: var(--good); }
+.lessons { padding-left: 0; list-style: none; margin: 0 0 12px; counter-reset: l; }
+.lessons li { display: flex; gap: 12px; align-items: center; padding: 9px 0; border-top: 1px solid var(--line); }
+.lessons li.done a { color: var(--muted); }
+.lessons a { color: var(--text); text-decoration: none; font-weight: 500; }
+input.sw-sm { width: 20px; height: 20px; min-height: 0; margin: 0; flex: none; accent-color: var(--good); }
+.course-quiz:not(:empty) { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+.opts { display: flex; flex-direction: column; gap: 8px; margin: 8px 0; }
+.opt { text-align: left; justify-content: flex-start; white-space: normal; }
+.opt.right { border-color: var(--good); background: rgba(79,209,139,.14); }
+.opt.wrong { border-color: var(--bad); background: rgba(240,113,113,.14); }
+.course-quiz .explain { margin: 8px 0; }
+/* weekly review / notebook / meetings */
+.hbar { display: grid; grid-template-columns: 90px 1fr 52px; gap: 10px; align-items: center; padding: 5px 0; font-size: 14px; }
+.hbar > div { height: 10px; border-radius: 6px; background: var(--card2); overflow: hidden; }
+.hbar i { display: block; height: 100%; background: var(--chart); border-radius: 6px; }
+.hbar b { text-align: right; font-weight: 600; }
+.li { display: flex; flex-direction: column; padding: 8px 0; border-top: 1px solid var(--line); color: var(--text); text-decoration: none; }
+.li:first-child { border-top: 0; }
+#wk-form label, #mt-form label { display: block; margin: 8px 0; color: var(--muted); font-size: 13px; }
+#wk-form textarea, #mt-form textarea { margin-top: 4px; color: var(--text); }
+.nb-day { margin: 18px 0 6px; font-size: 13px; color: var(--muted); font-weight: 600; }
+.nb { padding: 12px 14px; margin-bottom: 8px; border-left: 4px solid var(--line); }
+.nb.experiment { border-left-color: var(--chart); } .nb.result { border-left-color: var(--good); }
+.nb.idea { border-left-color: #a78bfa; } .nb.problem { border-left-color: var(--bad); }
+.nb-meta { display: flex; gap: 10px; align-items: center; font-size: 12.5px; margin-bottom: 4px; }
+.nb-meta .nb-del { margin-left: auto; }
+.tag { font-size: 11px; text-transform: uppercase; letter-spacing: .6px; padding: 2px 8px; border-radius: 99px; background: var(--card2); color: var(--muted); }
+.act { align-items: center; margin-bottom: 6px; } .act .grow { flex: 1; }
+.act input[type=checkbox] { width: 20px; height: 20px; min-height: 0; flex: none; }
+#nb-q { width: 100%; margin: 4px 0 4px; }
