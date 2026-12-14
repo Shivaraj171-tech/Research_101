@@ -62,7 +62,7 @@
     try {
       const r = await api("/api/meeting/summary");
       out.hidden = false;
-      out.innerHTML = `<div class="md mt-sum-prev">${window.md ? window.md(r.markdown) : `<pre>${esc(r.markdown)}</pre>`}</div>
+      out.innerHTML = `<div class="md mt-sum-prev">${window.md ? window.md.render(r.markdown) : `<pre>${esc(r.markdown)}</pre>`}</div>
         <div class="row"><button class="small" id="mt-sum-agenda">Use as the agenda of a new meeting</button>
           <button class="small ghost" id="mt-sum-copy">Copy text</button>
           <a class="btn ghost small ghost-link" download="progress-${r.since}.md" href="data:text/markdown;charset=utf-8,${encodeURIComponent(r.markdown)}">Download .md</a></div>`;
