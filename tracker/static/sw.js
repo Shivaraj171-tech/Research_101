@@ -1,6 +1,6 @@
 // Network-first service worker: keeps the page shell usable if the server is briefly unreachable.
 // Data (/api/) is never cached. Service workers only run on https:// or localhost.
-const CACHE = "lumen-v42";
+const CACHE = "lumen-v43";
 const SHELL = ["/", "/style.css", "/app.js", "/sketch.js", "/deck.js", "/citemap.js", "/writing.js", "/video.js", "/md.js", "/icon.svg", "/manifest.webmanifest", "/reader.html", "/reader.js", "/reader.css"];
 self.addEventListener("install", (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL))));
 self.addEventListener("activate", (e) => e.waitUntil(

@@ -112,6 +112,7 @@ async function loadToday() {
       <button class="ghost" id="hero-focus">Start ${focus.mins} min focus</button></div>`
     : `<div class="k">Your next step</div><b>Add a paper to start</b><div class="row"><a class="btn" href="#library/add">Add a paper</a></div>`;
   buildPlan(d, heroDoc).catch(() => {});
+  loadDash(L).catch(() => {});
   loadAlerts().catch(() => {});
   $("#hero-focus")?.addEventListener("click", () => { $("#focus").scrollIntoView({ behavior: "smooth" }); $("#focus-go").click(); });
   $("#tiles").innerHTML = [
@@ -1048,7 +1049,7 @@ async function buildPlan(d, heroDoc) {
     heroDoc && { id: "read:" + heroDoc.doc, min: 15, t: heroDoc.verb, s: heroDoc.title, go: () => (location.href = readerUrl(heroDoc.doc, heroDoc.id)) },
     recall && { id: "recall:" + recall.doc, min: 5, t: "Recall without looking", s: `Write 3 lines on what you remember of ${recall.title || "your last paper"}, then check`, go: () => { location.hash = "#research/notebook"; } },
   ].filter(Boolean);
-  if (!items.length) return;
+  if (!items.length) { $("#dayplan").innerHTML = `<h2>Today's plan</h2><p class="muted">Nothing planned yet. Add a deadline or a paper to read.</p>`; return; }
   const rd = items.find((x) => x.id.startsWith("read:"));
   if (rd) rd.min = Math.max(15, 45 - items.filter((x) => x !== rd).reduce((a, x) => a + x.min, 0));
   const total = items.reduce((a, x) => a + x.min, 0), left = items.filter((x) => !done.has(x.id));
@@ -1812,11 +1813,18 @@ $("#mt-deck").onclick = async () => {
 };
 
 // New-paper alerts (Semantic Scholar, weekly)
-let alertsAll = false;
+let alertsAll = false, alertsOpen = false;
 async function loadAlerts() {
   const a = await api("/api/alerts");
   const box = $("#alerts");
-  if (!a.papers.length) { box.hidden = true; return; }
+  const dm = $("#dm-new");
+  if (dm) {
+    dm.innerHTML = `<span class="dm-k">New papers for you</span>${a.papers.length ? `<span class="dm-t">${esc(a.papers[0].title)}</span>
+      <span class="muted">${a.papers.length > 1 ? `+ ${a.papers.length - 1} more this week` : "this week"}</span><span class="dm-go">${alertsOpen ? "Hide list" : "Look through"}</span>`
+      : `<span class="dm-v">0</span><span class="muted">Nothing new this week</span>`}`;
+    dm.onclick = () => { if (!a.papers.length) return; alertsOpen = !alertsOpen; loadAlerts().then(() => alertsOpen && box.scrollIntoView({ behavior: "smooth", block: "start" })); };
+  }
+  if (!a.papers.length || !alertsOpen) { box.hidden = true; return; }
   box.hidden = false;
   const list = alertsAll ? a.papers : a.papers.slice(0, 4);
   box.innerHTML = `<div class="section-head"><h2>New papers like yours</h2>
@@ -1901,3 +1909,34 @@ async function vnPoll(id) {
 $("#vn-rec").onclick = () => (VN.rec && VN.rec.state === "recording" ? VN.rec.stop() : vnStart().catch((e) => toast(e.message)));
 if (localStorage.getItem("vn:last")) setTimeout(() => vnPoll(localStorage.getItem("vn:last")).catch(() => {}), 1500);
 
+
+
+// ================================================================== TODAY DASHBOARD (design A)
+async function loadDash(L) {
+  const due = L.due + L.new;
+  $("#dm-cards").innerHTML = `<span class="dm-k">Flashcards</span><span class="dm-v">${due}</span>
+    <span class="muted">${due ? `to study · about ${Math.max(1, Math.round(due * 0.4))} min` : `all done · ${L.reviewed_today} reviewed today`}</span>
+    <span class="dm-go">${due ? "Review now" : "Open Learn"}</span>`;
+  const [t, lp] = await Promise.all([api("/api/thesis").catch(() => null), api("/api/laptops").catch(() => null)]);
+  if (t) {
+    const pct = Math.min(100, Math.round((100 * t.today) / Math.max(1, t.goal)));
+    $("#dm-thesis").innerHTML = `<span class="dm-k">Thesis today</span><span class="dm-v">${t.today}<small> / ${t.goal}</small></span>
+      <span class="muted">${t.total.toLocaleString()} words in total</span><div class="bar"><i style="width:${pct}%"></i></div>`;
+  }
+  if (lp) {
+    const n = lp.laptops.length, p = lp.pending.length;
+    $("#dm-laptop").innerHTML = `<span class="dm-k">Laptop</span>${p ? `<span class="dm-t">A laptop is asking to connect</span><span class="dm-go">Check it in System</span>`
+      : n ? `<span class="dm-t">${esc(lp.laptops[0].replace(/^lumen-laptop-?/, "") || "Connected")}</span><span class="muted">${n > 1 ? `+ ${n - 1} more · ` : ""}can copy and study from Lumen</span>`
+      : `<span class="dm-t">Not connected yet</span><span class="muted">Run lumen_laptop.py setup on your laptop</span><span class="dm-go">How to connect</span>`}`;
+  }
+}
+(function railTheme() {
+  const b = $("#rail-theme");
+  if (!b) return;
+  b.onclick = () => {
+    const cur = document.documentElement.dataset.theme;
+    localStorage.setItem("theme", cur === "dark" ? "light" : "dark");
+    applyTheme();
+    toast(cur === "dark" ? "Light look" : "Night look · back to auto in System → Look");
+  };
+})();
