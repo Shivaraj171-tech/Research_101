@@ -1176,6 +1176,8 @@ class Handler(BaseHTTPRequestHandler):
             return self.send_json(research.week(self.con, int(q.get("offset", 0) or 0)))
         if path == "/api/voice":
             return self.send_json(voice.get(VOICE_DIR, q.get("id", "")) if q.get("id") else voice.ready())
+        if path == "/api/videos":
+            return self.send_json(paper_videos(self.con))
         if path == "/api/alerts":
             return self.send_json(alerts.listing(self.con))
         if path == "/api/citemap":
@@ -1497,6 +1499,25 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/github/sync":
             return self.send_json(sync_github(c))
         self.send_json({"error": "not found"}, HTTPStatus.NOT_FOUND)
+
+
+def paper_videos(con) -> dict:
+    """Step-by-step paper videos (assets/papers/videos.json), linked to library papers and their flashcards."""
+    f = REPO_ROOT / "assets" / "papers" / "videos.json"
+    if not f.exists():
+        return {"icons": {}, "videos": []}
+    data = json.loads(f.read_text(encoding="utf-8"))
+    ids = {}
+    for r in con.execute("SELECT id, identifier, url FROM papers"):
+        m = re.search(r"(\d{4}\.\d{4,5})", f"{r['identifier'] or ''} {r['url'] or ''}")
+        if m:
+            ids.setdefault(m.group(1), r["id"])
+    for v in data["videos"]:
+        v["paper_id"] = ids.get(v.get("arxiv"))
+        v["cards"] = [{"front": c["front"], "back": c["back"], "kind": c["kind"], "options": json.loads(c["options"] or "[]"),
+                       "answer": c["answer"]}
+                      for c in con.execute("SELECT * FROM cards WHERE deck=? ORDER BY id LIMIT 3", (f"Paper: {v['slug']}",))]
+    return data
 
 
 def main():

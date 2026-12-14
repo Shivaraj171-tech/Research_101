@@ -300,7 +300,7 @@ function libItem(x) {
       <div class="sub">${esc(x.priority)} · ${esc(x.authors || "")} ${esc(x.year)} · ${esc(x.venue)}</div>
       <p class="why">${esc(x.why)}</p>
       <textarea rows="${x.notes ? 3 : 1}" placeholder="Your notes">${esc(x.notes)}</textarea>
-      <div class="row">${x.pdf ? `<button class="small ghost" data-slides="${esc(x.pdf)}">Slides</button>` : ""}<button class="small ghost" data-explain="${x.id}">Explain it</button></div></div>`;
+      <div class="row">${x.pdf ? `<button class="small ghost" data-slides="${esc(x.pdf)}">Slides</button>` : ""}${window.videoForPaper && videoForPaper(x.id) ? `<button class="small ghost" data-video="${esc(videoForPaper(x.id).slug)}">▶ Video</button>` : ""}<button class="small ghost" data-explain="${x.id}">Explain it</button></div></div>`;
 }
 
 const searchDocs = debounce(async (q, kind) => {
@@ -315,6 +315,8 @@ const searchDocs = debounce(async (q, kind) => {
 $("#view-library").addEventListener("click", (e) => {
   const d = e.target.closest("[data-doc]");
   if (d) { e.preventDefault(); d.dataset.anchor ? openDoc(d.dataset.doc, d.dataset.anchor) : openDeckDoc(d.dataset.doc); return; }
+  const vb = e.target.closest("[data-video]");
+  if (vb) { openVideo(vb.dataset.video).catch((er) => toast(er.message)); return; }
   const sl = e.target.closest("[data-slides]");
   if (sl) { const c = sl.closest("[data-id]"); openDeckPaper(sl.dataset.slides, +c.dataset.id, c.querySelector("h3").textContent).catch((er) => toast(er.message)); return; }
   const x = e.target.closest("[data-explain]");
@@ -1183,7 +1185,7 @@ function showSub(sub) {
   currentSub = sub;
   $$("#learn-tabs button").forEach((b) => b.classList.toggle("on", b.dataset.sub === sub));
   $$("#view-learn .sub").forEach((d) => (d.hidden = d.id !== `sub-${sub}`));
-  ({ review: startReview, quiz: setupQuiz, explain: loadExplain, gaps: loadGaps, decks: loadDecks, courses: loadCourses })[sub]()
+  ({ review: startReview, quiz: setupQuiz, explain: loadExplain, gaps: loadGaps, decks: loadDecks, courses: loadCourses, videos: () => window.loadVideos() })[sub]()
     .catch((e) => toast(e.message));
 }
 $("#learn-tabs").onclick = (e) => { const b = e.target.closest("button"); if (b) showSub(b.dataset.sub); };

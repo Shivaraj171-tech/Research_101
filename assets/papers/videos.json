@@ -1,0 +1,2531 @@
+{
+ "generated": "from scripts/paper_reviews.py and scripts/paper_results.py",
+ "icons": {
+  "battery": "M14 20 H80 V50 H14 Z M80 30 H88 V40 H80 M22 28 H40 V42 H22 Z M44 28 H62 V42 H44 Z",
+  "bulb": "M36 40 Q24 30 30 16 Q38 2 50 2 Q62 2 70 16 Q76 30 64 40 V50 H36 Z M38 56 H62 M42 62 H58",
+  "car": "M10 46 H90 V36 L76 34 L64 20 H34 L22 34 L10 36 Z M22 50 A7 7 0 1 0 36 50 A7 7 0 1 0 22 50 M64 50 A7 7 0 1 0 78 50 A7 7 0 1 0 64 50",
+  "chart": "M12 6 V62 H94 M12 50 L30 40 L46 44 L62 24 L80 18 M22 62 V54 M40 62 V48 M58 62 V36 M76 62 V28",
+  "check": "M18 36 L40 58 L84 12",
+  "clock": "M24 35 A26 26 0 1 0 76 35 A26 26 0 1 0 24 35 M50 35 V17 M50 35 L64 42",
+  "cluster": "M14 20 A3 3 0 1 0 20 20 A3 3 0 1 0 14 20 M24 26 A3 3 0 1 0 30 26 A3 3 0 1 0 24 26 M18 32 A3 3 0 1 0 24 32 A3 3 0 1 0 18 32 M28 16 A3 3 0 1 0 34 16 A3 3 0 1 0 28 16 M66 44 A3 3 0 1 0 72 44 A3 3 0 1 0 66 44 M76 50 A3 3 0 1 0 82 50 A3 3 0 1 0 76 50 M70 56 A3 3 0 1 0 76 56 A3 3 0 1 0 70 56 M80 40 A3 3 0 1 0 86 40 A3 3 0 1 0 80 40 M10 24 A16 16 0 1 0 42 24 A16 16 0 1 0 10 24 M60 48 A16 14 0 1 0 92 48 A16 14 0 1 0 60 48",
+  "cp": "M8 50 Q30 50 40 30 Q50 10 60 30 Q70 50 92 50 M8 40 Q30 40 40 18 Q50 0 60 18 Q70 40 92 40 M8 60 Q30 60 40 42 Q50 22 60 42 Q70 60 92 60 M50 4 V66",
+  "cube": "M24 24 L50 10 L76 24 V50 L50 64 L24 50 Z M24 24 L50 38 L76 24 M50 38 V64",
+  "curve": "M10 60 Q30 60 40 34 Q50 6 60 34 Q70 60 90 60 M10 50 Q30 52 40 30 Q50 14 60 30 Q70 52 90 50",
+  "dataset": "M20 14 Q50 4 80 14 Q50 24 20 14 M20 14 V56 Q50 66 80 56 V14 M20 28 Q50 38 80 28 M20 42 Q50 52 80 42",
+  "depthcam": "M14 22 H74 V48 H14 Z M30 35 A6 6 0 1 0 42 35 A6 6 0 1 0 30 35 M52 35 A4 4 0 1 0 60 35 A4 4 0 1 0 52 35 M74 30 L90 22 M74 40 L90 48 M44 48 V60 M34 60 H54",
+  "drone": "M30 34 H70 M40 34 V40 H60 V34 M14 28 H34 M66 28 H86 M24 28 V34 M76 28 V34 M50 40 V50",
+  "flow": "M14 20 L34 26 M14 36 L36 38 M14 52 L34 48 M30 22 L34 26 L30 30 M32 34 L36 38 L32 42 M30 44 L34 48 L30 52 M52 10 H90 V62 H52 Z",
+  "formula": "M10 20 H34 M22 20 V44 M44 18 L60 46 M60 18 L44 46 M68 32 H92 M70 24 H90 M72 40 H88 M10 58 Q30 48 50 58 T90 58",
+  "gate": "M10 35 H36 M36 20 V50 M36 20 L60 35 L36 50 M60 35 H90 M74 20 L88 50",
+  "hand": "M30 66 V36 L20 26 M30 36 V12 M40 34 V8 M50 34 V10 M60 36 V16 M60 36 Q70 40 66 66",
+  "logic": "M10 18 H36 Q52 18 52 35 Q52 52 36 52 H10 Z M52 35 H64 M64 18 Q90 35 64 52 Q74 35 64 18 M86 35 H96",
+  "loop": "M20 35 A30 22 0 1 1 80 35 M80 35 L72 28 M80 35 L88 28 M80 35 A30 22 0 1 1 20 35 M20 35 L12 42 M20 35 L28 42",
+  "magnifier": "M16 30 A20 20 0 1 0 56 30 A20 20 0 1 0 16 30 M50 44 L80 64",
+  "map": "M10 14 L36 6 L64 14 L90 6 V56 L64 64 L36 56 L10 64 Z M36 6 V56 M64 14 V64 M18 46 Q34 20 54 34 T82 22",
+  "needle": "M12 58 L70 14 M70 14 L76 10 M14 56 L10 62 M40 66 A10 6 0 1 0 60 66 M8 66 H92",
+  "network": "M16 16 A5 5 0 1 0 26 16 A5 5 0 1 0 16 16 M16 54 A5 5 0 1 0 26 54 A5 5 0 1 0 16 54 M46 10 A5 5 0 1 0 56 10 A5 5 0 1 0 46 10 M46 35 A5 5 0 1 0 56 35 A5 5 0 1 0 46 35 M46 60 A5 5 0 1 0 56 60 A5 5 0 1 0 46 60 M76 35 A5 5 0 1 0 86 35 A5 5 0 1 0 76 35 M26 16 L46 10 M26 16 L46 35 M26 54 L46 35 M26 54 L46 60 M56 10 L76 35 M56 35 L76 35 M56 60 L76 35",
+  "observer": "M10 35 Q50 0 90 35 Q50 70 10 35 Z M38 35 A12 12 0 1 0 62 35 A12 12 0 1 0 38 35 M46 35 A4 4 0 1 0 54 35 A4 4 0 1 0 46 35",
+  "press": "M42 4 H58 V28 L62 38 H38 L42 28 Z M50 40 V48 M44 44 L50 50 L56 44 M8 62 Q50 50 92 62 M30 62 A6 4 0 1 0 42 62 M62 60 A8 7 0 1 0 78 60",
+  "probe": "M40 6 H60 V30 L66 46 H34 L40 30 Z M34 46 H66 M10 60 Q50 50 90 60 M30 62 Q50 56 70 62",
+  "pulse": "M8 35 H30 Q36 35 38 20 Q42 4 46 35 Q50 66 54 35 Q58 10 62 35 H92",
+  "robot": "M10 66 H50 M30 66 V54 M22 54 H38 M30 54 L44 28 M44 28 L70 18 M70 18 L84 30 M84 30 V44 M78 44 H90 M80 44 V54 M88 44 V54",
+  "shield": "M50 4 L82 14 V34 Q82 56 50 68 Q18 56 18 34 V14 Z M36 36 L46 46 L66 24",
+  "soft": "M14 64 Q20 30 40 34 Q62 38 64 18 Q66 6 80 10 M80 10 Q90 14 84 22 M14 64 H30",
+  "spring": "M10 35 H22 L28 20 L36 50 L44 20 L52 50 L60 20 L68 50 L74 35 H86 M86 20 V50",
+  "swap": "M14 24 H74 M64 14 L74 24 L64 34 M86 48 H26 M36 38 L26 48 L36 58",
+  "swarm": "M14 20 A6 6 0 1 0 26 20 A6 6 0 1 0 14 20 M70 14 A6 6 0 1 0 82 14 A6 6 0 1 0 70 14 M44 54 A6 6 0 1 0 56 54 A6 6 0 1 0 44 54 M26 22 L44 50 M70 18 L56 50 M84 44 A5 5 0 1 0 94 44 M8 50 A5 5 0 1 0 18 50",
+  "target": "M22 35 A28 28 0 1 0 78 35 A28 28 0 1 0 22 35 M36 35 A14 14 0 1 0 64 35 A14 14 0 1 0 36 35 M48 35 A2 2 0 1 0 52 35 M70 10 L52 33 M70 10 L70 4 M70 10 L76 10",
+  "video": "M10 16 H70 V56 H10 Z M70 28 L90 18 V54 L70 44 M30 26 L50 36 L30 46 Z",
+  "warn": "M50 6 L92 64 H8 Z M50 24 V44 M50 52 V56"
+ },
+ "videos": [
+  {
+   "slug": "aura-cvc",
+   "title": "AURA-CVC: robotic central venous catheterisation",
+   "cite": "Raina et al., arXiv 2507.05979 (2026)",
+   "url": "https://arxiv.org/abs/2507.05979",
+   "arxiv": "2507.05979",
+   "folder": "11-vascular-access",
+   "goal": "Automate central-line placement: find the neck vein with a robot and guide a needle into it, without CT or an expert.",
+   "claim": "First autonomous robotic central-line system; 10 of 10 first-attempt placements.",
+   "steps": [
+    {
+     "icon": "depthcam",
+     "cap": "Depth camera picks the neck scan region",
+     "nar": "A single RGB-D depth image of the phantom is used to predict where on the neck to scan, so no CT or expert is needed to plan."
+    },
+    {
+     "icon": "probe",
+     "cap": "UR10e scans the neck at 5 N",
+     "nar": "A UR10e holding a convex probe sweeps the region under hybrid force-position control at 5 N and reconstructs the vessels in 3-D."
+    },
+    {
+     "icon": "press",
+     "cap": "Press 5 to 10 N: the vessel that squashes is the vein",
+     "nar": "The robot ramps the contact force from 5 N to 10 N and back. KMeans groups the vessel centroids into two clusters; the cluster whose area changes more is labelled vein."
+    },
+    {
+     "icon": "needle",
+     "cap": "Needle placed: 10 of 10 on one phantom",
+     "nar": "A 2-DoF needle mechanism inserts under supervision. All 10 runs on one CAE Blue Phantom reach the internal jugular vein on the first attempt."
+    }
+   ],
+   "results": {
+    "title": "Needle tip to vein centre-point error",
+    "unit": "mm",
+    "source": "Table 4 (n = 5 per block)",
+    "takeaway": "Robot and expert are close, but n = 5 per block with no test, and vein-vs-artery accuracy is never scored.",
+    "bars": [
+     [
+      "Robot, Exp 1–5",
+      3.47,
+      "them"
+     ],
+     [
+      "Expert, Exp 1–5",
+      2.49,
+      "base"
+     ],
+     [
+      "Robot, Exp 6–10",
+      2.28,
+      "them"
+     ],
+     [
+      "Expert, Exp 6–10",
+      2.06,
+      "base"
+     ]
+    ],
+    "ref": null
+   },
+   "no_numbers": "",
+   "flaw": {
+    "head": "Vein-vs-artery accuracy is never measured; 0/10 failures still allows up to 26%",
+    "text": "The labelling step is never scored on its own, and with 0 failures in 10 runs the one-sided 95% upper bound on the failure rate is 25.9%."
+   },
+   "issues": [],
+   "fix": {
+    "head": "Our Thm 3: how many presses, how hard, at what error",
+    "text": "We turn their heuristic into a bound: the number of compressions needed for error epsilon, the optimal force step under the safety margin, and how margin costs information. Their fixed ramp is our P4 baseline.",
+    "paper": "Score vein/artery labelling on its own over many sites; repeat runs; independent rater; CIs."
+   },
+   "us": ""
+  },
+  {
+   "slug": "guarding-force",
+   "title": "Guarding Force: force CBF for compliant control",
+   "cite": "Wang et al., arXiv 2405.04859",
+   "url": "https://arxiv.org/abs/2405.04859",
+   "arxiv": "2405.04859",
+   "folder": "01-safety-critical-control",
+   "goal": "Stop a robot pressing too hard on soft or unknown surfaces, as an add-on to any compliant controller.",
+   "claim": "A safety patch that provably keeps force below the limit, under mild assumptions.",
+   "steps": [
+    {
+     "icon": "spring",
+     "cap": "Model the environment as a spring with a prior stiffness",
+     "nar": "Contact force is modelled as stiffness times penetration, using a prior stiffness of 200 N/m and a prior rest position; the mismatch is lumped into one uncertainty term."
+    },
+    {
+     "icon": "observer",
+     "cap": "An observer estimates the mismatch online",
+     "nar": "A second-order observer estimates the lumped uncertainty from the force sensor. Its error is bounded only if the second derivative of the mismatch is bounded by a known beta."
+    },
+    {
+     "icon": "shield",
+     "cap": "A CBF-QP keeps force below the limit",
+     "nar": "A control barrier function on (force limit minus force) is added as a QP constraint on top of an admittance controller, acting as a safety patch."
+    },
+    {
+     "icon": "robot",
+     "cap": "UR3e presses springs and sponges",
+     "nar": "Experiments on a UR3e with springs, sponges and their combinations, under 3 to 9 N limits. Results are shown as plots."
+    }
+   ],
+   "results": null,
+   "no_numbers": "No quantitative results: the paper shows plots only, with no peak forces, trial counts or variance.",
+   "flaw": {
+    "head": "Guarantee needs beta, which is never given; no numbers, no trial counts",
+    "text": "The margin depends on beta, but no value is reported; the experiments give no peak forces, no trial counts and no variance, and delay is not analysed."
+   },
+   "issues": [],
+   "fix": {
+    "head": "Our Thm 4: calibrate the margin online and include delay",
+    "text": "We replace the assumed beta with an online conformal radius and add the staleness of the policy's commands. Our own A4 is also an assumed bound, so we measure it in Stage 0 and say so.",
+    "paper": "Estimate beta from data; report peak forces, violations and trial counts; add delay."
+   },
+   "us": ""
+  },
+  {
+   "slug": "acp-cbf",
+   "title": "ACP-CBF: adaptive conformal barrier certificates",
+   "cite": "Zhou, Zhang, Luo, arXiv 2407.03569",
+   "url": "https://arxiv.org/abs/2407.03569",
+   "arxiv": "2407.03569",
+   "folder": "02-uncertainty-and-conformal",
+   "goal": "Keep robots safe when their motion noise is unknown, without assuming its distribution.",
+   "claim": "High-probability, distribution-free safety for robots with unknown noise.",
+   "steps": [
+    {
+     "icon": "swarm",
+     "cap": "Robots move with unknown noise",
+     "nar": "Single-integrator swarms and simulated unicycle robots move with Gaussian, uniform or mixed noise of unknown distribution."
+    },
+    {
+     "icon": "cp",
+     "cap": "Conformal prediction sizes the error on the barrier",
+     "nar": "A nonconformity score measures the error in the predicted barrier value, and adaptive conformal prediction keeps updating its quantile."
+    },
+    {
+     "icon": "shield",
+     "cap": "The quantile is subtracted inside the CBF constraint",
+     "nar": "The safe control set requires the barrier condition minus the conformal quantile to stay non-negative, solved inside an MPC."
+    },
+    {
+     "icon": "chart",
+     "cap": "Sim: fewer collisions than a plain CBF",
+     "nar": "In simulation, with 20 seeds, the method collides less than a CBF without uncertainty handling. Results are shown in figures."
+    }
+   ],
+   "results": null,
+   "no_numbers": "No numbers: results are figures only, and the realised violation rate is never compared with α.",
+   "flaw": {
+    "head": "A time-averaged bound sold as high-probability; coverage never measured",
+    "text": "The guarantee averages over a window of H steps, and the experiments never compare the realised violation rate with alpha."
+   },
+   "issues": [],
+   "fix": {
+    "head": "Measure miscoverage against alpha, with CIs (our P5)",
+    "text": "Our P5 measures exactly the bounded quantity, the violation frequency, against the bound, on hardware with contact.",
+    "paper": "Report realised miscoverage vs alpha with CIs; test under drift and heavy tails."
+   },
+   "us": ""
+  },
+  {
+   "slug": "mca-cqr",
+   "title": "MCA-CQR: conformal quantile intervals for CBFs",
+   "cite": "Zhou, Zhang, Lyu, Luo, arXiv 2609.23280",
+   "url": "https://arxiv.org/abs/2609.23280",
+   "arxiv": "2609.23280",
+   "folder": "02-uncertainty-and-conformal",
+   "goal": "Make conformal safety margins tighter by letting them be lopsided (asymmetric).",
+   "claim": "High-probability safety that is less conservative than earlier conformal CBFs.",
+   "steps": [
+    {
+     "icon": "cp",
+     "cap": "Quantile regression predicts an asymmetric error band",
+     "nar": "Conformalised quantile regression predicts upper and lower error quantiles, so the band can be lopsided."
+    },
+    {
+     "icon": "cp",
+     "cap": "Adaptive conformal updates keep coverage on track",
+     "nar": "An adaptive conformal update shifts the level online to keep the long-run coverage near the target."
+    },
+    {
+     "icon": "shield",
+     "cap": "The band tightens a discrete-time CBF in an MPC",
+     "nar": "The lower edge of the band enters a discrete-time CBF constraint inside an MPC."
+    },
+    {
+     "icon": "drone",
+     "cap": "Sim: point robot and quadrotors, 100 seeds",
+     "nar": "Navigation and tracking in simulation: 100% success against 0 to 45% for MPC-CBF; MCA without CQR also reaches 100%."
+    }
+   ],
+   "results": {
+    "title": "Navigation success, quadrotor, Gaussian noise",
+    "unit": "%",
+    "source": "Table I (100 seeds)",
+    "takeaway": "CQR ties the simpler residual version on success; its only advantage shown is a smaller worst-case margin.",
+    "bars": [
+     [
+      "MPC-CBF",
+      41,
+      "base"
+     ],
+     [
+      "MCA (residual)",
+      100,
+      "base"
+     ],
+     [
+      "MCA-CQR",
+      100,
+      "them"
+     ]
+    ],
+    "ref": null
+   },
+   "no_numbers": "",
+   "flaw": {
+    "head": "'Less conservative' rests only on worst-case min h",
+    "text": "The efficiency claim is a smaller worst-case margin, not path length, time or effort; tuning and test share the environment."
+   },
+   "issues": [],
+   "fix": {
+    "head": "Keep the one-sided idea; report task metrics",
+    "text": "Our A4 is one-sided because over-prediction is harmless in contact. We will report scan quality and compressions saved, not just margins.",
+    "paper": "Report path length, time and effort; separate tuning seeds; release code."
+   },
+   "us": ""
+  },
+  {
+   "slug": "geng-force-seg",
+   "title": "Force-guided artery-vein segmentation",
+   "cite": "Geng et al., arXiv 2407.21394",
+   "url": "https://arxiv.org/abs/2407.21394",
+   "arxiv": "2407.21394",
+   "folder": "10-robotic-ultrasound",
+   "goal": "Tell arteries from veins in ultrasound better by using the probe force as an extra input.",
+   "claim": "Force guidance improves artery-vein segmentation across backbones.",
+   "steps": [
+    {
+     "icon": "dataset",
+     "cap": "Record videos with a force sensor on the probe",
+     "nar": "Mus-V: 3,114 images from 105 carotid and femoral videos, each frame paired with the probe's 6-axis force."
+    },
+    {
+     "icon": "press",
+     "cap": "Pick the least- and most-compressed frames",
+     "nar": "Key frames are the frames of minimum and maximum force over the whole video, so the vein looks most open and most squashed."
+    },
+    {
+     "icon": "network",
+     "cap": "Attention blends key frames into the segmenter",
+     "nar": "A force-guided attention block weights the two key frames by the current force and feeds them to a UNet-type network."
+    },
+    {
+     "icon": "chart",
+     "cap": "+1.2 to +2.8 mIoU over three backbones",
+     "nar": "On the validation split the force-guided versions gain 1.2 to 2.8 mIoU; there is no separate test set."
+    }
+   ],
+   "results": {
+    "title": "Segmentation mIoU, with and without force guidance",
+    "unit": "mIoU %",
+    "source": "Table 1 (validation split, single runs)",
+    "takeaway": "Gains of 1.2–2.8 points, with no seeds or test set, so they may be within run-to-run noise.",
+    "bars": [
+     [
+      "UNet",
+      69.23,
+      "base"
+     ],
+     [
+      "FG-UNet",
+      72.02,
+      "them"
+     ],
+     [
+      "Swin-UNet",
+      68.36,
+      "base"
+     ],
+     [
+      "FG-Swin",
+      69.56,
+      "them"
+     ],
+     [
+      "TransUNet",
+      74.38,
+      "base"
+     ],
+     [
+      "FG-TransUNet",
+      75.63,
+      "them"
+     ]
+    ],
+    "ref": null
+   },
+   "no_numbers": "",
+   "flaw": {
+    "head": "Uses min/max force over the whole video: needs the future",
+    "text": "Choosing key frames over the full video is not causal, so it cannot run live on a robot; the split may mix frames of one video."
+   },
+   "issues": [],
+   "fix": {
+    "head": "Make force an action, not a by-product (our Thm 3)",
+    "text": "We choose the compression on purpose under the safety constraint and test sequentially with a stopping rule, which is causal.",
+    "paper": "Causal key frames (running min/max); subject-level test split; per-class IoU; seeds."
+   },
+   "us": ""
+  },
+  {
+   "slug": "dual-rate",
+   "title": "Dual-rate force-image control",
+   "cite": "Foster, Zhang, Haque, Nguyen, arXiv 2610.05839",
+   "url": "https://arxiv.org/abs/2610.05839",
+   "arxiv": "2610.05839",
+   "folder": "10-robotic-ultrasound",
+   "goal": "Let an image loop tilt the probe for better images without causing force spikes.",
+   "claim": "A closed-form tilt-rate cap limits force excursion during image-guided tilting.",
+   "steps": [
+    {
+     "icon": "robot",
+     "cap": "Kinova arm estimates force from joint torques",
+     "nar": "A Kinova Gen3 holds a linear probe. There is no force sensor: contact force is estimated from joint torques, to about 0.41 N RMS when static."
+    },
+    {
+     "icon": "clock",
+     "cap": "Fast force loop at 1 kHz, image loop at 30 Hz",
+     "nar": "A 1 kHz loop holds the normal force while a 30 Hz image loop tilts the probe to improve the confidence map."
+    },
+    {
+     "icon": "formula",
+     "cap": "A closed-form cap on how fast the probe may tilt",
+     "nar": "From a linear model of how tilt changes force, they derive the maximum tilt rate that keeps the force excursion within budget over 100 ms."
+    },
+    {
+     "icon": "chart",
+     "cap": "Paired ABBA trials with 95% CIs, plus one volunteer",
+     "nar": "Seven paired comparisons of 10 pairs each on a gelatin phantom, every component ablated, and six paired runs on one volunteer."
+    }
+   ],
+   "results": {
+    "title": "Force excursion on the volunteer (median)",
+    "unit": "N",
+    "source": "Sec. VI, volunteer n = 6 pairs; estimator 40 dwells",
+    "takeaway": "Clear improvement, but the force estimate's error (0.41 N) is almost the whole 0.5 N budget.",
+    "bars": [
+     [
+      "Their method (P)",
+      2.02,
+      "them"
+     ],
+     [
+      "Newest-frame (B2)",
+      3.09,
+      "base"
+     ],
+     [
+      "Force-estimate error (RMS)",
+      0.41,
+      "warn"
+     ]
+    ],
+    "ref": [
+     0.5,
+     "0.5 N budget"
+    ]
+   },
+   "no_numbers": "",
+   "flaw": {
+    "head": "Force error 0.41 N vs a 0.5 N budget; bound used past its tested range",
+    "text": "Results live in estimate space, and the tilt-to-force gain was verified only to plus or minus 12 degrees while tilts reach 31.5."
+   },
+   "issues": [],
+   "fix": {
+    "head": "Copy their paired design; add a real sensor and a closed-loop proof",
+    "text": "We copy the ABBA design for P5, gate on an external force sensor in Stage 0, and add a closed-loop invariance and recovery guarantee with delay.",
+    "paper": "Measure force with a real sensor; verify the gain bound over the full tilt range."
+   },
+   "us": ""
+  },
+  {
+   "slug": "robust-conformal-cbf",
+   "title": "Robust conformal CBF/CLF via iterative policy updates",
+   "cite": "Mirzaeedodangeh, Shekhtman, Matni, Lindemann, arXiv 2606.15366",
+   "url": "https://arxiv.org/abs/2606.15366",
+   "arxiv": "2606.15366",
+   "folder": "02-uncertainty-and-conformal",
+   "goal": "Keep conformal safety guarantees valid when the controller itself changes the data.",
+   "claim": "Conformal CBF/CLF guarantees that survive policy-induced distribution shift.",
+   "steps": [
+    {
+     "icon": "loop",
+     "cap": "Calibrating changes the policy, which changes the data",
+     "nar": "They show that a conformal CBF policy shifts the very distribution it was calibrated on, and give an example where safety fails."
+    },
+    {
+     "icon": "cp",
+     "cap": "Robust conformal margins with a shift budget",
+     "nar": "Each episode recalibrates the margin with adversarially robust conformal prediction plus a budget for the policy-induced shift."
+    },
+    {
+     "icon": "formula",
+     "cap": "Guarantees carry across episodes",
+     "nar": "Under Lipschitz and i.i.d.-per-episode assumptions, the probabilistic guarantee transfers to the next episode, with convergence conditions."
+    },
+    {
+     "icon": "chart",
+     "cap": "Sim: pendulum and a 17-obstacle maze",
+     "nar": "In simulation the robust update meets target coverage where calibrate-once and naive updates fail."
+    }
+   ],
+   "results": {
+    "title": "Score coverage in the maze (target 0.9)",
+    "unit": "coverage",
+    "source": "Maze experiment, 20 episodes",
+    "takeaway": "Only the robust update reaches the target, and it over-covers (0.998), a sign of conservative margins.",
+    "bars": [
+     [
+      "Calibrate once",
+      0.668,
+      "base"
+     ],
+     [
+      "Naive update",
+      0.872,
+      "base"
+     ],
+     [
+      "Robust (theirs)",
+      0.998,
+      "them"
+     ]
+    ],
+    "ref": [
+     0.9,
+     "target 0.9"
+    ]
+   },
+   "no_numbers": "",
+   "flaw": {
+    "head": "Between episodes only; constant grows like e^(Lambda T)",
+    "text": "There is no within-episode adaptation and the shift constant grows exponentially with the horizon, which is vacuous for a 30,000-step contact task."
+   },
+   "issues": [],
+   "fix": {
+    "head": "Online ACI inside the episode (our Thm 4)",
+    "text": "Our margin adapts every control step with no horizon blow-up; the price is a frequency guarantee. Cite their example as the reason calibration must adapt.",
+    "paper": "Data-driven shift constants; within-episode adaptation; long-horizon tests."
+   },
+   "us": ""
+  },
+  {
+   "slug": "neck-world-model",
+   "title": "Action-conditioned world model for neck ultrasound",
+   "cite": "Fan et al., arXiv 2607.21918",
+   "url": "https://arxiv.org/abs/2607.21918",
+   "arxiv": "2607.21918",
+   "folder": "06-world-models",
+   "goal": "Guide a probe to standard neck views by learning how images change when the probe moves.",
+   "claim": "An action-conditioned world model guides the probe to standard neck views.",
+   "steps": [
+    {
+     "icon": "dataset",
+     "cap": "Record neck sweeps with probe poses from 20 people",
+     "nar": "Carotid, thyroid and random sweeps with synchronised 6-DoF probe poses, split by person."
+    },
+    {
+     "icon": "network",
+     "cap": "Learn a diffusion world model of the next image",
+     "nar": "A latent diffusion transformer predicts the future ultrasound image given the current one and a probe motion."
+    },
+    {
+     "icon": "target",
+     "cap": "Train a policy inside the model to reach goal planes",
+     "nar": "A goal-conditioned policy is trained by imitation, then refined with RL inside the frozen world model."
+    },
+    {
+     "icon": "chart",
+     "cap": "Closed loop: 70% carotid, 65% thyroid",
+     "nar": "On real scans the policy reaches the goal planes 70% and 65% of the time; trial counts and CIs were not visible."
+    }
+   ],
+   "results": {
+    "title": "Experts identify the action from predicted images",
+    "unit": "%",
+    "source": "Table II, carotid",
+    "takeaway": "Prediction is weakest at short horizons (30% at 0.5 s), where the controller acts.",
+    "bars": [
+     [
+      "0.5 s",
+      30.0,
+      "warn"
+     ],
+     [
+      "1 s",
+      52.8,
+      "them"
+     ],
+     [
+      "5 s",
+      60.0,
+      "them"
+     ],
+     [
+      "10 s",
+      70.0,
+      "them"
+     ],
+     [
+      "20 s",
+      91.7,
+      "them"
+     ]
+    ],
+    "ref": null
+   },
+   "no_numbers": "",
+   "flaw": {
+    "head": "Short-horizon prediction is weakest: 30% at 0.5 s",
+    "text": "Experts identified the action from predicted images only 30% of the time at 0.5 s, exactly where control acts; there is no force or safety layer."
+   },
+   "issues": [],
+   "fix": {
+    "head": "Physics says why: one frame cannot show out-of-plane motion",
+    "text": "Prop 1 and 2: from a single frame, out-of-plane motion is sign-blind and unobservable at rest; a known dither or image history is needed. Thm 4 adds the missing force shield.",
+    "paper": "Report trial counts and CIs for closed loop; add a force/safety layer."
+   },
+   "us": ""
+  },
+  {
+   "slug": "dt-cbf-compositions",
+   "title": "Tractable compositions of discrete-time CBFs",
+   "cite": "Cavorsi, Khajenejad, Niu, Shen, Yong, arXiv 2004.01858 (2020)",
+   "url": "https://arxiv.org/abs/2004.01858",
+   "arxiv": "2004.01858",
+   "folder": "01-safety-critical-control",
+   "goal": "Make discrete-time barrier functions solvable as QPs and combine safe sets with logic.",
+   "claim": "The discrete-time CBF condition is necessary and sufficient for invariance (Thm 1)",
+   "steps": [
+    {
+     "icon": "formula",
+     "cap": "Define a discrete-time CBF that is necessary and sufficient",
+     "nar": "They define a discrete-time barrier condition and prove it is necessary and sufficient for controlled invariance."
+    },
+    {
+     "icon": "formula",
+     "cap": "Split the state so the constraint is affine in u",
+     "nar": "For systems where part of the state does not depend on the input, a 'partially control-affine' barrier makes the constraint affine in the control, so a QP can solve it."
+    },
+    {
+     "icon": "logic",
+     "cap": "Combine safe sets with AND, OR, NOT using integers",
+     "nar": "Logical compositions of safe sets are encoded as mixed-integer constraints."
+    },
+    {
+     "icon": "car",
+     "cap": "Simulated lane keeping and obstacle avoidance",
+     "nar": "The method is demonstrated in simulation on lane keeping and obstacle avoidance."
+    }
+   ],
+   "results": null,
+   "no_numbers": "Results section not visible in our read; no numbers were extracted.",
+   "flaw": {
+    "head": "Feasibility needs U compact and convex, which is not stated",
+    "text": "The condition uses a supremum over inputs, which is not guaranteed to be attained unless the input set is compact, and the QP claim needs it convex."
+   },
+   "issues": [
+    [
+     "major",
+     "Feasibility of the safe input set uses sup over U; attainment needs U compact, and the QP claim needs U convex; neither is stated in the visible text"
+    ],
+    [
+     "minor",
+     "'Least restrictive' and 'tractable' are asserted without proof or run-time measurements in the visible text"
+    ],
+    [
+     "minor",
+     "The experiments section was truncated in our read; trial counts and results could not be checked"
+    ]
+   ],
+   "fix": {
+    "head": "Our shield states |u| <= u_max and has a retract fallback",
+    "text": "Thm 4's input box is compact and convex, and when the QP is infeasible we apply a retract input, with a proof of what follows.",
+    "paper": "State U compact and convex; Report solve times and big-M sizes for the mixed-integer encodings"
+   },
+   "us": "Cite it for the discrete-time CBF form h(k+1) ≥ (1−γ)h(k) that Thm 4 uses; our feasibility condition is exact and our input box is stated."
+  },
+  {
+   "slug": "soft-robot-contact-cbf",
+   "title": "Contact-aware safety in soft robots with high-order CBFs",
+   "cite": "Wong, Stölzle, Xiao, Della Santina, Rus, Zardini, arXiv 2505.03841 (2025)",
+   "url": "https://arxiv.org/abs/2505.03841",
+   "arxiv": "2505.03841",
+   "folder": "01-safety-critical-control",
+   "goal": "Limit contact force anywhere along a soft robot's body, not only at the tip.",
+   "claim": "Whole-body contact-force bounds via HOCBF + HOCLF",
+   "steps": [
+    {
+     "icon": "soft",
+     "cap": "A planar soft robot touches objects along its whole body",
+     "nar": "A piecewise-constant-strain soft robot can touch obstacles anywhere along its body, not only at the tip."
+    },
+    {
+     "icon": "formula",
+     "cap": "A smooth separating-axis distance makes a barrier",
+     "nar": "They smooth the separating-axis test with log-sum-exp so it is differentiable and conservative, giving a barrier on clearance."
+    },
+    {
+     "icon": "shield",
+     "cap": "High-order CBFs cap contact force, CLFs track goals",
+     "nar": "High-order CBF constraints bound contact force from ISO/TS 15066 limits while CLFs pull towards the goal, in one QP."
+    },
+    {
+     "icon": "chart",
+     "cap": "Planar simulation; 1.5 to 3x faster than smooth SAT",
+     "nar": "Demonstrated in planar simulation only; the smoothed test runs faster than the earlier smooth version at most sizes."
+    }
+   ],
+   "results": {
+    "title": "Distance-test solve time, N = 8",
+    "unit": "ms",
+    "source": "Table I (hardware and trial count not given)",
+    "takeaway": "At N = 8 the plain test is faster than the new smooth one, despite the 'faster' headline.",
+    "bars": [
+     [
+      "Plain SAT",
+      0.007,
+      "base"
+     ],
+     [
+      "DCSAT (theirs)",
+      0.023,
+      "them"
+     ]
+    ],
+    "ref": null
+   },
+   "no_numbers": "",
+   "flaw": {
+    "head": "The barrier h^2 - r^2 also counts deep penetration as safe",
+    "text": "b = h squared minus r squared is non-negative when h is very negative, so penetrated states pass; one plot shows the containment barrier violated."
+   },
+   "issues": [
+    [
+     "serious",
+     "b = h² − r² is non-negative for h ≤ −r, so deeply penetrated states are certified as safe"
+    ],
+    [
+     "major",
+     "A figure reports the containment HOCBF 'temporarily violated', contradicting forward invariance"
+    ],
+    [
+     "major",
+     "Simulation only, plots min–max normalised: no absolute forces, trial counts, seeds or variance"
+    ]
+   ],
+   "fix": {
+    "head": "Signed barriers, hardware forces, and absolute numbers",
+    "text": "Use a signed barrier, report absolute forces and trial counts, and test on hardware; our shield acts on a measured force, not a geometric proxy.",
+    "paper": "Use a signed barrier (h − r); Report absolute forces, solve times, trial counts; Hardware test"
+   },
+   "us": "Shows force-limit CBFs are active in soft robotics; none of it handles delay or measured-force uncertainty, which Thm 4 does."
+  },
+  {
+   "slug": "conformal-predictive-safety-filter",
+   "title": "Conformal predictive safety filter for RL",
+   "cite": "Strawn, Ayanian, Lindemann, arXiv 2306.02551 (2023)",
+   "url": "https://arxiv.org/abs/2306.02551",
+   "arxiv": "2306.02551",
+   "folder": "02-uncertainty-and-conformal",
+   "goal": "Make a learned (RL) navigation policy safe around moving people using predicted paths.",
+   "claim": "Collisions cut by about 80% vs GA3C",
+   "steps": [
+    {
+     "icon": "swarm",
+     "cap": "An RL robot navigates among moving agents",
+     "nar": "A frozen RL navigation policy (GA3C) moves among simulated agents in Collision Avoidance Gym at 10 Hz."
+    },
+    {
+     "icon": "network",
+     "cap": "An LSTM predicts the other agents' paths",
+     "nar": "A two-layer LSTM predicts each agent's trajectory 7 steps ahead."
+    },
+    {
+     "icon": "cp",
+     "cap": "Conformal prediction puts a radius around each prediction",
+     "nar": "Calibration on 1,000 trajectories gives per-step radii with an overall miss probability of delta = 0.01."
+    },
+    {
+     "icon": "shield",
+     "cap": "A learned filter keeps the robot outside the radii",
+     "nar": "A small network adjusts the RL action to stay at least radius plus 0.5 m from predicted agents; 1,000 test runs per crowd size."
+    }
+   ],
+   "results": {
+    "title": "Collisions / failures out of 1,000 runs (4 agents)",
+    "unit": "count",
+    "source": "Table I, N = 4",
+    "takeaway": "Real reductions (−80% and −44%), but the abstract says −67% for ORCA, and there is one training run.",
+    "bars": [
+     [
+      "GA3C collisions",
+      49,
+      "base"
+     ],
+     [
+      "+ filter",
+      10,
+      "them"
+     ],
+     [
+      "ORCA failures",
+      27,
+      "base"
+     ],
+     [
+      "+ filter",
+      15,
+      "them"
+     ]
+    ],
+    "ref": null
+   },
+   "no_numbers": "",
+   "flaw": {
+    "head": "Calibrated on data the filter itself changes; one training run",
+    "text": "Agents react to the robot, so filtering shifts the distribution the radii were calibrated on; no seeds or variance, and one stated percentage does not match its table."
+   },
+   "issues": [
+    [
+     "major",
+     "Assumption that the robot does not change the agents' distribution is broken by reactive agents; the guarantee is idealised (the authors say approximate optimisation voids exact coverage)"
+    ],
+    [
+     "major",
+     "Failures vs ORCA: 27 → 15 is a 44% cut, not the 67% claimed"
+    ],
+    [
+     "minor",
+     "'Shorter paths' is time-to-goal (10.05 → 8.278 s, −17.6%); path length is never reported"
+    ]
+   ],
+   "fix": {
+    "head": "Adapt the calibration online (ACI), as in our Thm 4",
+    "text": "Online adaptive conformal updates do not need exchangeability, which is why Thm 4 uses them.",
+    "paper": "Weighted or adaptive conformal prediction for closed-loop shift; Seeds and CIs; Correct the 67% figure"
+   },
+   "us": "Same family as Thm 4, but for collision avoidance with an i.i.d. assumption; our ACI is online and assumption-free on the data sequence."
+  },
+  {
+   "slug": "conformal-decision-policies",
+   "title": "Safe decentralised multi-agent control with conformal decision policies",
+   "cite": "Huriot, Sibai, arXiv 2409.18862 (2024)",
+   "url": "https://arxiv.org/abs/2409.18862",
+   "arxiv": "2409.18862",
+   "folder": "02-uncertainty-and-conformal",
+   "goal": "Keep a robot safe among pedestrians predicted by a black-box model, learning caution online.",
+   "claim": "Conformal CBF constraint with online lambda",
+   "steps": [
+    {
+     "icon": "swarm",
+     "cap": "A robot walks through real pedestrian tracks",
+     "nar": "A double-integrator robot crosses scenes from the Stanford Drone Dataset, with pedestrians predicted by a black-box model."
+    },
+    {
+     "icon": "cp",
+     "cap": "A conformal variable lambda is learned online",
+     "nar": "Each period, lambda moves by eta times (target loss minus observed loss), like adaptive conformal inference."
+    },
+    {
+     "icon": "shield",
+     "cap": "Lambda tightens the pairwise CBF constraints",
+     "nar": "Lambda enters each robot–pedestrian barrier constraint, making the robot more cautious when predictions miss."
+    },
+    {
+     "icon": "chart",
+     "cap": "0 collisions vs 14 for the plain predictor",
+     "nar": "With target −0.4 there are no collisions, against 14 without learning, but goal time rises from 13.9 to 19.2 s."
+    }
+   ],
+   "results": {
+    "title": "Collisions in the SDD scenes",
+    "unit": "count",
+    "source": "Table I (one run per setting)",
+    "takeaway": "Safety depends strongly on the target setting, and goal time rises from 13.9 to 19.2 s.",
+    "bars": [
+     [
+      "Prediction, no learning",
+      14,
+      "base"
+     ],
+     [
+      "Ground truth, no learning",
+      13,
+      "base"
+     ],
+     [
+      "Theirs, target −0.4",
+      0,
+      "them"
+     ],
+     [
+      "Theirs, target +0.4",
+      18,
+      "warn"
+     ]
+    ],
+    "ref": null
+   },
+   "no_numbers": "",
+   "flaw": {
+    "head": "Guarantee bounds an average loss, not collisions; one run each",
+    "text": "The theorem bounds the average loss; the paper itself says it does not guarantee collision avoidance; n = 1 per setting and table/text mismatches."
+   },
+   "issues": [
+    [
+     "major",
+     "The guarantee is on average loss, not collisions (stated by the authors); the bounds E_v, E_d, M_h are never estimated"
+    ],
+    [
+     "major",
+     "One run per setting; no variance"
+    ],
+    [
+     "minor",
+     "The Table I caption uses η = 100, while the text says feasibility held only for η ≤ 1; the text says 12 collisions where the table shows 13"
+    ]
+   ],
+   "fix": {
+    "head": "Tie the guarantee to the safety event and repeat runs",
+    "text": "Our Thm 4 ties the conformal event directly to the barrier, so the frequency bound is on violations themselves.",
+    "paper": "Bound violations directly; Repeat with seeds; Estimate the constants used in Thm 2"
+   },
+   "us": "Closest in spirit to our ACI use; our bound links miscoverage to barrier violation through R."
+  },
+  {
+   "slug": "conformal-risk-control-hri",
+   "title": "Safe probabilistic planning for HRI with conformal risk control",
+   "cite": "Gonzales, Mizuta, Leung, Ratliff, arXiv 2603.10392 (2026)",
+   "url": "https://arxiv.org/abs/2603.10392",
+   "arxiv": "2603.10392",
+   "folder": "02-uncertainty-and-conformal",
+   "goal": "Plan robot motion around humans with a calibrated safety margin.",
+   "claim": "Per-step probabilistic safety",
+   "steps": [
+    {
+     "icon": "swarm",
+     "cap": "A robot plans around simulated humans",
+     "nar": "A unicycle robot navigates around humans generated by a diffusion model, with unknown human policy."
+    },
+    {
+     "icon": "cp",
+     "cap": "Conformal risk control calibrates a safety margin",
+     "nar": "Non-exchangeable conformal risk control sizes a margin on the barrier prediction error."
+    },
+    {
+     "icon": "network",
+     "cap": "An LSTM predicts the margin online",
+     "nar": "A two-layer LSTM predicts the margin at each step instead of a fixed calibrated value."
+    },
+    {
+     "icon": "chart",
+     "cap": "Collisions 3.0% vs 38.8% for CBF-QP",
+     "nar": "Across 500 multi-agent runs, collisions fall to 3.0%, but goal success also drops from 96.4% to 84.8%."
+    }
+   ],
+   "results": {
+    "title": "Multi-agent collision rate (500 runs)",
+    "unit": "%",
+    "source": "Table I",
+    "takeaway": "A big improvement, but still three times the 1% the guarantee promises; safety violations reach 53%.",
+    "bars": [
+     [
+      "CBF-QP",
+      38.8,
+      "base"
+     ],
+     [
+      "MPPI",
+      34.4,
+      "base"
+     ],
+     [
+      "Fixed CRC",
+      10.2,
+      "base"
+     ],
+     [
+      "Online CRC (theirs)",
+      3.0,
+      "them"
+     ]
+    ],
+    "ref": [
+     1.0,
+     "claimed α = 1%"
+    ]
+   },
+   "no_numbers": "",
+   "flaw": {
+    "head": "Claims 99% per-step safety; measured violations reach 53%",
+    "text": "Safety violations of 53.2% (multi-agent) and collisions of 2–3% are far above alpha = 0.01, and the LSTM margin is not itself calibrated."
+   },
+   "issues": [
+    [
+     "serious",
+     "Per-step guarantee at α = 0.01, but realised safety violations are 53.2% (multi-agent) and 15.0% (single-agent)"
+    ],
+    [
+     "major",
+     "The LSTM-predicted margin is not calibrated, so the CRC guarantee does not transfer to what is deployed"
+    ],
+    [
+     "major",
+     "Point estimates only; no variance or CIs"
+    ]
+   ],
+   "fix": {
+    "head": "Report realised miscoverage and keep the calibrated quantity in the loop",
+    "text": "If a learned model sets the margin, recalibrate its output; P5 reports realised against nominal rates.",
+    "paper": "Calibrate the deployed margin; Report realised vs nominal rates with CIs"
+   },
+   "us": "A clear example of a guarantee that the experiment contradicts; P5's falsification criterion exists to avoid exactly this."
+  },
+  {
+   "slug": "sparc",
+   "title": "SPARC: prediction-based safe control with coupled agents",
+   "cite": "Wang, Wang, Li, Yin, arXiv 2410.15660 (2024)",
+   "url": "https://arxiv.org/abs/2410.15660",
+   "arxiv": "2410.15660",
+   "folder": "02-uncertainty-and-conformal",
+   "goal": "Stay safe when another agent's motion depends on yours (a car and a pedestrian).",
+   "claim": "Joint-distribution conformal regions for coupled agents",
+   "steps": [
+    {
+     "icon": "car",
+     "cap": "A car approaches a crossing pedestrian",
+     "nar": "A one-dimensional vehicle crosses an 84 m road with a pedestrian whose motion depends on the car's state."
+    },
+    {
+     "icon": "network",
+     "cap": "A neural predictor forecasts the pedestrian",
+     "nar": "A neural network predicts the pedestrian's next position from the joint state."
+    },
+    {
+     "icon": "cp",
+     "cap": "Conformal regions over the joint state",
+     "nar": "Conformal prediction over the augmented joint state gives a confidence region for the pedestrian."
+    },
+    {
+     "icon": "shield",
+     "cap": "A CBF filter keeps the car outside the region",
+     "nar": "A barrier-function filter uses the region to keep the car safe."
+    }
+   ],
+   "results": null,
+   "no_numbers": "Results section not visible in our read; no numbers were extracted.",
+   "flaw": {
+    "head": "Proves one step, claims all future steps; per-coordinate vs joint coverage",
+    "text": "Prop 2 covers only the next step while the problem asks for all future times, and per-coordinate 1-alpha regions are combined without a correction."
+   },
+   "issues": [
+    [
+     "major",
+     "Problem asks for safety for all t′ > t; the proof covers t + 1 only"
+    ],
+    [
+     "major",
+     "Per-coordinate 1 − α coverage is used as joint 1 − α coverage without a multiplicity correction"
+    ],
+    [
+     "major",
+     "Exchangeability is assumed while the pedestrian reacts to the controlled car"
+    ]
+   ],
+   "fix": {
+    "head": "Union bounds or a frequency statement over the horizon",
+    "text": "State the horizon guarantee honestly, as Thm 4 does with a frequency bound and R.",
+    "paper": "Bonferroni or joint calibration; Horizon-level statement; Multi-agent experiments"
+   },
+   "us": "Another one-step guarantee; our recovery bound (Thm 4 iii) covers what happens after a miss."
+  },
+  {
+   "slug": "time-aware-cp-planning",
+   "title": "Time-aware motion planning with conformal prediction",
+   "cite": "Liang et al., arXiv 2511.18170 (2025)",
+   "url": "https://arxiv.org/abs/2511.18170",
+   "arxiv": "2511.18170",
+   "folder": "02-uncertainty-and-conformal",
+   "goal": "Plan through time among moving obstacles whose predictions are wrong.",
+   "claim": "Distribution-free safety for long-horizon planning",
+   "steps": [
+    {
+     "icon": "swarm",
+     "cap": "A robot plans among moving obstacles with wrong predictions",
+     "nar": "Obstacle trajectories are predicted with errors, and the robot must plan through time."
+    },
+    {
+     "icon": "cp",
+     "cap": "Conformal margins indexed by confidence",
+     "nar": "Conformal prediction gives safety margins for each confidence level."
+    },
+    {
+     "icon": "map",
+     "cap": "A global planner and a local RRT use the margins",
+     "nar": "CP-SIPP plans globally; ACP-RRT replans locally with an adaptive quantile."
+    },
+    {
+     "icon": "chart",
+     "cap": "One run: plain RRT collides, ACP-RRT does not",
+     "nar": "Results are qualitative figures; one example shows a baseline collision avoided."
+    }
+   ],
+   "results": {
+    "title": "Their horizon bound with 50 steps at 95% each",
+    "unit": "probability",
+    "source": "Thm 1, our arithmetic",
+    "takeaway": "The guarantee becomes negative, i.e. empty, for long horizons.",
+    "bars": [
+     [
+      "Per-step coverage",
+      0.95,
+      "them"
+     ],
+     [
+      "Bound: 1 − 50 × 0.05",
+      -1.5,
+      "warn"
+     ]
+    ],
+    "ref": [
+     0,
+     "0 (a probability can't go lower)"
+    ]
+   },
+   "no_numbers": "",
+   "flaw": {
+    "head": "The horizon bound goes negative: 1 - 50 x 0.05 = -1.5",
+    "text": "With 50 steps at 95% each, the union bound in Thm 1 is vacuous; there are no success rates or trial counts."
+   },
+   "issues": [
+    [
+     "serious",
+     "Thm 1's union bound 1 − Σ(1 − c_t) is vacuous for long horizons: k = 50, c = 0.95 gives −1.5"
+    ],
+    [
+     "major",
+     "Only qualitative figures: no success rates, path costs, run-times or trial counts"
+    ],
+    [
+     "major",
+     "c(s,t) is an empirical fraction, not a conformal p-value, so 'c ≥ 1 − α implies safe w.p. ≥ 1 − α' does not follow"
+    ]
+   ],
+   "fix": {
+    "head": "Measure success over many runs; use non-vacuous horizon bounds",
+    "text": "Report statistics, and use bounds that stay meaningful over long horizons, such as frequency bounds.",
+    "paper": "Monte-Carlo success rates; Non-vacuous horizon bound; Fix the p-value definition"
+   },
+   "us": "Shows why we chose a long-run frequency bound rather than a per-horizon union bound."
+  },
+  {
+   "slug": "vidp",
+   "title": "VIDP: variable impedance diffusion policy",
+   "cite": "Khalil, Fernandes, Kwok, Lin, Hu, arXiv 2608.06210 (2026)",
+   "url": "https://arxiv.org/abs/2608.06210",
+   "arxiv": "2608.06210",
+   "folder": "03-contact-force-and-compliance",
+   "goal": "Learn when a robot should be soft or stiff from demonstrations, without a force sensor.",
+   "claim": "Variable stiffness learned without force sensing",
+   "steps": [
+    {
+     "icon": "hand",
+     "cap": "Collect about 300 handheld demos per task, no force sensor",
+     "nar": "Demonstrations are recorded with a handheld UMI gripper: poses only, no forces."
+    },
+    {
+     "icon": "cluster",
+     "cap": "Where demos vary, be soft; where they agree, be stiff",
+     "nar": "Demonstrations are clustered; directions with large variance are mapped to low stiffness."
+    },
+    {
+     "icon": "network",
+     "cap": "A diffusion policy outputs pose and stiffness",
+     "nar": "A diffusion policy predicts both the next poses and the stiffness, run on a Franka with real-time chunking."
+    },
+    {
+     "icon": "chart",
+     "cap": "20 rollouts per method on 3 tasks",
+     "nar": "Peg-in-hole 80% (same as the stiff baseline), pulley 70% vs 40%, cable routing 75% vs 60%."
+    }
+   ],
+   "results": {
+    "title": "Success out of 20 rollouts",
+    "unit": "%",
+    "source": "Sec. V, 20 rollouts each",
+    "takeaway": "With 20 rollouts, 70% vs 40% has overlapping 95% CIs (48–85% vs 22–61%), and peg-in-hole is a tie.",
+    "bars": [
+     [
+      "Pulley: VIDP",
+      70,
+      "them"
+     ],
+     [
+      "Pulley: Compliant",
+      40,
+      "base"
+     ],
+     [
+      "Cable: VIDP",
+      75,
+      "them"
+     ],
+     [
+      "Cable: Compliant",
+      60,
+      "base"
+     ],
+     [
+      "Peg: VIDP",
+      80,
+      "them"
+     ],
+     [
+      "Peg: Stiff",
+      80,
+      "base"
+     ]
+    ],
+    "ref": null
+   },
+   "no_numbers": "",
+   "flaw": {
+    "head": "20 rollouts: 70% vs 40% has overlapping 95% CIs",
+    "text": "Pulley 14/20 has a 95% interval of 48–85%, and 8/20 has 22–61%; peg-in-hole shows no gain, yet the abstract says 'significantly'."
+   },
+   "issues": [
+    [
+     "major",
+     "20 rollouts per cell: 70% (14/20) has Wilson 95% CI 48–85% and 40% (8/20) has 22–61%; no significance tests"
+    ],
+    [
+     "major",
+     "Peg-in-hole: 80% vs 80% for the stiff baseline, yet 'significantly outperforms' in the abstract"
+    ],
+    [
+     "major",
+     "Force and tracking metrics only from successful trials (survivorship bias); the force measurement method is not described"
+    ]
+   ],
+   "fix": {
+    "head": "More rollouts and paired tests; measure force on all trials",
+    "text": "Report forces on failed trials too and test significance; our P5 uses paired designs with CIs.",
+    "paper": "More rollouts and paired tests; Report forces on all trials; Ablate the clustering and stiffness map"
+   },
+   "us": "A chunked generative policy that sets stiffness but has no force guarantee: exactly the policy class Thm 4 wraps."
+  },
+  {
+   "slug": "passive-vic-ultrasound",
+   "title": "Passive variable impedance control for ultrasound",
+   "cite": "Beber, Lamon, Nardi, Fontanelli, Saveriano, Palopoli, arXiv 2309.14893 (2023)",
+   "url": "https://arxiv.org/abs/2309.14893",
+   "arxiv": "2309.14893",
+   "folder": "03-contact-force-and-compliance",
+   "goal": "Control probe force on a body with varying stiffness while staying passive (energy-safe).",
+   "claim": "Force tracking 'as good as a force control' with VS-CF",
+   "steps": [
+    {
+     "icon": "robot",
+     "cap": "UR3e with a force sensor presses a chest phantom",
+     "nar": "A UR3e with a SensONE force sensor indents a COVID-19 chest phantom."
+    },
+    {
+     "icon": "spring",
+     "cap": "Fit a Hunt-Crossley tissue model at each spot",
+     "nar": "Tissue parameters are fitted from force data and interpolated across the body with a Gaussian process."
+    },
+    {
+     "icon": "battery",
+     "cap": "Tune stiffness online; an energy tank keeps it passive",
+     "nar": "A QP adjusts stiffness each step, and an energy tank limits how much energy the controller can inject."
+    },
+    {
+     "icon": "chart",
+     "cap": "Compare with constant-stiffness and constant-force control",
+     "nar": "Two variable-stiffness variants are compared with constant-stiffness and force controllers, with and without disturbances."
+    }
+   ],
+   "results": null,
+   "no_numbers": "No trial counts or controller-comparison numbers were visible; only tissue-model fit residuals.",
+   "flaw": {
+    "head": "Baseline gains differ: kp 0.05 vs 0.3; no trial counts",
+    "text": "The constant-stiffness baseline used much lower gains, so the comparison is confounded, and no repeats or variance are visible."
+   },
+   "issues": [
+    [
+     "major",
+     "Baseline CS run with kp = 0.05, kd = 0.0005 vs kp = 0.3, kd = 0.01 for the others"
+    ],
+    [
+     "major",
+     "Disturbance tests only on VS-VF; VS-CF's safety is asserted"
+    ],
+    [
+     "major",
+     "No trial counts, variance or CIs visible for controller comparisons"
+    ]
+   ],
+   "fix": {
+    "head": "Matched tuning and repeated trials",
+    "text": "Tune baselines to equal performance, repeat trials, and measure the energy flow that passivity claims.",
+    "paper": "Match baseline tuning; Repeat trials; Measure tank energy"
+   },
+   "us": "Closest ultrasound force-control setup to ours (UR, F/T sensor); P5 can use VS-CF as an additional baseline."
+  },
+  {
+   "slug": "ppt-contact-safe-rl",
+   "title": "PPT: contact-safe RL with ProMPs and energy tanks",
+   "cite": "Huang, Gong, Yang, Ren, Figueredo, arXiv 2511.13459 (2025)",
+   "url": "https://arxiv.org/abs/2511.13459",
+   "arxiv": "2511.13459",
+   "folder": "04-safe-and-real-world-rl",
+   "goal": "Make reinforcement learning safe in contact by limiting the power it can inject.",
+   "claim": "Better success, smoothness and energy safety than step-wise baselines",
+   "steps": [
+    {
+     "icon": "curve",
+     "cap": "Represent motions as probabilistic movement primitives",
+     "nar": "Trajectories are ProMPs: a weighted sum of basis functions with a Gaussian prior on the weights."
+    },
+    {
+     "icon": "network",
+     "cap": "PPO learns small corrections to the weights",
+     "nar": "Reinforcement learning (PPO) learns residual updates to the ProMP weights."
+    },
+    {
+     "icon": "battery",
+     "cap": "An energy tank scales actions to cap power",
+     "nar": "An energy-tank factor scales the commanded action so power stays within budget, tracked by an impedance controller."
+    },
+    {
+     "icon": "robot",
+     "cap": "Franka: box pushing and maze sliding",
+     "nar": "Trained in simulation and run on a Franka: success 89% vs 60% for a step-wise baseline."
+    }
+   ],
+   "results": {
+    "title": "Real maze: success rate",
+    "unit": "%",
+    "source": "Real-world table (trial count not reported)",
+    "takeaway": "Better (and P95 wrench 8.5 vs 11.2 N), but trial counts are missing and overload still happens 2.3% of the time.",
+    "bars": [
+     [
+      "Step-wise baseline (ST)",
+      60,
+      "base"
+     ],
+     [
+      "PPT (theirs)",
+      89,
+      "them"
+     ]
+    ],
+    "ref": null
+   },
+   "no_numbers": "",
+   "flaw": {
+    "head": "'Reliably enforces' the budget, yet overload happens 2.3% of the time",
+    "text": "Overload persists, real-world trial counts are not reported, and the baseline gets extra regularisation that PPT does not."
+   },
+   "issues": [
+    [
+     "major",
+     "Tank said to 'reliably enforce' the power budget, but overload occurs 2.3–3.1% of the time"
+    ],
+    [
+     "major",
+     "Real-world trial counts, seeds and variance not reported"
+    ],
+    [
+     "minor",
+     "PP described two different ways (text vs Table I); key hyperparameters missing"
+    ]
+   ],
+   "fix": {
+    "head": "State the guarantee as a frequency and report n",
+    "text": "A frequency bound with a measured rate, like Thm 4's, is the honest form.",
+    "paper": "Report n and CIs; State the overload rate as the guarantee"
+   },
+   "us": "Energy tanks are an alternative to our force CBF; cite as related, and note we bound force, not energy."
+  },
+  {
+   "slug": "fr-vla",
+   "title": "FR-VLA: implicit force reasoning VLA",
+   "cite": "He et al., arXiv 2610.25981 (2026)",
+   "url": "https://arxiv.org/abs/2610.25981",
+   "arxiv": "2610.25981",
+   "folder": "05-vla-and-generative-policies",
+   "goal": "Teach a VLA when force matters, not just how much force there is.",
+   "claim": "Force relevance inferred from vision–language context",
+   "steps": [
+    {
+     "icon": "dataset",
+     "cap": "Label contact phases from force data",
+     "nar": "Demonstration phases (free motion vs contact) are labelled offline from force and gripper state."
+    },
+    {
+     "icon": "network",
+     "cap": "The VLA predicts the phase from vision and language",
+     "nar": "Learnable force query tokens let the vision-language model predict which phase it is in."
+    },
+    {
+     "icon": "gate",
+     "cap": "The phase decides how much the force tokens count",
+     "nar": "A signed admission score raises or lowers attention to tokenised 6-D wrench history."
+    },
+    {
+     "icon": "robot",
+     "cap": "UR5e/UR3e: 5 tasks, 20 trials per method",
+     "nar": "Mean success 58.3% across six stages, about 21 points over the best baseline."
+    }
+   ],
+   "results": {
+    "title": "Mean success across six stages",
+    "unit": "%",
+    "source": "Main results and ablations, 20 trials per cell",
+    "takeaway": "A large gain, but with 20 trials per cell and no force limits checked.",
+    "bars": [
+     [
+      "Best baseline (implied)",
+      37.5,
+      "base"
+     ],
+     [
+      "No admission gate",
+      35.0,
+      "base"
+     ],
+     [
+      "No tokenizer",
+      40.0,
+      "base"
+     ],
+     [
+      "FR-VLA",
+      58.3,
+      "them"
+     ]
+    ],
+    "ref": null
+   },
+   "no_numbers": "",
+   "flaw": {
+    "head": "No force limits or safety analysis for contact tasks",
+    "text": "Success rates only, with no variance, and failures cluster at contact onset and release, which is where force spikes happen."
+   },
+   "issues": [
+    [
+     "major",
+     "No safety analysis or force limits for contact-rich tasks"
+    ],
+    [
+     "major",
+     "20 trials per cell; no variance, CIs or tests"
+    ],
+    [
+     "minor",
+     "Phase labels come from force thresholds, so 'vision–language grounding' is partly force-supervised"
+    ]
+   ],
+   "fix": {
+    "head": "Wrap it in a force shield",
+    "text": "This is the policy class Thm 4 is built for: keep the VLA, add a delay-aware force barrier underneath.",
+    "paper": "Report peak forces and limits; CIs; Classical impedance baseline"
+   },
+   "us": "Uses UR F/T sensing, like our rig; demonstrates that contact-rich VLAs lack a safety layer."
+  },
+  {
+   "slug": "route-guided-cbf-repair",
+   "title": "Route-guided CBF-QP repair for VLAs",
+   "cite": "Park et al., arXiv 2611.01713 (2026)",
+   "url": "https://arxiv.org/abs/2611.01713",
+   "arxiv": "2611.01713",
+   "folder": "05-vla-and-generative-policies",
+   "goal": "Fix VLA actions that would hit obstacles without derailing the task.",
+   "claim": "Route guidance improves CAR, TSR and SafeSuccess over AEGIS",
+   "steps": [
+    {
+     "icon": "network",
+     "cap": "A VLA (pi 0.5) proposes an action chunk",
+     "nar": "The pretrained VLA predicts a short chunk of actions from image and instruction."
+    },
+    {
+     "icon": "map",
+     "cap": "If the path hits an obstacle, plan a detour",
+     "nar": "The chunk is integrated into a path; if it is blocked, left and right detour routes are built and scored."
+    },
+    {
+     "icon": "shield",
+     "cap": "A CBF-QP follows the detour and stays safe",
+     "nar": "A QP stays close to the VLA action, is pulled toward the detour, and keeps a hard barrier constraint."
+    },
+    {
+     "icon": "chart",
+     "cap": "SafeLIBERO: SafeSuccess 47.2% to 49.7%",
+     "nar": "Small average gains over AEGIS, worse on the Goal suite, and 7.8% slower."
+    }
+   ],
+   "results": {
+    "title": "SafeSuccess on SafeLIBERO",
+    "unit": "%",
+    "source": "Table I (episode totals not stated)",
+    "takeaway": "+2.5 points on average, but worse on the Goal suite, and no variance is given.",
+    "bars": [
+     [
+      "AEGIS, average",
+      47.19,
+      "base"
+     ],
+     [
+      "Theirs, average",
+      49.69,
+      "them"
+     ],
+     [
+      "AEGIS, Goal suite",
+      73.75,
+      "base"
+     ],
+     [
+      "Theirs, Goal suite",
+      67.5,
+      "warn"
+     ]
+    ],
+    "ref": null
+   },
+   "no_numbers": "",
+   "flaw": {
+    "head": "Gains of 1.5–2.5 points with unknown n; worse on one suite",
+    "text": "No variance or episode totals, ablation gaps of under 2 points, and the 'recovery' claim rests on one example."
+   },
+   "issues": [
+    [
+     "major",
+     "Average SafeSuccess 47.19 → 49.69 with unreported totals and no variance"
+    ],
+    [
+     "major",
+     "Worse on the Goal suite on all three metrics; 7.8% slower (ETS 109.87 → 118.45)"
+    ],
+    [
+     "minor",
+     "Recovery claim from one qualitative episode; key gains (λ_r, α, ε, δ) not given"
+    ]
+   ],
+   "fix": {
+    "head": "Report n and CIs; add delay and contact",
+    "text": "Obstacles are known ellipsoids with no delay or contact; Thm 4 handles the contact-force side.",
+    "paper": "Episode totals and CIs; Parameter sensitivity; Quantitative recovery metric"
+   },
+   "us": "Closest 'CBF under a VLA' work; it is kinematic only, so our force-shield claim stays distinct."
+  },
+  {
+   "slug": "libero-pro",
+   "title": "LIBERO-PRO: robust evaluation of VLAs",
+   "cite": "Zhou et al., arXiv 2510.03827 (2025)",
+   "url": "https://arxiv.org/abs/2510.03827",
+   "arxiv": "2510.03827",
+   "folder": "05-vla-and-generative-policies",
+   "goal": "Test whether VLA benchmark scores reflect real generalisation or memorisation.",
+   "claim": "High LIBERO scores reflect memorisation",
+   "steps": [
+    {
+     "icon": "swap",
+     "cap": "Swap, move or remove the target objects",
+     "nar": "They perturb LIBERO tasks: objects, initial positions, instructions and environments."
+    },
+    {
+     "icon": "network",
+     "cap": "Run OpenVLA, pi0 and pi0.5",
+     "nar": "Three VLAs are evaluated with 50 episodes per task."
+    },
+    {
+     "icon": "chart",
+     "cap": "Scores fall from over 90% to 0%",
+     "nar": "Models that score over 90% on LIBERO collapse under the perturbations."
+    },
+    {
+     "icon": "magnifier",
+     "cap": "Conclusion: they memorise, not generalise",
+     "nar": "They argue that LIBERO scores reflect memorisation."
+    }
+   ],
+   "results": {
+    "title": "Success under object-position change",
+    "unit": "%",
+    "source": "Sec. 4, 50 episodes per task",
+    "takeaway": "Models that score over 90% on standard LIBERO mostly collapse when objects move.",
+    "bars": [
+     [
+      "OpenVLA",
+      0,
+      "base"
+     ],
+     [
+      "pi0",
+      0,
+      "base"
+     ],
+     [
+      "pi0.5",
+      38,
+      "them"
+     ]
+    ],
+    "ref": [
+     90,
+     "LIBERO score (over 90%)"
+    ]
+   },
+   "no_numbers": "",
+   "flaw": {
+    "head": "Memorisation inferred from behaviour only; unequal checkpoints",
+    "text": "OpenVLA uses four suite-specific checkpoints and pi0 one; no seeds or CIs; units of displacement undefined."
+   },
+   "issues": [
+    [
+     "major",
+     "Memorisation inferred from behaviour alone"
+    ],
+    [
+     "major",
+     "Unequal comparison: OpenVLA four suite-specific checkpoints, pi0 one"
+    ],
+    [
+     "minor",
+     "Baseline quoted as over 90% (abstract), over 95% (Sec. 2), over 70% (Fig. 1)"
+    ]
+   ],
+   "fix": {
+    "head": "Matched checkpoints, CIs, and internal analysis",
+    "text": "For us: the rig evaluation must include perturbations, not only held-out episodes.",
+    "paper": "Matched checkpoints; Seeds and CIs; Define perturbation units"
+   },
+   "us": "Supports Area 7 issue 5 of the sonata-groot report: held-out rig episodes alone overstate performance."
+  },
+  {
+   "slug": "libero-plus",
+   "title": "LIBERO-Plus: robustness analysis of VLAs",
+   "cite": "Fei et al., arXiv 2510.13626 (2025)",
+   "url": "https://arxiv.org/abs/2510.13626",
+   "arxiv": "2510.13626",
+   "folder": "05-vla-and-generative-policies",
+   "goal": "Measure how fragile VLAs are to camera, robot, language and scene changes.",
+   "claim": "VLAs are brittle to camera and initial state",
+   "steps": [
+    {
+     "icon": "swap",
+     "cap": "Perturb 7 factors: camera, robot start, language...",
+     "nar": "Controlled perturbations along seven dimensions of LIBERO tasks."
+    },
+    {
+     "icon": "network",
+     "cap": "Evaluate 10 open VLA checkpoints",
+     "nar": "Ten models are run under each perturbation."
+    },
+    {
+     "icon": "chart",
+     "cap": "OpenVLA: 76.5% to 1.1% when the camera moves",
+     "nar": "Camera viewpoint and robot initial state are the most damaging."
+    },
+    {
+     "icon": "dataset",
+     "cap": "Fine-tune on 20,000 perturbed trajectories",
+     "nar": "Fine-tuning on generated data raises one model from 67.9 to 79.5."
+    }
+   ],
+   "results": {
+    "title": "OpenVLA success: original vs camera moved",
+    "unit": "%",
+    "source": "Main table",
+    "takeaway": "Moving the camera almost completely breaks the policy.",
+    "bars": [
+     [
+      "Original LIBERO",
+      76.5,
+      "them"
+     ],
+     [
+      "Camera perturbed",
+      1.1,
+      "warn"
+     ]
+    ],
+    "ref": null
+   },
+   "no_numbers": "",
+   "flaw": {
+    "head": "'Models ignore language' tested on one model only",
+    "text": "Blank-instruction and compositional tests used only OpenVLA-OFT; fine-tuned and tested on the same perturbation generators."
+   },
+   "issues": [
+    [
+     "major",
+     "Language and compositional claims generalised from one model (OpenVLA-OFT)"
+    ],
+    [
+     "major",
+     "Fine-tuned on the same perturbation generators used for testing"
+    ],
+    [
+     "minor",
+     "67.9 → 79.5 in the table vs 79.6 in the text"
+    ]
+   ],
+   "fix": {
+    "head": "Test claims on all models; hold out generators",
+    "text": "For us: Area 7 issue 8 (language) needs a proper test, not an assumption.",
+    "paper": "Run the language test on all models; Hold out perturbation generators"
+   },
+   "us": "Evidence for the RSS paper's open language question (Area 7, issues 8 and 13)."
+  },
+  {
+   "slug": "r3m",
+   "title": "R3M: universal visual representation for manipulation",
+   "cite": "Nair, Rajeswaran, Kumar, Finn, Gupta, arXiv 2203.12601 (2022)",
+   "url": "https://arxiv.org/abs/2203.12601",
+   "arxiv": "2203.12601",
+   "folder": "07-vision-encoders-and-optical-flow",
+   "goal": "Build one reusable visual encoder for robot learning from human videos.",
+   "claim": "R3M beats training from scratch by over 20% and CLIP/MoCo by over 10%",
+   "steps": [
+    {
+     "icon": "video",
+     "cap": "Pretrain on 3,500 hours of human video (Ego4D)",
+     "nar": "A ResNet-50 is pretrained on Ego4D egocentric video."
+    },
+    {
+     "icon": "formula",
+     "cap": "Time-contrastive + language alignment + sparsity",
+     "nar": "Losses pull nearby frames together, align video with language, and keep features sparse."
+    },
+    {
+     "icon": "network",
+     "cap": "Freeze it; train behaviour cloning on top",
+     "nar": "The encoder is frozen and policies are trained by imitation on 12 simulated and 5 real tasks."
+    },
+    {
+     "icon": "chart",
+     "cap": "Sim average 62.4%; real 56% vs CLIP 24%",
+     "nar": "Beats CLIP and MoCo in simulation and on a small real-robot study."
+    }
+   ],
+   "results": {
+    "title": "Franka Kitchen success (frozen encoders)",
+    "unit": "%",
+    "source": "Sim results, 3 seeds",
+    "takeaway": "R3M wins in simulation; best checkpoints were chosen on the evaluation score, which is optimistic.",
+    "bars": [
+     [
+      "MVP",
+      27.0,
+      "base"
+     ],
+     [
+      "MoCo-Ego4D",
+      42.0,
+      "base"
+     ],
+     [
+      "R3M",
+      53.1,
+      "them"
+     ]
+    ],
+    "ref": null
+   },
+   "no_numbers": "",
+   "flaw": {
+    "head": "Best checkpoint picked by online score; real tests n=10, one baseline",
+    "text": "Model selection on the evaluation score is optimistic, and real-world results have no variance and one baseline."
+   },
+   "issues": [
+    [
+     "major",
+     "Best online evaluation score used for model selection (optimistic)"
+    ],
+    [
+     "major",
+     "Frozen encoder only; no fine-tuning comparison"
+    ],
+    [
+     "minor",
+     "Text says removing L1 costs about 2%; the table shows 3.0 points (62.4 → 59.4)"
+    ]
+   ],
+   "fix": {
+    "head": "Our Prop 1: an encoder cannot add information the frame lacks",
+    "text": "Encoder swaps change representation, not observability; P1 tests that on our rig.",
+    "paper": "Fixed-step or validation-based selection; Fine-tuning arm; Real-world CIs"
+   },
+   "us": "The canonical 'better encoder' paper; Prop 1 states when a better encoder cannot help."
+  },
+  {
+   "slug": "usf-mae",
+   "title": "USF-MAE: ultrasound foundation model",
+   "cite": "Megahed et al., arXiv 2510.22990 (2025)",
+   "url": "https://arxiv.org/abs/2510.22990",
+   "arxiv": "2510.22990",
+   "folder": "07-vision-encoders-and-optical-flow",
+   "goal": "Pretrain a general-purpose ultrasound image encoder without labels.",
+   "claim": "Consistently outperforms CNN/ViT baselines and UltraSam",
+   "steps": [
+    {
+     "icon": "dataset",
+     "cap": "Gather 374,192 frames from 46 public datasets",
+     "nar": "OpenUS-46: public ultrasound datasets, overlays removed and resized."
+    },
+    {
+     "icon": "network",
+     "cap": "Masked autoencoder pretraining (ViT)",
+     "nar": "A ViT encoder learns to reconstruct masked patches, for 100 epochs."
+    },
+    {
+     "icon": "swap",
+     "cap": "Fine-tune on three classification tasks",
+     "nar": "Breast, ovarian tumour and GIST datasets are used for fine-tuning."
+    },
+    {
+     "icon": "chart",
+     "cap": "F1 81.6, 79.6, 82.4",
+     "nar": "It beats CNN and ViT baselines on two of three tasks."
+    }
+   ],
+   "results": {
+    "title": "F1 on downstream classification",
+    "unit": "F1",
+    "source": "Results tables (single runs)",
+    "takeaway": "Loses on one of three tasks, and the test datasets appear in its pretraining list.",
+    "bars": [
+     [
+      "BUS-BRA: UltraSam",
+      87.5,
+      "base"
+     ],
+     [
+      "BUS-BRA: USF-MAE",
+      81.6,
+      "them"
+     ],
+     [
+      "MMOTU-2D: USF-MAE",
+      79.6,
+      "them"
+     ],
+     [
+      "GIST514: USF-MAE",
+      82.4,
+      "them"
+     ]
+    ],
+    "ref": null
+   },
+   "no_numbers": "",
+   "flaw": {
+    "head": "The test datasets appear in the pretraining list",
+    "text": "BUS-BRA, MMOTU-2D and GIST514-DB are listed as pretraining sources, contradicting 'no downstream data used'."
+   },
+   "issues": [
+    [
+     "serious",
+     "Downstream datasets appear in the pretraining table: possible leakage"
+    ],
+    [
+     "major",
+     "Single runs, no seeds or CIs; ~5 F1 gaps without uncertainty"
+    ],
+    [
+     "major",
+     "UltraSam wins one of three tasks, yet 'consistently outperformed'"
+    ]
+   ],
+   "fix": {
+    "head": "Exclude evaluation sets from pretraining; patient-level splits",
+    "text": "For us: any encoder in P1 must be checked for overlap with our phantom data.",
+    "paper": "Deduplicate pretraining vs evaluation; Patient-level splits; Seeds"
+   },
+   "us": "Candidate encoder for P1 only after an overlap check."
+  },
+  {
+   "slug": "rayleigh-deviations",
+   "title": "Deviations from Rayleigh statistics in ultrasonic speckle",
+   "cite": "Tuthill, Sperry, Parker, Ultrasonic Imaging 10:81–89 (1988)",
+   "url": "https://www.hajim.rochester.edu/ece/sites/parker/assets/pdf/20-deviations-from-rayleigh-statistics-in-ultrasonic-speckle.pdf",
+   "arxiv": "",
+   "folder": "09-ultrasound-physics-and-3d",
+   "goal": "Explain when ultrasound speckle stops following Rayleigh statistics.",
+   "claim": "About five or more random scatterers per pulse width are needed for Rayleigh statistics",
+   "steps": [
+    {
+     "icon": "pulse",
+     "cap": "Simulate a pulse hitting random scatterers (1-D)",
+     "nar": "A Gaussian-enveloped 2.5 MHz pulse is convolved with random scatterer trains."
+    },
+    {
+     "icon": "cluster",
+     "cap": "Vary scatterer density; add strong regular scatterers",
+     "nar": "Few scatterers per pulse width, or a coherent periodic component, are added."
+    },
+    {
+     "icon": "chart",
+     "cap": "Few scatterers: pre-Rayleigh; coherent part: Rician",
+     "nar": "At least about five scatterers per pulse width give Rayleigh statistics; otherwise the envelope deviates."
+    },
+    {
+     "icon": "probe",
+     "cap": "Envelope detection and log compression also shift it",
+     "nar": "Processing changes the histogram shape; one clinical liver scan is compared."
+    }
+   ],
+   "results": null,
+   "no_numbers": "A modelling paper: its results are histogram shapes, not a single headline number.",
+   "flaw": {
+    "head": "1-D, first-order statistics only; one clinical scan",
+    "text": "No diffraction or elevational beam; correlation (second-order) statistics are not studied."
+   },
+   "issues": [
+    [
+     "minor",
+     "1-D ideal pulses, no diffraction, first-order statistics only"
+    ],
+    [
+     "minor",
+     "One clinical scan"
+    ]
+   ],
+   "fix": {
+    "head": "Our Prop 2 assumes fully developed speckle: test it",
+    "text": "Our simulation found the Gaussian-noise formula off by 1.2–1.5x; envelope statistics like these are the likely cause, so derive Prop 2 for Rayleigh envelopes.",
+    "paper": "Extend to correlation statistics and 3-D beams"
+   },
+   "us": "Directly relevant to Prop 2's revised noise model and the open task in docs/11 (Rayleigh-envelope correlation variance)."
+  },
+  {
+   "slug": "defcor-net",
+   "title": "DefCor-Net: physics-aware deformation correction",
+   "cite": "Jiang, Zhou, Cao, Navab, arXiv 2308.03865 (Medical Image Analysis)",
+   "url": "https://arxiv.org/abs/2308.03865",
+   "arxiv": "2308.03865",
+   "folder": "09-ultrasound-physics-and-3d",
+   "goal": "Undo the tissue squashing caused by probe pressure, in real time.",
+   "claim": "First learning-based, pixel-wise, real-time deformation correction without reference images",
+   "steps": [
+    {
+     "icon": "robot",
+     "cap": "KUKA arm with force sensor palpates arms of 6 volunteers",
+     "nar": "Palpation sequences on forearms and upper arms, 72 image sets."
+    },
+    {
+     "icon": "flow",
+     "cap": "Optical flow between light and pressed frames = 'truth'",
+     "nar": "RAFT optical flow between a near-zero-force frame and a compressed frame is used as ground truth."
+    },
+    {
+     "icon": "network",
+     "cap": "A network learns stiffness and undoes the squash",
+     "nar": "A U-Net predicts a stiffness map; displacement is modelled as quadratic in force."
+    },
+    {
+     "icon": "chart",
+     "cap": "Dice 14.3 to 82.6 at 6 N",
+     "nar": "Corrected images match the uncompressed anatomy much better."
+    }
+   ],
+   "results": {
+    "title": "Dice after correction at 6 N",
+    "unit": "Dice %",
+    "source": "Abstract/results (mean ± SD: 14.3 ± 20.9, 82.6 ± 12.1)",
+    "takeaway": "A large improvement, but the 'truth' is itself an optical-flow estimate.",
+    "bars": [
+     [
+      "Compressed image",
+      14.3,
+      "base"
+     ],
+     [
+      "Corrected (theirs)",
+      82.6,
+      "them"
+     ]
+    ],
+    "ref": null
+   },
+   "no_numbers": "",
+   "flaw": {
+    "head": "Ground truth is itself an optical-flow estimate; split may not be by person",
+    "text": "RAFT is used as truth without independent displacement measurement, and Dice 14.3 ± 20.9 shows a skewed metric."
+   },
+   "issues": [
+    [
+     "major",
+     "Ground truth is RAFT optical flow, not an independent measurement"
+    ],
+    [
+     "major",
+     "Split (51/8/13) not stated as per-subject; six volunteers"
+    ],
+    [
+     "minor",
+     "Dice 14.3 ± 20.9: SD larger than mean, use medians and CIs"
+    ]
+   ],
+   "fix": {
+    "head": "Independent ground truth and subject-level splits",
+    "text": "For us: Thm 3's lumen area under force needs a measured, not estimated, reference (Stage 0 collapse curve).",
+    "paper": "Independent displacement truth (e.g. markers); Leave-one-subject-out"
+   },
+   "us": "Force-dependent deformation model; compare with our A_v(f) = A∞ + (A₀ − A∞)e^{−f/f_v}."
+  },
+  {
+   "slug": "resus",
+   "title": "Reslicing ultrasound for augmentation and vessel reconstruction",
+   "cite": "Morales et al., arXiv 2301.07286 (2023)",
+   "url": "https://arxiv.org/abs/2301.07286",
+   "arxiv": "2301.07286",
+   "folder": "09-ultrasound-physics-and-3d",
+   "goal": "Create more vessel-segmentation training data by reslicing 3-D ultrasound volumes.",
+   "claim": "RESUS improves segmentation over three alternatives",
+   "steps": [
+    {
+     "icon": "probe",
+     "cap": "Robot scans femoral vessels: phantom and 8 pigs",
+     "nar": "A robot-held probe scans a gel phantom and eight anaesthetised pigs with tracked poses."
+    },
+    {
+     "icon": "cube",
+     "cap": "Rebuild 3-D volumes, then cut new slices at angles",
+     "nar": "Volumes are resliced at ±30 degrees to create new training images."
+    },
+    {
+     "icon": "network",
+     "cap": "Train a U-Net on originals plus reslices",
+     "nar": "Leave-one-pig-out training of a U-Net segmenter."
+    },
+    {
+     "icon": "chart",
+     "cap": "IoU 0.557 to 0.638",
+     "nar": "RESUS beats no augmentation, ImageNet pretraining and standard augmentation on average."
+    }
+   ],
+   "results": {
+    "title": "Leave-one-pig-out IoU (average)",
+    "unit": "IoU",
+    "source": "Table II",
+    "takeaway": "Best on average, but not on every pig, and the table's counts do not add up.",
+    "bars": [
+     [
+      "Common augmentation",
+      0.408,
+      "base"
+     ],
+     [
+      "U-Net",
+      0.557,
+      "base"
+     ],
+     [
+      "ImageNet init",
+      0.592,
+      "base"
+     ],
+     [
+      "RESUS (theirs)",
+      0.638,
+      "them"
+     ]
+    ],
+    "ref": null
+   },
+   "no_numbers": "",
+   "flaw": {
+    "head": "Table counts don't add up; not better on every pig",
+    "text": "The per-pig n sum to 8,678, not 14,207; RESUS trails on pigs 2, 5 and 6, yet 'consistently surpasses'."
+   },
+   "issues": [
+    [
+     "major",
+     "Table II n values sum to 8,678 vs 14,207 stated"
+    ],
+    [
+     "major",
+     "'Consistently surpasses' contradicted on pigs 2, 5, 6"
+    ],
+    [
+     "minor",
+     "p-values not tied to named comparisons; no SDs"
+    ]
+   ],
+   "fix": {
+    "head": "Per-pig CIs and corrected counts",
+    "text": "For us: reslicing is a cheap way to probe Prop 2's elevational decorrelation from recorded volumes.",
+    "paper": "Correct counts; Per-pig paired tests"
+   },
+   "us": "Leave-one-subject-out is the right split; copy it for any learned component."
+  },
+  {
+   "slug": "precise-repositioning",
+   "title": "Precise repositioning of robotic ultrasound",
+   "cite": "Jiang et al., arXiv 2208.05383 (2022)",
+   "url": "https://arxiv.org/abs/2208.05383",
+   "arxiv": "2208.05383",
+   "folder": "10-robotic-ultrasound",
+   "goal": "Resume a robotic scan accurately after the patient's arm moves.",
+   "claim": "Accurate repositioning after rigid arm motion",
+   "steps": [
+    {
+     "icon": "depthcam",
+     "cap": "RGB camera segments the arm and watches for motion",
+     "nar": "A segmentation network compares frames; if Dice drops below 0.95, the scan stops."
+    },
+    {
+     "icon": "cube",
+     "cap": "Register the CT surface to the new arm pose (ICP)",
+     "nar": "The arm surface is re-registered, and the scan resumes from where it stopped."
+    },
+    {
+     "icon": "probe",
+     "cap": "Confidence map corrects the probe angle",
+     "nar": "The confidence-map barycentre sets an in-plane rotation."
+    },
+    {
+     "icon": "chart",
+     "cap": "Compensation error 6.1 and 6.9 mm, 20 repeats",
+     "nar": "Error under the 1 cm acceptance limit on a phantom and two volunteers."
+    }
+   ],
+   "results": {
+    "title": "Repositioning error, 20 repeats each",
+    "unit": "mm",
+    "source": "Results, p = 0.14 between cases",
+    "takeaway": "Within the limit, but at 60–70% of it; p = 0.14 does not show the cases are equal.",
+    "bars": [
+     [
+      "Case 1",
+      6.1,
+      "them"
+     ],
+     [
+      "Case 2",
+      6.9,
+      "them"
+     ]
+    ],
+    "ref": [
+     10,
+     "1 cm acceptance limit"
+    ]
+   },
+   "no_numbers": "",
+   "flaw": {
+    "head": "Stop threshold (0.95) above mean segmentation Dice (0.94)",
+    "text": "Static frames may trigger false stops; errors of 6–7 mm are compared to the probe width; p = 0.14 read as 'no difference'."
+   },
+   "issues": [
+    [
+     "major",
+     "Dice stop-threshold 0.95 exceeds the mean segmentation Dice 0.94; false stops untested"
+    ],
+    [
+     "major",
+     "6–7 mm error called 'much smaller' than the 37.5 mm probe width"
+    ],
+    [
+     "minor",
+     "p = 0.14 interpreted as no difference"
+    ]
+   ],
+   "fix": {
+    "head": "Test false-stop rates; report equivalence properly",
+    "text": "For us: loss-of-view recovery needs a measured false-alarm rate (our belief layer).",
+    "paper": "False-stop analysis; Equivalence test"
+   },
+   "us": "Loss-of-view handling for Project B; cite for motion compensation."
+  },
+  {
+   "slug": "rusopt",
+   "title": "RUSOpt: probe normalisation with Bayesian optimisation",
+   "cite": "Raina et al., arXiv 2310.03406 (2023)",
+   "url": "https://arxiv.org/abs/2310.03406",
+   "arxiv": "2310.03406",
+   "folder": "10-robotic-ultrasound",
+   "goal": "Find the probe angle perpendicular to the skin automatically.",
+   "claim": "2.4 ± 0.7° (and 2.1 ± 1.3° in the abstract) normal error",
+   "steps": [
+    {
+     "icon": "probe",
+     "cap": "Press the probe at different angles",
+     "nar": "Constant-force contact at candidate orientations, measured by a wrist force sensor."
+    },
+    {
+     "icon": "formula",
+     "cap": "Score: force along the probe axis vs sideways",
+     "nar": "A heuristic objective rewards force aligned with the probe axis."
+    },
+    {
+     "icon": "curve",
+     "cap": "Bayesian optimisation picks the next angle",
+     "nar": "A Gaussian process with expected improvement chooses poses."
+    },
+    {
+     "icon": "chart",
+     "cap": "About 2.4 degrees error on phantoms",
+     "nar": "Mean angular error to the surface normal of about 2.4 ± 0.7 degrees over 5 runs."
+    }
+   ],
+   "results": {
+    "title": "Out-of-plane angle error vs search range",
+    "unit": "degrees",
+    "source": "Table I, 5 runs per cell",
+    "takeaway": "Error grows with the search range; tested on geometric phantoms only.",
+    "bars": [
+     [
+      "±5°",
+      1.35,
+      "them"
+     ],
+     [
+      "±15°",
+      3.49,
+      "warn"
+     ]
+    ],
+    "ref": null
+   },
+   "no_numbers": "",
+   "flaw": {
+    "head": "Geometric phantoms only; the score is a heuristic; lambda unspecified",
+    "text": "No anatomical or in-vivo test, success is angle not image quality, and the abstract's 2.1 ± 1.3 is not in the table."
+   },
+   "issues": [
+    [
+     "major",
+     "Geometric phantoms and simulated meshes only"
+    ],
+    [
+     "minor",
+     "Heuristic objective; λ and stopping rule unspecified"
+    ],
+    [
+     "minor",
+     "Abstract figure not found in the visible table"
+    ]
+   ],
+   "fix": {
+    "head": "Anatomical tests and image-quality outcomes",
+    "text": "For us: probe normalisation is a Stage 0 helper, not a contribution.",
+    "paper": "Anatomical phantom and volunteers; Image-quality metric"
+   },
+   "us": "Same group as AURA-CVC; useful for probe alignment."
+  },
+  {
+   "slug": "spinal-dual-agent",
+   "title": "Shadow-aware dual-agent RL for spinal sonography",
+   "cite": "Li et al., arXiv 2111.02167 (2021)",
+   "url": "https://arxiv.org/abs/2111.02167",
+   "arxiv": "2111.02167",
+   "folder": "10-robotic-ultrasound",
+   "goal": "Navigate a probe to standard spine views with reinforcement learning.",
+   "claim": "Autonomous navigation to three lumbar standard views",
+   "steps": [
+    {
+     "icon": "dataset",
+     "cap": "Scan 17 volunteers' lower backs; build 3-D volumes",
+     "nar": "51 volumes (41 kept) become simulated patients with a virtual probe."
+    },
+    {
+     "icon": "network",
+     "cap": "A DQN chooses among 10 probe moves",
+     "nar": "Deep Q-learning on 4-frame inputs over 5 degrees of freedom."
+    },
+    {
+     "icon": "probe",
+     "cap": "Reward uses acoustic shadows; a second agent recognises views",
+     "nar": "Shadow-aware rewards plus a pretrained view-recognition agent."
+    },
+    {
+     "icon": "chart",
+     "cap": "5.2 mm / 5.3 degrees intra-subject; 12.9 mm / 17.5 degrees across",
+     "nar": "Errors grow sharply on new subjects."
+    }
+   ],
+   "results": {
+    "title": "Navigation error to the target view",
+    "unit": "mm",
+    "source": "Abstract",
+    "takeaway": "Error more than doubles on unseen people, and navigation is in replayed volumes.",
+    "bars": [
+     [
+      "Same subject",
+      5.18,
+      "them"
+     ],
+     [
+      "New subject",
+      12.87,
+      "warn"
+     ]
+    ],
+    "ref": null
+   },
+   "no_numbers": "",
+   "flaw": {
+    "head": "Navigation in replayed volumes, not on a robot with a person",
+    "text": "Evaluation is simulated; 10 of 51 volumes excluded without criteria; young healthy men only."
+   },
+   "issues": [
+    [
+     "major",
+     "Evaluation in reconstructed volumes, not closed-loop on subjects"
+    ],
+    [
+     "major",
+     "19.6% of volumes excluded, criteria not described"
+    ],
+    [
+     "minor",
+     "Cohort young, male, healthy; obesity cited as motivation but absent"
+    ]
+   ],
+   "fix": {
+    "head": "Closed-loop robot tests and stated exclusion criteria",
+    "text": "For us: offline replay is not closed loop, same caution as the sonata-groot report.",
+    "paper": "Closed-loop trials; Exclusion criteria; Diverse cohort"
+   },
+   "us": "Offline replay inflates results; our P-tests run closed loop on the rig."
+  },
+  {
+   "slug": "hase-drl-navigation",
+   "title": "Ultrasound-guided robotic navigation with deep RL",
+   "cite": "Hase et al., arXiv 2003.13321 (2020)",
+   "url": "https://arxiv.org/abs/2003.13321",
+   "arxiv": "2003.13321",
+   "folder": "10-robotic-ultrasound",
+   "goal": "Navigate a probe to the sacrum using only ultrasound images.",
+   "claim": "MS-DQN reaches the sacrum 82.91% of the time",
+   "steps": [
+    {
+     "icon": "dataset",
+     "cap": "Record lower-back sweeps from 34 volunteers",
+     "nar": "A KUKA robot records sweeps; frames are mapped to an 11 × 15 grid."
+    },
+    {
+     "icon": "map",
+     "cap": "Turn the sweeps into a grid world",
+     "nar": "Each grid cell holds five frames; moving between cells replays recorded images."
+    },
+    {
+     "icon": "network",
+     "cap": "DQN with memory plus a stop classifier",
+     "nar": "MS-DQN adds frame and action memory and a binary stop network."
+    },
+    {
+     "icon": "chart",
+     "cap": "Reaches the sacrum 82.9% of the time",
+     "nar": "In 5 unseen subjects' grid worlds, from 165 starts each."
+    }
+   ],
+   "results": {
+    "title": "Reaching the sacrum (reachability)",
+    "unit": "%",
+    "source": "Table II, 5 test subjects",
+    "takeaway": "Best result, but only MS-DQN gets the stop classifier, so the comparison is confounded.",
+    "bars": [
+     [
+      "V-DQN",
+      18.3,
+      "base"
+     ],
+     [
+      "M-DQN",
+      36.97,
+      "base"
+     ],
+     [
+      "Classifier",
+      59.64,
+      "base"
+     ],
+     [
+      "MS-DQN (theirs)",
+      82.91,
+      "them"
+     ]
+    ],
+    "ref": null
+   },
+   "no_numbers": "",
+   "flaw": {
+    "head": "Simulated replay only; baselines lack the stop classifier",
+    "text": "No closed-loop robot run, and the gain is confounded because only MS-DQN has the stop classifier."
+   },
+   "issues": [
+    [
+     "major",
+     "Navigation is replay in a grid, no closed-loop robot run"
+    ],
+    [
+     "major",
+     "Baselines lack the stop classifier, so the gain is confounded"
+    ],
+    [
+     "minor",
+     "Against the classifier the gain is 23.27 points, outside the '40–60%' claim"
+    ]
+   ],
+   "fix": {
+    "head": "Give baselines the same stop rule; test on the robot",
+    "text": "For us: compare like with like, one component at a time (the Dual-Rate design).",
+    "paper": "Stop classifier for all; Robot trials; CIs"
+   },
+   "us": "Early RL-for-ultrasound reference; shows the replay-vs-closed-loop gap."
+  },
+  {
+   "slug": "auto-russ-thyroid",
+   "title": "Auto-RUSS: reproducibility of robotic thyroid scanning",
+   "cite": "Lin et al., Frontiers in Robotics and AI 12 (2025)",
+   "url": "https://doi.org/10.3389/frobt.2025.1527686",
+   "arxiv": "",
+   "folder": "10-robotic-ultrasound",
+   "goal": "Show that robotic thyroid scanning is more repeatable than human operators.",
+   "claim": "Robot reduces operator-dependent variability",
+   "steps": [
+    {
+     "icon": "robot",
+     "cap": "Franka + force sensor + camera scan the neck",
+     "nar": "A Franka Panda with a Robotiq F/T sensor holds 2.0 N with a PD controller."
+    },
+    {
+     "icon": "probe",
+     "cap": "Scan phantoms at six speeds, 10 scans each",
+     "nar": "Phantom scans, plus force-only tests on one healthy volunteer."
+    },
+    {
+     "icon": "chart",
+     "cap": "Compare robot vs 4 experts and 4 non-experts",
+     "nar": "Coefficient of variation of 4,614 radiomics features, thyroid volume, classifier output."
+    },
+    {
+     "icon": "check",
+     "cap": "Robot is more repeatable",
+     "nar": "Feature reproducibility 75.7% vs 73.4% (experts); classifier COV 0.29 vs 0.74–2.01."
+    }
+   ],
+   "results": {
+    "title": "Variability of the classifier output (COV, lower is better)",
+    "unit": "COV",
+    "source": "Results",
+    "takeaway": "The robot is far more repeatable, but on identical phantoms with one benign lesion.",
+    "bars": [
+     [
+      "Robot",
+      0.29,
+      "them"
+     ],
+     [
+      "Physicians (lowest)",
+      0.74,
+      "base"
+     ],
+     [
+      "Physicians (highest)",
+      2.01,
+      "base"
+     ]
+    ],
+    "ref": null
+   },
+   "no_numbers": "",
+   "flaw": {
+    "head": "'Observer consistency' with no ICC or CIs; p = 0.285 used as proof of accuracy",
+    "text": "Non-significance is not equivalence; one benign lesion; the robot repeats a fixed protocol on identical phantoms."
+   },
+   "issues": [
+    [
+     "major",
+     "No ICC, CIs or agreement statistic despite the title"
+    ],
+    [
+     "major",
+     "P = 0.285 vs CT used as evidence of accuracy"
+    ],
+    [
+     "minor",
+     "Expert definitions conflict (<3 vs 0–4 years; >5 vs >4)"
+    ]
+   ],
+   "fix": {
+    "head": "ICC with CIs and an equivalence test",
+    "text": "For us: 2.0 N PD force control is a realistic baseline for neck scanning.",
+    "paper": "ICC and Bland–Altman; Equivalence test"
+   },
+   "us": "Neck-scanning force level (2.0 N) for our central-line phantom work."
+  },
+  {
+   "slug": "us-quality-fm",
+   "title": "Ultrasound quality metrics from a foundation model",
+   "cite": "Huang et al., arXiv 2604.19512 (2026)",
+   "url": "https://arxiv.org/abs/2604.19512",
+   "arxiv": "2604.19512",
+   "folder": "10-robotic-ultrasound",
+   "goal": "Score ultrasound image quality the way clinicians judge it.",
+   "claim": "Better rank correlation than VGG-LPIPS",
+   "steps": [
+    {
+     "icon": "network",
+     "cap": "Take features from an ultrasound foundation model",
+     "nar": "Features at four layers of TinyUSFM."
+    },
+    {
+     "icon": "formula",
+     "cap": "Build reference and no-reference quality scores",
+     "nar": "Feature-distance and likelihood-based image quality metrics."
+    },
+    {
+     "icon": "check",
+     "cap": "Check against Dice drops and clinician choices",
+     "nar": "Clinician two-alternative choices: 72.8% agreement vs 47.2% for VGG-LPIPS."
+    },
+    {
+     "icon": "swap",
+     "cap": "Use the metric to train super-resolution",
+     "nar": "The same features become a loss for super-resolution."
+    }
+   ],
+   "results": {
+    "title": "Agreement with clinicians' choices",
+    "unit": "%",
+    "source": "2AFC study, 540 pairs (95% CI 68.9–76.4%)",
+    "takeaway": "Clear gain over a generic metric; the rater count is not stated.",
+    "bars": [
+     [
+      "VGG-LPIPS",
+      47.2,
+      "base"
+     ],
+     [
+      "Theirs",
+      72.8,
+      "them"
+     ]
+    ],
+    "ref": [
+     50,
+     "chance"
+    ]
+   },
+   "no_numbers": "",
+   "flaw": {
+    "head": "Circular: evaluated with the backbone it was trained against",
+    "text": "The super-resolution model is scored by the same TinyUSFM features used to train it; rater counts are missing."
+   },
+   "issues": [
+    [
+     "major",
+     "Evaluation uses the same backbone as the training loss (circular)"
+    ],
+    [
+     "minor",
+     "Rater count and Kendall's W missing"
+    ],
+    [
+     "minor",
+     "Eq. 2 repeats a term"
+    ]
+   ],
+   "fix": {
+    "head": "Independent evaluators and rater statistics",
+    "text": "For us: a learned coupling-quality score must be validated against an independent measure.",
+    "paper": "Independent evaluators; Report raters and agreement"
+   },
+   "us": "Candidate coupling-quality signal for the belief layer, after independent validation."
+  }
+ ]
+}
