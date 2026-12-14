@@ -251,6 +251,7 @@
     <button data-rsub="week" class="on">Weekly review</button>
     <button data-rsub="notebook">Lab notebook</button>
     <button data-rsub="meetings">Meetings</button>
+    <button data-rsub="sketch">Sketches</button>
     <button data-rsub="work">Theory &amp; runs</button>
   </div>
 
@@ -300,6 +301,37 @@
       <div class="row"><button type="submit">Save meeting</button><button type="button" class="ghost" id="mt-cancel">Cancel</button></div>
     </form>
     <div id="mt-list"></div>
+  </div>
+
+  <div class="rsub" id="rsub-sketch" hidden>
+    <div class="sk-bar">
+      <input id="sk-name" placeholder="Title (e.g. CBF forward invariance proof)">
+      <input id="sk-project" placeholder="Project" list="nb-projects">
+      <button class="small" id="sk-save">Save</button>
+      <button class="small ghost" id="sk-nb">Save to lab notebook</button>
+      <button class="small ghost" id="sk-new">New page</button>
+      <button class="small ghost" id="sk-del">Delete</button>
+    </div>
+    <div class="sk-tools" id="sk-tools">
+      <button data-tool="pen" class="on" title="Pen">✎ Pen</button>
+      <button data-tool="hl" title="Highlighter">▌Highlight</button>
+      <button data-tool="eraser" title="Erase whole strokes">⌫ Eraser</button>
+      <span class="sep"></span>
+      <button data-color="#1f2328" class="dot on" style="--c:#1f2328" title="Black"></button>
+      <button data-color="#2457d6" class="dot" style="--c:#2457d6" title="Blue"></button>
+      <button data-color="#d1242f" class="dot" style="--c:#d1242f" title="Red"></button>
+      <button data-color="#1a7f37" class="dot" style="--c:#1a7f37" title="Green"></button>
+      <span class="sep"></span>
+      <button data-size="1.4" title="Fine">Fine</button><button data-size="2.2" class="on" title="Medium">Medium</button><button data-size="4" title="Bold">Bold</button>
+      <span class="sep"></span>
+      <button data-bg="lines" class="on">Lined</button><button data-bg="grid">Grid</button><button data-bg="blank">Blank</button>
+      <span class="sep"></span>
+      <button id="sk-undo" title="Undo">↶</button><button id="sk-redo" title="Redo">↷</button><button id="sk-clear" title="Clear page">Clear</button>
+    </div>
+    <div class="sk-pad" id="sk-pad"><canvas id="sk-canvas"></canvas></div>
+    <p class="muted small-note">With a stylus, finger touches are ignored so your palm can rest on the screen. The page grows as you write.</p>
+    <h3>Saved sketches</h3>
+    <div class="sk-list" id="sk-list"></div>
   </div>
 
   <div class="rsub" id="rsub-work" hidden>
@@ -444,5 +476,6 @@
 <div id="toast" role="status"></div>
 <script src="/md.js"></script>
 <script src="/app.js"></script>
+<script src="/sketch.js"></script>
 </body>
 </html>

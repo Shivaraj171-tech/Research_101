@@ -50,6 +50,7 @@ import medicine
 import calendar_view
 import transfer
 import anki
+import sketches
 import inbox
 import learn  # noqa: E402  (tracker/learn.py)
 
@@ -197,6 +198,7 @@ def init_db(con: sqlite3.Connection) -> None:
     con.executescript(SCHEMA)
     con.executescript(research.SCHEMA)
     con.executescript(calendar_view.SCHEMA)
+    con.executescript(sketches.SCHEMA)
     if con.execute("SELECT COUNT(*) FROM deadlines").fetchone()[0] == 0:
         con.executemany("INSERT INTO deadlines(title, due, note) VALUES (?,?,?)", SEED_DEADLINES)
     for name, status, note in SEED_THEOREMS:
@@ -648,7 +650,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def read_json(self) -> dict:
         n = int(self.headers.get("Content-Length") or 0)
-        if n > 1_000_000:
+        if n > (20_000_000 if self.path.startswith("/api/sketches") else 1_000_000):
             raise ValueError("body too large")
         return json.loads(self.rfile.read(n) or b"{}")
 
@@ -719,6 +721,8 @@ class Handler(BaseHTTPRequestHandler):
         if u.path == "/api/med/search":   # kiwix full-text search, outside the database lock
             mq = parse_qs(u.query).get("q", [""])[0]
             return self.send_json({"results": medicine.search(mq), "notice": medicine.NOTICE})
+        if u.path.startswith("/sketch/"):   # /sketch/<id>.png
+            return self.serve_file(DB_PATH.parent / "sketches", u.path[8:])
         if u.path.startswith("/anki/"):     # images from imported Anki decks
             return self.serve_file(DB_PATH.parent / "anki-media", u.path[6:])
         if u.path.startswith("/transfer/"):
@@ -1119,6 +1123,10 @@ class Handler(BaseHTTPRequestHandler):
                             n["items"].append({"id": f"ev-{x['id']}-{x['day']}", "title": f"{x['start']} {x['title']}",
                                                "text": x["note"][:120] or "Starting soon", "url": "/#calendar"})
             return self.send_json(n)
+        if path == "/api/sketches":
+            if q.get("id"):
+                return self.send_json(sketches.load(DB_PATH.parent / "sketches", int(q["id"])))
+            return self.send_json({"sketches": sketches.listing(self.con)})
         if path == "/api/transfer":
             return self.send_json({"files": transfer.files(), "clips": transfer.clips(self.con),
                                    "dir": str(transfer.DIR)})
@@ -1265,6 +1273,11 @@ class Handler(BaseHTTPRequestHandler):
             return self.send_json({"ok": True})
         if path == "/api/calendar":
             return self.send_json({"id": calendar_view.save(c, b)})
+        if path == "/api/sketches":
+            return self.send_json({"id": sketches.save(c, DB_PATH.parent / "sketches", b)})
+        if path == "/api/sketches/delete":
+            sketches.delete(c, DB_PATH.parent / "sketches", int(b["id"]))
+            return self.send_json({"ok": True})
         if path == "/api/learn/anki":
             f = transfer.path_of(str(b.get("name", "")))
             if f.suffix.lower() not in (".apkg", ".colpkg"):
