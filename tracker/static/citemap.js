@@ -5,27 +5,39 @@
   const PALETTE = ["#2457d6", "#0e8a6a", "#c2410c", "#7c3aed", "#be185d", "#0369a1", "#a16207", "#4b5563"];
   let G = null, sel = null, poll = null;
 
-  function layout(nodes, links, W, H) {   // small force simulation, run to rest before drawing
+  function layout(nodes, links, W, H) {   // Fruchterman-Reingold for linked papers; unlinked ones in a row below
     const idx = new Map(nodes.map((n, i) => [n.id, i]));
-    nodes.forEach((n, i) => { const a = (i / nodes.length) * Math.PI * 2; n.x = W / 2 + Math.cos(a) * W * 0.35; n.y = H / 2 + Math.sin(a) * H * 0.35; n.vx = n.vy = 0; });
     const L = links.map((l) => [idx.get(l.source), idx.get(l.target)]).filter(([a, b]) => a !== undefined && b !== undefined);
-    for (let it = 0; it < 300; it++) {
-      const cool = 1 - it / 300;
-      for (let i = 0; i < nodes.length; i++) for (let j = i + 1; j < nodes.length; j++) {
-        const a = nodes[i], b = nodes[j];
-        let dx = a.x - b.x, dy = a.y - b.y, d2 = dx * dx + dy * dy + 0.01;
-        const f = 900 / d2;
-        a.vx += dx * f; a.vy += dy * f; b.vx -= dx * f; b.vy -= dy * f;
+    const linked = new Set(L.flat());
+    const lone = nodes.filter((_, i) => !linked.has(i));
+    const top = lone.length ? H - 50 : H;                    // area for the linked papers
+    lone.forEach((p, i) => { p.x = 30 + ((W - 60) * (i + 0.5)) / lone.length; p.y = H - 22; p.lone = true; });
+    const act = [...linked];
+    const n = act.length, k = 0.35 * Math.sqrt((W * top) / Math.max(n, 1));
+    let seed = 7;
+    const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+    act.forEach((i) => { nodes[i].x = W / 2 + (rnd() - 0.5) * W * 0.6; nodes[i].y = top / 2 + (rnd() - 0.5) * top * 0.6; });
+    const ITER = 280;
+    for (let it = 0; it < ITER; it++) {
+      const t = (W / 8) * (1 - it / ITER) + 1;
+      const dx = new Map(act.map((i) => [i, 0])), dy = new Map(act.map((i) => [i, 0]));
+      for (let a = 0; a < n; a++) for (let b = a + 1; b < n; b++) {
+        const i = act[a], j = act[b];
+        const ex = nodes[i].x - nodes[j].x, ey = nodes[i].y - nodes[j].y, d = Math.max(Math.hypot(ex, ey), 0.5), f = (k * k) / d;
+        dx.set(i, dx.get(i) + (ex / d) * f); dy.set(i, dy.get(i) + (ey / d) * f);
+        dx.set(j, dx.get(j) - (ex / d) * f); dy.set(j, dy.get(j) - (ey / d) * f);
       }
-      for (const [s, t] of L) {
-        const a = nodes[s], b = nodes[t], dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1, f = (d - 90) * 0.02;
-        a.vx += (dx / d) * f; a.vy += (dy / d) * f; b.vx -= (dx / d) * f; b.vy -= (dy / d) * f;
+      for (const [a, b] of L) {
+        const ex = nodes[a].x - nodes[b].x, ey = nodes[a].y - nodes[b].y, d = Math.max(Math.hypot(ex, ey), 0.5), f = (d * d) / k;
+        dx.set(a, dx.get(a) - (ex / d) * f); dy.set(a, dy.get(a) - (ey / d) * f);
+        dx.set(b, dx.get(b) + (ex / d) * f); dy.set(b, dy.get(b) + (ey / d) * f);
       }
-      for (const n of nodes) {
-        n.vx += (W / 2 - n.x) * 0.004; n.vy += (H / 2 - n.y) * 0.004;
-        n.x += Math.max(-20, Math.min(20, n.vx)) * cool; n.y += Math.max(-20, Math.min(20, n.vy)) * cool;
-        n.vx *= 0.5; n.vy *= 0.5;
-        n.x = Math.max(20, Math.min(W - 20, n.x)); n.y = Math.max(20, Math.min(H - 20, n.y));
+      for (const i of act) {
+        const p = nodes[i];
+        const gx = dx.get(i) + (W / 2 - p.x) * 0.1, gy = dy.get(i) + (top / 2 - p.y) * 0.1;   // pull to the centre
+        const m = Math.hypot(gx, gy) || 1, step = Math.min(m, t);
+        p.x = Math.max(24, Math.min(W - 24, p.x + (gx / m) * step));
+        p.y = Math.max(24, Math.min(top - 24, p.y + (gy / m) * step));
       }
     }
     return L;
