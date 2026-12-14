@@ -354,7 +354,7 @@ async function routeLibrary() {
 }
 
 // --- Medicine: offline Wikipedia Medicine (kiwix) + the anatomy textbook
-let medReady = false;
+let medReady = false, medBook = "";
 api("/api/med/status").then((m) => { medReady = m.ready; }).catch(() => {});
 const MED_TOPICS = [
   ["Anatomy", ["Human body", "Skeletal system", "Muscular system", "Heart", "Lung", "Abdomen", "Pelvis", "Blood vessel", "Peritoneum"]],
@@ -365,6 +365,7 @@ const MED_TOPICS = [
 async function loadMedicine() {
   const m = await api("/api/med/status");
   medReady = m.ready;
+  medBook = (m.files.find((f) => /medicine/.test(f.name)) || m.files[0] || {}).name || "";
   const book = (lib?.papers || []).find((p) => /OpenStax Anatomy/i.test(p.title));
   $("#med-state").innerHTML = m.ready
     ? `Offline: ${m.files.map((f) => `${esc(f.name.replace(/_/g, " "))} (${f.gb} GB)`).join(", ")}`
@@ -391,7 +392,9 @@ $("#med-ask").onclick = () => {
 };
 $("#med-topics").addEventListener("click", (e) => {
   const b = e.target.closest("[data-medq]");
-  if (b) { $("#med-form").q.value = b.dataset.medq; medSearch(b.dataset.medq); }
+  if (!b) return;
+  if (medBook) location.href = `/wiki/content/${medBook}/${encodeURIComponent(b.dataset.medq.replace(/ /g, "_"))}`;
+  else { $("#med-form").q.value = b.dataset.medq; medSearch(b.dataset.medq); }
 });
 
 // --- library sub-tabs: papers / add & discover / highlights
