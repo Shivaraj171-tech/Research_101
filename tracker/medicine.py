@@ -51,7 +51,7 @@ def ensure() -> bool:
                 _proc.terminate()
                 _proc.wait(5)
             else:
-                subprocess.run(["pkill", "-x", "kiwix-serve"], check=False)
+                subprocess.run(["pkill", "-f", f"kiwix-serve .*--port={PORT}"], check=False)
             for _ in range(20):
                 if not _up():
                     break
