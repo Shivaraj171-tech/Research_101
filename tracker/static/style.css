@@ -401,3 +401,74 @@ a.src:hover { color: var(--accent); border-color: var(--accent); }
 .msg .acts { margin-top: 8px; }
 .src.web { border-style: dashed; }
 .small-note { font-size: 12px; margin: 8px 0 0; }
+
+/* ===================== Lumen OS 2.1 ===================== */
+/* themes: chosen by the app (auto = light by day), overriding the system setting */
+html[data-theme="dark"] {
+  --bg: #0b0d12; --card: #151922; --card2: #1c212c; --line: #262c39; --text: #e9ecf2; --muted: #8d95a8;
+  --accent: #7aa7ff; --accent-strong: #4f86f7; --accent-soft: rgba(122,167,255,.14);
+  --good: #4fd18b; --warn: #f2b84b; --bad: #f07171; --chart: #5594f5;
+  --shadow: 0 1px 0 rgba(255,255,255,.03) inset, 0 8px 24px rgba(0,0,0,.25); color-scheme: dark;
+}
+html[data-theme="light"] {
+  --bg: #f5f4f0; --card: #ffffff; --card2: #f1f0eb; --line: #e3e1da; --text: #17191d; --muted: #5f6672;
+  --accent: #2f6fdb; --accent-strong: #2a62c4; --accent-soft: rgba(47,111,219,.10);
+  --good: #1a9a5d; --warn: #b7791f; --bad: #d14343; --chart: #2f6fdb;
+  --shadow: 0 1px 2px rgba(16,24,40,.05), 0 6px 18px rgba(16,24,40,.06); color-scheme: light;
+}
+body { background: var(--bg); color: var(--text); }
+
+/* home */
+.home-top { display: flex; justify-content: space-between; align-items: center; margin: 4px 0 6px; }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 650; font-size: 18px; }
+.brand small { color: var(--muted); font-weight: 500; font-size: 12px; }
+.logo { width: 26px; height: 26px; border-radius: 50%; display: inline-block;
+        background: radial-gradient(circle, var(--bg) 38%, transparent 40%), conic-gradient(from 200deg, #5594f5, #7c6cf2, #5594f5); }
+.pill { font-size: 12px; color: var(--muted); border: 1px solid var(--line); border-radius: 99px; padding: 4px 10px; }
+.greet b { font-size: 28px; letter-spacing: -.4px; }
+.qs-wrap { position: relative; margin: 12px 0 14px; }
+#qs { width: 100%; margin: 0; min-height: 48px; border-radius: 14px; padding-left: 16px; font-size: 15px; }
+.qs-results { position: absolute; z-index: 9; left: 0; right: 0; top: 54px; max-height: 60vh; overflow: auto;
+              background: var(--card); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); padding: 6px; }
+.qs-sec h4 { margin: 8px 10px 4px; font-size: 11px; text-transform: uppercase; letter-spacing: .8px; color: var(--muted); }
+.qs-sec.muted { padding: 12px; }
+.qs-row { display: flex; flex-direction: column; padding: 8px 10px; border-radius: 10px; color: var(--text); text-decoration: none; }
+.qs-row:hover, .qs-row:focus { background: var(--card2); }
+.qs-row b { font-weight: 550; font-size: 14px; } .qs-row .muted { font-size: 12px; }
+.hero { border-radius: 22px; padding: 18px; margin-bottom: 12px; color: #eef2fb;
+        background: linear-gradient(135deg, #1d2a44, #221f3f); border: 1px solid #2e3a58; }
+html[data-theme="light"] .hero { background: linear-gradient(135deg, #e6eeff, #ece8ff); border-color: #d3dcf3; color: #17191d; }
+.hero .k { font-size: 12px; opacity: .7; text-transform: uppercase; letter-spacing: 1px; }
+.hero b { display: block; font-size: 19px; margin: 6px 0 4px; line-height: 1.3; }
+.hero .m { opacity: .75; font-size: 13px; }
+.hero .bar { height: 6px; border-radius: 9px; background: rgba(127,127,127,.25); margin: 12px 0; overflow: hidden; }
+.hero .bar i { display: block; height: 100%; background: var(--accent); border-radius: 9px; }
+.hero .btn, a.btn { display: inline-flex; align-items: center; text-decoration: none; }
+.tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+@media (min-width: 900px) { .tiles { grid-template-columns: repeat(4, 1fr); } }
+.tile { display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; gap: 18px; text-align: left;
+        min-height: 118px; padding: 16px; border-radius: 20px; background: var(--card); border: 1px solid var(--line);
+        color: var(--text); box-shadow: var(--shadow); font: inherit; cursor: pointer; }
+.tile .ic { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; font-size: 18px; }
+.tile b { display: block; font-size: 16px; } .tile .muted { font-size: 13px; }
+.c-ask .ic { background: rgba(124,108,242,.2); } .c-focus .ic { background: rgba(63,191,127,.17); }
+.c-cards .ic { background: rgba(231,167,59,.17); } .c-new .ic { background: rgba(85,148,245,.17); }
+.week-card summary { display: flex; justify-content: space-between; cursor: pointer; list-style: none; }
+.week-card summary::-webkit-details-marker { display: none; }
+.week-card[open] summary { margin-bottom: 12px; }
+
+/* battery */
+.batt { display: flex; gap: 22px; align-items: center; flex-wrap: wrap; margin-bottom: 8px; }
+.ring { --p: 0; width: 108px; height: 108px; border-radius: 50%; display: grid; place-items: center; flex: none;
+        background: conic-gradient(var(--good) calc(var(--p) * 1%), var(--line) 0); }
+.ring.low { background: conic-gradient(var(--bad) calc(var(--p) * 1%), var(--line) 0); }
+.ring > div { width: 86px; height: 86px; border-radius: 50%; background: var(--card); display: grid; place-items: center; font-size: 24px; font-weight: 700; }
+.toggles { display: flex; flex-direction: column; }
+.tog { display: flex; justify-content: space-between; align-items: center; gap: 14px; padding: 12px 0; border-top: 1px solid var(--line); cursor: pointer; }
+.tog small { display: block; color: var(--muted); font-size: 12.5px; margin-top: 2px; }
+.tog.dim { opacity: .5; }
+input.sw { appearance: none; -webkit-appearance: none; width: 46px; height: 28px; border-radius: 99px; background: var(--line);
+           position: relative; flex: none; margin: 0; min-height: 0; padding: 0; border: 0; cursor: pointer; transition: background .15s; }
+input.sw::after { content: ""; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #cfd5e2; transition: left .15s; }
+input.sw:checked { background: var(--good); } input.sw:checked::after { left: 21px; background: #fff; }
+.theme-row { margin-top: 10px; align-items: center; }

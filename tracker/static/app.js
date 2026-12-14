@@ -39,7 +39,13 @@ const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math
 // ------------------------------------------------------------------ navigation
 const VIEWS = { today: "Today", library: "Library", learn: "Learn", research: "Research", system: "System" };
 const loaded = {};
-function show(view) {
+const OS = window.LumenOS || null;   // Android bridge (Lumen app only)
+let routeArgs = {};
+function show(route) {
+  let [view, rest = ""] = String(route || "").split(/\/(.*)/s);
+  const qi = view.indexOf("?");
+  if (qi >= 0) { rest = view.slice(qi); view = view.slice(0, qi); }
+  routeArgs = { sub: rest.split("?")[0], ...Object.fromEntries(new URLSearchParams(rest.split("?")[1] || "")) };
   if (!VIEWS[view]) view = "today";
   $$(".view").forEach((v) => (v.hidden = v.id !== `view-${view}`));
   $$("#tabs a").forEach((a) => a.classList.toggle("on", a.dataset.view === view));
@@ -87,8 +93,28 @@ async function loadToday() {
   const next = d.deadlines.find((x) => !x.done && daysUntil(x.due) >= 0);
   const L = d.learn;
   const hr = new Date().getHours();
+  $("#home-date").textContent = new Date().toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" });
   $("#greet").innerHTML = `<b>${hr < 5 ? "Working late" : hr < 12 ? "Good morning" : hr < 17 ? "Good afternoon" : "Good evening"}</b>
-    <span class="muted">${new Date().toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" })}</span>`;
+    <span class="muted">${[next ? `${daysUntil(next.due)} days to ${esc(next.title)}` : "", L.due + L.new ? `${L.due + L.new} cards to review` : ""].filter(Boolean).join(" · ") || "Nothing urgent today"}</span>`;
+  $("#week-sum").textContent = `${(d.week_minutes / 60).toFixed(1)} h · ${d.streak} day streak`;
+  // the one next step: continue the last paper, else start the suggested one
+  const c0 = (d.continue || [])[0];
+  const np = d.next_paper;
+  const heroDoc = c0 ? { doc: c0.doc, id: c0.paper_id, title: c0.title || c0.doc.split("/").pop().replace(/\.pdf$/i, "").replace(/^\d{4}_/, "").replace(/_/g, " "),
+    sub: `Page ${c0.page}${c0.pages ? ` of ${c0.pages}` : ""}`, pct: c0.pages ? Math.round((100 * c0.page) / c0.pages) : 0, verb: "Continue reading" }
+    : np && np.pdf ? { doc: np.pdf, id: np.id, title: np.title, sub: np.why || "Suggested next paper", pct: 0, verb: "Start reading" } : null;
+  $("#hero").innerHTML = heroDoc ? `<div class="k">Your next step</div><b>${esc(heroDoc.title)}</b>
+      <div class="m">${esc(heroDoc.sub)}</div><div class="bar"><i style="width:${heroDoc.pct}%"></i></div>
+      <div class="row"><a class="btn" href="${readerUrl(heroDoc.doc, heroDoc.id)}">${heroDoc.verb}</a>
+      <button class="ghost" id="hero-focus">Start ${focus.mins} min focus</button></div>`
+    : `<div class="k">Your next step</div><b>Add a paper to start</b><div class="row"><a class="btn" href="#library/add">Add a paper</a></div>`;
+  $("#hero-focus")?.addEventListener("click", () => { $("#focus").scrollIntoView({ behavior: "smooth" }); $("#focus-go").click(); });
+  $("#tiles").innerHTML = [
+    ["ask", "✦", "Ask your papers", `${total} papers, offline`, "c-ask"],
+    ["focus", "◷", "Focus", `${Math.round((d.daily?.at(-1)?.minutes) || 0)} min today`, "c-focus"],
+    ["cards", "❏", "Review cards", L.due + L.new ? `${L.due + L.new} to study` : "All done today", "c-cards"],
+    ["discover", "＋", "New on arXiv", "Papers on your topics", "c-new"],
+  ].map(([k, ic, t, sub, c]) => `<button class="tile ${c}" data-tile="${k}"><span class="ic">${ic}</span><span><b>${t}</b><span class="muted">${sub}</span></span></button>`).join("");
   $("#stats").innerHTML = [
     [`${d.streak}`, "day streak"],
     [`${(d.week_minutes / 60).toFixed(1)} h`, "logged, last 7 days"],
@@ -222,6 +248,7 @@ async function loadLibrary() {
     <a class="card banner" href="/repo/explainers/index.html" target="_blank" rel="noopener">
       <b>Paper explainers</b><span class="muted">Story, quiz, try-it labs and the thesis map for the must-read papers</span></a>` : "";
   renderLibrary();
+  routeLibrary();
 }
 
 function renderLibrary() {
@@ -302,6 +329,28 @@ const saveNote = debounce(async (el) => {
 });
 $("#lib-list").addEventListener("input", (e) => { if (e.target.tagName === "TEXTAREA") saveNote(e.target); });
 ["#lib-search", "#lib-kind", "#lib-status", "#lib-folder", "#lib-pdf"].forEach((s) => $(s).addEventListener("input", renderLibrary));
+
+// Links from other apps (Share to Lumen): #library/add?ref=..., #library/add?file=Inbox/x.pdf, #library/discover
+async function routeLibrary() {
+  const a = routeArgs;
+  routeArgs = {};
+  if (a.sub === "discover" || a.sub === "add") showLibSub("add");
+  if (a.sub === "highlights") showLibSub("highlights");
+  if (a.ref) {
+    $("#add-form").ref.value = a.ref;
+    $("#add-form").requestSubmit();
+  }
+  if (a.file) {
+    if (a.dir === "appfiles") return toast("Lumen couldn't save to shared storage. Allow storage for Lumen in Android settings and share again.");
+    $("#add-result").innerHTML = `<p class="muted">Adding the PDF you shared…</p>`;
+    try {
+      const r = await api("/api/papers/import", { file: a.file });
+      $("#add-result").innerHTML = `<p>Added <b>${esc(r.title)}</b> to Inbox. <a class="btn small" href="${readerUrl(r.pdf, r.id)}">Read it</a></p>`;
+      lib = null;
+    } catch (err) { $("#add-result").innerHTML = `<p class="bad">${esc(err.message)}</p>`; }
+  }
+  if (a.sub) history.replaceState(null, "", "#library");
+}
 
 // --- library sub-tabs: papers / add & discover / highlights
 let libSub = "papers";
@@ -451,6 +500,7 @@ function focusUI() {
   focusTick();
 }
 async function focusFinish(minutes) {
+  OS?.focusEnd();
   const tag = $("#focus-tag").value;
   focus.end = 0;
   localStorage.removeItem("focus.end");
@@ -470,6 +520,13 @@ $("#focus-presets").onclick = (e) => {
   focusUI();
 };
 $("#focus-go").onclick = () => {
+  if (OS) {
+    if (OS.dndAccess()) OS.focusStart(focus.mins);
+    else if (!localStorage.getItem("dnd.asked")) {
+      localStorage.setItem("dnd.asked", "1");
+      if (confirm("Let focus sessions turn on Do Not Disturb? Android will open a settings page: turn on Lumen there, then come back.")) OS.requestDnd();
+    }
+  }
   focus.end = Date.now() + focus.mins * 60000;
   localStorage.setItem("focus.end", focus.end);
   localStorage.setItem("focus.tag", $("#focus-tag").value);
@@ -539,10 +596,55 @@ function renderChart(days) {
 }
 
 // ================================================================== SYSTEM
+const PW_TOGGLES = [
+  ["saver", "Battery saver", "Master switch for everything below"],
+  ["idle_sleep", "Let the tablet sleep when idle", "Drops the always-awake lock after 30 min with the screen off, on battery"],
+  ["ai_screen_off", "Stop the AI model when the screen turns off", "Frees about 1 GB of memory"],
+  ["sync_hourly", "Sync with GitHub hourly on battery", "Every 30 min while charging"],
+  ["night", "Night mode, 11 PM to 7 AM", "No syncing, no notifications, the tablet sleeps"],
+  ["unplug_reminder", "Remind me to unplug at 85%", "Keeps the battery healthy for longer"],
+  ["ssh", "Remote access for the PC (SSH)", "Turn off when you don't need the PC to connect"],
+];
+async function loadPower() {
+  if (OS) { try { await api("/api/power/state", { screen: true, battery: JSON.parse(OS.battery()) }); } catch { /* ignore */ } }
+  const p = await api("/api/power");
+  const b = p.battery;
+  $("#pw-pct").textContent = b ? `${b.pct}%` : "–";
+  $("#pw-ring").style.setProperty("--p", b ? b.pct : 0);
+  $("#pw-ring").classList.toggle("low", !!b && b.pct <= 20);
+  $("#pw-state").textContent = p.settings.saver ? "Battery saver is on" : "Battery saver is off";
+  $("#pw-info").innerHTML = [
+    ["State", b ? (b.charging ? `Charging (${b.plugged})` : "On battery") : "open Lumen on the tablet to read it"],
+    ["Temperature", b ? `${b.tempC.toFixed(0)} °C${b.tempC >= 40 ? ", warm" : ", normal"}` : "–"],
+    ["Screen-off drain", p.drain_off != null ? `${p.drain_off} %/h` : "measuring (needs a few hours of data)"],
+    ["Standby estimate", p.standby_hours ? `about ${p.standby_hours >= 48 ? Math.round(p.standby_hours / 24) + " days" : p.standby_hours + " h"}` : "measuring"],
+    ["Right now", `${p.night_now ? "night mode · " : ""}${p.wakelock === false ? "sleeping allowed" : "kept awake"}`],
+  ].map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("");
+  $("#pw-toggles").innerHTML = PW_TOGGLES.map(([k, t, sub]) => `<label class="tog${k !== "saver" && !p.settings.saver && k !== "ssh" ? " dim" : ""}">
+      <span>${t}<small>${sub}</small></span><input type="checkbox" class="sw" data-pw="${k}" ${p.settings[k] ? "checked" : ""}></label>`).join("");
+  $$("[data-theme-set]").forEach((x) => x.classList.toggle("on", x.dataset.themeSet === (localStorage.getItem("theme") || "auto")));
+}
+$("#pw-toggles").addEventListener("change", async (e) => {
+  const k = e.target.dataset.pw;
+  if (!k) return;
+  if (k === "ssh" && !e.target.checked && !confirm("Turn off SSH? The PC won't be able to connect to the tablet until you turn it back on here.")) {
+    e.target.checked = true; return;
+  }
+  await api("/api/power/settings", { [k]: e.target.checked });
+  loadPower();
+});
+$("#sys-power").addEventListener("click", (e) => {
+  const t = e.target.closest("[data-theme-set]");
+  if (!t) return;
+  localStorage.setItem("theme", t.dataset.themeSet);
+  applyTheme();
+  loadPower();
+});
 let sysPoll = null;
 async function loadSystem() {
+  loadPower().catch((e) => { $("#pw-info").innerHTML = `<dt>Error</dt><dd>${esc(e.message)}</dd>`; });
   const s = await api("/api/system");
-  const app = (navigator.userAgent.match(/PhDOS\/([\d.]+)/) || [])[1];
+  const app = OS ? OS.version() : (navigator.userAgent.match(/PhDOS\/([\d.]+)/) || [])[1];
   const [sha, ...rest] = (s.commit || "").split(" ");
   $("#sys-info").innerHTML = [
     ["Platform version", `${esc(sha || "?")} <span class="muted">${esc(rest.slice(0, 2).join(" "))}</span>`],
@@ -571,7 +673,7 @@ async function loadSystem() {
     `<li class="${ok === null ? "todo" : ok ? "ok" : "warn"}"><span class="mark">${ok === null ? "!" : ok ? "✓" : "✕"}</span>${t}</li>`).join("");
   const m = s.maint;
   $("#sys-tasks").innerHTML = Object.entries(s.tasks).map(([k, t]) => `
-    <div class="maint-row"><div><b>${{ update: "Update the platform", upgrade: "Upgrade all software", "build-os": "Rebuild the Lumen app" }[k]}</b>
+    <div class="maint-row"><div><b>${{ update: "Update the platform", backup: "Back up now", upgrade: "Upgrade all software", "build-os": "Rebuild the Lumen app" }[k]}</b>
       <span class="muted">${esc(t.label)}${k === "build-os" ? ". Then tap Install it, and Install on Android's screen." : ""}</span></div>
       <button data-task="${k}" ${!t.available || m.running ? "disabled" : ""}>${m.running === k ? "Running…" : "Run"}</button></div>`).join("");
   $("#sys-status").textContent = m.running ? `${m.running} running since ${m.started.slice(11, 16)}`
@@ -685,6 +787,55 @@ $("#ask-form").onsubmit = (e) => {
   e.target.q.value = "";
   askQ(q);
 };
+
+// ================================================================== HOME: tiles + instant search
+$("#tiles").addEventListener("click", (e) => {
+  const t = e.target.closest("[data-tile]")?.dataset.tile;
+  if (t === "ask") $("#ask-fab").click();
+  if (t === "focus") $("#focus").scrollIntoView({ behavior: "smooth" });
+  if (t === "cards") location.hash = "#learn";
+  if (t === "discover") location.hash = "#library/discover";
+});
+let qsTimer = null, appsCache = null;
+$("#qs").addEventListener("input", () => { clearTimeout(qsTimer); qsTimer = setTimeout(runSearch, 180); });
+$("#qs").addEventListener("keydown", (e) => { if (e.key === "Escape") { e.target.value = ""; runSearch(); } });
+document.addEventListener("click", (e) => { if (!e.target.closest(".qs-wrap")) $("#qs-results").hidden = true; });
+async function runSearch() {
+  const q = $("#qs").value.trim(), box = $("#qs-results");
+  if (q.length < 2) { box.hidden = true; return; }
+  const r = await api(`/api/search?q=${encodeURIComponent(q)}`).catch(() => ({}));
+  if (OS && !appsCache) { try { appsCache = JSON.parse(OS.apps() || "[]"); } catch { appsCache = []; } }
+  const apps = (appsCache || []).filter((a) => !a.hidden && a.label.toLowerCase().includes(q.toLowerCase())).slice(0, 5);
+  const sec = (title, rows) => rows.length ? `<div class="qs-sec"><h4>${title}</h4>${rows.join("")}</div>` : "";
+  const hl = (t) => esc(String(t || "").slice(0, 140));
+  box.innerHTML = [
+    sec("Papers", (r.papers || []).map((p) => `<a class="qs-row" href="${p.pdf ? readerUrl(p.pdf, p.id) : "#library"}"><b>${hl(p.title)}</b><span class="muted">${hl(p.authors)} ${p.year || ""}</span></a>`)),
+    sec("Highlights", (r.highlights || []).map((h) => `<a class="qs-row" href="${readerUrl(h.doc, null)}#p${h.page}"><b>“${hl(h.text)}”</b><span class="muted">${hl(h.title || h.doc)}, p. ${h.page}${h.note ? " · " + hl(h.note) : ""}</span></a>`)),
+    sec("Cards", (r.cards || []).map((c) => `<a class="qs-row" href="#learn"><b>${hl(c.front)}</b><span class="muted">${hl(c.deck)}</span></a>`)),
+    sec("Deadlines", (r.deadlines || []).map((x) => `<a class="qs-row" href="#research"><b>${hl(x.title)}</b><span class="muted">${x.due}</span></a>`)),
+    sec("Your explanations", (r.explanations || []).map((x) => `<a class="qs-row" href="#learn"><b>${hl(x.topic)}</b><span class="muted">${hl(x.text)}</span></a>`)),
+    sec("Log", (r.log || []).map((x) => `<a class="qs-row" href="#today"><b>${hl(x.text)}</b><span class="muted">${x.day}</span></a>`)),
+    sec("Docs", (r.docs || []).map((x) => `<a class="qs-row" href="#" data-doc="${esc(x.path)}"><b>${hl(x.title || x.path)}</b><span class="muted">${hl(x.snippet || x.path)}</span></a>`)),
+    sec("Apps", apps.map((a) => `<a class="qs-row" href="#" data-app="${esc(a.pkg)}"><b>${esc(a.label)}</b><span class="muted">App</span></a>`)),
+  ].join("") || `<div class="qs-sec muted">Nothing found. <a href="#" id="qs-ask">Ask the assistant instead</a></div>`;
+  box.hidden = false;
+}
+$("#qs-results").addEventListener("click", (e) => {
+  const app = e.target.closest("[data-app]"), doc = e.target.closest("[data-doc]");
+  if (app) { e.preventDefault(); OS?.launch(app.dataset.app); }
+  if (doc) { e.preventDefault(); openDoc(doc.dataset.doc); }
+  if (e.target.id === "qs-ask") { e.preventDefault(); $("#ask-fab").click(); $("#ask-form").q.value = $("#qs").value; }
+});
+
+// ================================================================== THEME (auto: light by day, dark at night)
+function applyTheme() {
+  const pref = localStorage.getItem("theme") || "auto";
+  const h = new Date().getHours() + new Date().getMinutes() / 60;
+  const t = pref === "auto" ? (h >= 7 && h < 18.5 ? "light" : "dark") : pref;
+  document.documentElement.dataset.theme = t;
+}
+applyTheme();
+setInterval(applyTheme, 5 * 60000);
 
 // ================================================================== LEARN
 let pendingSub = null;

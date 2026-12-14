@@ -92,3 +92,9 @@ html.phdos .rbar { padding-right: 60px; }
 #ai-out .src { font-size: 12px; padding: 2px 8px; border-radius: 99px; border: 1px solid var(--line); color: var(--muted); cursor: pointer; }
 #ai-out .acts { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
 #ai-out .typing { color: var(--muted); }
+
+/* paper tone: warm pages for daytime reading */
+body.paper-pages #viewer { background: #e9e2d0; }
+body.paper-pages #viewer .page { background: #f6eedc; }
+body.paper-pages #viewer .page canvas { filter: sepia(.28) brightness(.98) contrast(1.02); }
+#listen.on { background: var(--accent, #5594f5); color: #fff; }

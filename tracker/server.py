@@ -44,6 +44,7 @@ from urllib.parse import parse_qs, unquote, urlparse
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import assistant
+import power
 import inbox
 import learn  # noqa: E402  (tracker/learn.py)
 
@@ -69,8 +70,9 @@ CSP = ("default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'sel
 # --- maintenance commands the System page may start (Termux scripts in $PREFIX/bin)
 MAINT = {
     "update": ("phd-sync", "Get the latest platform from GitHub (and send yours)"),
+    "backup": ("lumen-backup", "Back up your notes, highlights and PDFs now (also every Sunday)"),
     "upgrade": ("phd-upgrade", "Upgrade Termux and Debian packages"),
-    "build-os": ("phd-os-build", "Rebuild the PhD OS app from the repo and install it"),
+    "build-os": ("phd-os-build", "Rebuild the Lumen OS app on the tablet, then install it"),
 }
 MAINT_LOG = Path.home() / "phd-maint.log"
 _maint = {"running": None, "started": None, "rc": None}
@@ -381,7 +383,8 @@ def start_maint(task: str) -> dict:
             log.write(f"\n== {now()} {task}\n")
             log.flush()
             try:
-                rc = subprocess.run([exe], stdout=log, stderr=subprocess.STDOUT, timeout=3600).returncode
+                rc = subprocess.run([exe] + (["now"] if task == "update" else []), stdout=log,
+                                    stderr=subprocess.STDOUT, timeout=3600).returncode
                 if task == "update":  # phd-sync writes its own log; copy its last run here
                     run = _tail(Path.home() / "phd-sync.log", 60).split("\n== ")[-1]
                     log.write(run.split("\n", 1)[-1] + "\n")
@@ -436,6 +439,29 @@ def doc_list() -> list[dict]:
                       if ln.startswith("#")), p.stem)
         out.append({"path": p.relative_to(REPO_ROOT).as_posix(), "title": first})
     return out
+
+
+def search_all(con, q: str) -> dict:
+    """Instant search for the home screen: papers, highlights, cards, deadlines, log, explanations."""
+    q = q.strip()
+    if len(q) < 2:
+        return {}
+    like = f"%{q}%"
+    one = lambda sql, n=6: [dict(r) for r in con.execute(sql + f" LIMIT {n}", (like,) * sql.count("?"))]  # noqa: E731
+    by_key = {p["path"][:-4].lower(): p["path"] for p in local_pdfs()}
+    papers = one("SELECT id, title, authors, year, folder, status FROM papers WHERE title LIKE ? OR authors LIKE ? OR notes LIKE ?", 8)
+    for p in papers:
+        p["pdf"] = pdf_for(p["folder"] or "", p["title"], p["year"] or "", by_key)
+    return {
+        "papers": papers,
+        "highlights": one("SELECT a.id, a.doc, a.page, a.text, a.note, p.title FROM annotations a LEFT JOIN papers p"
+                          " ON p.id=a.paper_id WHERE a.text LIKE ? OR a.note LIKE ?"),
+        "cards": one("SELECT id, deck, front, back FROM cards WHERE front LIKE ? OR back LIKE ?"),
+        "deadlines": one("SELECT id, title, due FROM deadlines WHERE done=0 AND (title LIKE ? OR note LIKE ?)"),
+        "log": one("SELECT id, day, text FROM log WHERE text LIKE ? ORDER BY day DESC", 4),
+        "explanations": one("SELECT id, topic, text FROM explanations WHERE topic LIKE ? OR text LIKE ?", 4),
+        "docs": search_docs(q, 4)[:4],
+    }
 
 
 def search_docs(q: str, limit: int = 40) -> list[dict]:
@@ -654,6 +680,18 @@ class Handler(BaseHTTPRequestHandler):
                 return self.ai_ask(self.read_json())
             except (ValueError, KeyError) as e:
                 return self.send_json({"error": str(e)}, HTTPStatus.BAD_REQUEST)
+        if u.path == "/api/power/state":
+            with _db_lock:
+                power.report(self.con, self.read_json())
+            return self.send_json({"ok": True})
+        if u.path == "/api/power/settings":
+            with _db_lock:
+                return self.send_json(power.save_settings(self.con, self.read_json()))
+        if u.path == "/api/papers/import":   # a PDF shared into Lumen (Android share sheet -> PDF_DIR/Inbox)
+            try:
+                return self.import_pdf(self.read_json())
+            except (ValueError, KeyError, OSError) as e:
+                return self.send_json({"error": str(e)}, HTTPStatus.BAD_REQUEST)
         if u.path == "/api/ai/reindex":
             reindex(self.con)
             return self.send_json({"started": True})
@@ -699,6 +737,31 @@ class Handler(BaseHTTPRequestHandler):
         for h in hits:
             h["in_library"] = h["title"].lower() in have
         return self.send_json({"query": query, "papers": hits})
+
+    def import_pdf(self, b):
+        rel = str(b["file"]).replace("\\", "/")
+        src = (PDF_DIR / rel).resolve()
+        if not str(src).startswith(str((PDF_DIR / "Inbox").resolve())) or src.suffix.lower() != ".pdf" or not src.is_file():
+            raise ValueError("Only PDFs shared into the Inbox folder can be imported")
+        title, year = src.stem.replace("_", " ").strip(), ""
+        if shutil.which("pdfinfo"):
+            info = subprocess.run(["pdfinfo", str(src)], capture_output=True, timeout=20).stdout.decode("utf-8", "replace")
+            m = re.search(r"^Title:\s*(.+)$", info, re.M)
+            if m and len(m.group(1).strip()) > 8:
+                title = m.group(1).strip()
+            m = re.search(r"^CreationDate:.*?((?:19|20)\d\d)", info, re.M)
+            year = m.group(1) if m else ""
+        title = str(b.get("title") or title)[:300]
+        dest = PDF_DIR / "Inbox" / f"{year or 'nd'}_{safe_name(title)}.pdf"
+        if dest != src:
+            src.replace(dest)
+        with _db_lock:
+            self.con.execute("INSERT OR IGNORE INTO papers(title, year, folder, status, updated) VALUES (?,?,?,?,?)",
+                             (title, year, "Inbox", "to-read", now()))
+            self.con.commit()
+            pid = self.con.execute("SELECT id FROM papers WHERE title=?", (title,)).fetchone()[0]
+        reindex(self.con)
+        return self.send_json({"id": pid, "title": title, "pdf": dest.relative_to(PDF_DIR).as_posix()})
 
     def ai_ask(self, b):
         mode = b.get("mode", "ask")
@@ -916,6 +979,12 @@ class Handler(BaseHTTPRequestHandler):
                 r = self.con.execute("SELECT * FROM reading_pos WHERE doc=?", (q["doc"],)).fetchone()
                 return self.send_json(dict(r) if r else {})
             return self.send_json(self.rows("SELECT * FROM reading_pos ORDER BY updated DESC LIMIT 20"))
+        if path == "/api/search":
+            return self.send_json(search_all(self.con, q.get("q", "")))
+        if path == "/api/power":
+            return self.send_json(power.summary(self.con))
+        if path == "/api/notify":
+            return self.send_json(power.notify_items(self.con, learn.stats(self.con)["due"]))
         if path == "/api/ai/status":
             return self.send_json(assistant.status(assistant.connect_index(INDEX_PATH)))
         if path == "/api/system":
@@ -1091,6 +1160,9 @@ def main():
     Handler.con = con
     threading.Thread(target=backup_loop, args=(con,), daemon=True).start()
     reindex(con)
+    pcon = connect()
+    pcon.executescript(power.SCHEMA)
+    threading.Thread(target=power.loop, args=(lambda: pcon, assistant.stop_model), daemon=True).start()
     host = os.environ.get("PHD_HOST", "0.0.0.0")
     port = int(os.environ.get("PHD_PORT", 8765))
     srv = ThreadingHTTPServer((host, port), Handler)

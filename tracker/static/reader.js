@@ -51,7 +51,7 @@ async function init() {
   if (document.referrer && new URL(document.referrer).origin === location.origin) {
     $("#back").addEventListener("click", (e) => { e.preventDefault(); history.back(); });
   }
-  if (localStorage.getItem("reader.dark") === "1") document.body.classList.add("dark-pages");
+  setPageTone(localStorage.getItem("reader.tone") || (localStorage.getItem("reader.dark") === "1" ? "dark" : "white"));
   const name = DOC.split("/").pop().replace(/\.pdf$/i, "").replace(/^\d{4}_/, "").replace(/_/g, " ");
   $("#doc-title").textContent = name;
   document.title = name;
@@ -284,9 +284,49 @@ viewer.addEventListener("keydown", (e) => {
   if (e.key === "0") fitWidth();
 });
 
+// page tone: white -> paper (warm, easier by day) -> dark (night)
+function setPageTone(t) {
+  document.body.classList.toggle("dark-pages", t === "dark");
+  document.body.classList.toggle("paper-pages", t === "paper");
+  localStorage.setItem("reader.tone", t);
+}
 $("#theme").onclick = () => {
-  const on = document.body.classList.toggle("dark-pages");
-  localStorage.setItem("reader.dark", on ? "1" : "0");
+  const order = ["white", "paper", "dark"];
+  const cur = localStorage.getItem("reader.tone") || "white";
+  setPageTone(order[(order.indexOf(cur) + 1) % 3]);
+};
+
+// ---------- Listen: the Lumen app reads pages aloud (Android text-to-speech, offline) ----------
+const OS = window.LumenOS || null;
+let listening = false;
+if (OS) $("#listen").hidden = false;
+async function pageText(n) {
+  const page = await pdf.getPage(n);
+  const tc = await page.getTextContent();
+  return tc.items.map((i) => i.str + (i.hasEOL ? "\n" : "")).join(" ")
+    .replace(/-\n(\w)/g, "$1").replace(/\s+/g, " ").replace(/\[\d+(?:[,–-]\s*\d+)*\]/g, "").trim();
+}
+async function listenFrom(n) {
+  if (!listening || n > pdf.numPages) { stopListening(); return; }
+  goTo(n);
+  const text = await pageText(n);
+  $("#listen").dataset.page = n;
+  OS.speak(text || "This page has no text.", parseFloat(localStorage.getItem("reader.rate") || "1.0"));
+}
+function stopListening() {
+  listening = false;
+  OS?.stopSpeaking();
+  $("#listen").textContent = "▶";
+  $("#listen").classList.remove("on");
+}
+window.onLumenSpeechDone = () => { if (listening) listenFrom(+$("#listen").dataset.page + 1); };
+$("#listen").onclick = () => {
+  if (listening) return stopListening();
+  listening = true;
+  $("#listen").textContent = "■";
+  $("#listen").classList.add("on");
+  toast("Reading aloud from this page. Tap ■ to stop.");
+  listenFrom(currentPage());
 };
 
 // ---------- selection → highlight ----------

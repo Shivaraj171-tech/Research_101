@@ -23,6 +23,9 @@ import android.webkit.WebViewClient;
 import android.widget.Button;
 import android.widget.FrameLayout;
 import android.widget.Toast;
+import android.content.BroadcastReceiver;
+import android.content.Context;
+import android.content.IntentFilter;
 import java.io.File;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -66,6 +69,9 @@ public class MainActivity extends Activity {
             fileCb = null;
         }
     }
+    LumenBridge bridge;
+    String pending;            // URL (from a share/notification) to open once the server answers
+    static boolean screenRx;   // screen on/off receiver registered once per process
     final Handler handler = new Handler();
     boolean failed = false;
     int retries = 0;
@@ -91,6 +97,8 @@ public class MainActivity extends Activity {
         String ver = "?";
         try { ver = getPackageManager().getPackageInfo(getPackageName(), 0).versionName; } catch (Exception ignored) { }
         s.setUserAgentString(s.getUserAgentString() + " PhDOS/" + ver);
+        bridge = new LumenBridge(this);
+        web.addJavascriptInterface(bridge, "LumenOS");
         web.setWebViewClient(new Client());
         web.setWebChromeClient(new WebChromeClient() {
             // lets the platform's "+ PDF" button pick a file from the tablet
@@ -118,6 +126,10 @@ public class MainActivity extends Activity {
         lp.setMargins(0, (int) (6 * getResources().getDisplayMetrics().density), (int) (8 * getResources().getDisplayMetrics().density), 0);
         root.addView(apps, lp);
         setContentView(root);
+        NotifyReceiver.ensureChannel(this);
+        NotifyReceiver.arm(this);
+        registerScreenReporter();
+        takeOpenUrl(getIntent());
         openPlatform();
     }
 
@@ -142,7 +154,9 @@ public class MainActivity extends Activity {
             failed = true;
             openPlatform();
         }
+        @Override public void onPageStarted(WebView v, String url, android.graphics.Bitmap f) { bridge.url = url; }
         @Override public void onPageFinished(WebView v, String url) {
+            bridge.url = url;
             if (url != null && url.startsWith(HOME)) { failed = false; retries = 0; }
         }
     }
@@ -166,6 +180,7 @@ public class MainActivity extends Activity {
             runOnUiThread(() -> {
                 if (ok) {
                     retries = 0;
+                    if (pending != null) { String u = pending; pending = null; failed = false; web.loadUrl(u); return; }
                     if (failed || web.getUrl() == null || !web.getUrl().startsWith(HOME)) { failed = false; web.loadUrl(HOME); }
                     return;
                 }
@@ -177,7 +192,7 @@ public class MainActivity extends Activity {
                     : "<p>Starting the study platform\u2026</p>";
                 web.loadDataWithBaseURL(null, "<html><body style='background:#14161a;color:#e8e9ec;font-family:sans-serif;"
                     + "display:flex;align-items:center;justify-content:center;height:90vh;text-align:center'><div>"
-                    + "<h1 style='font-weight:600'>Lumen</h1>" + extra + "</div></body></html>", "text/html", "utf-8", null);
+                    + "<h1 style='font-weight:600'>Lumen OS</h1>" + extra + "</div></body></html>", "text/html", "utf-8", null);
                 handler.postDelayed(this::openPlatform, 3000);
             });
         }).start();
@@ -212,6 +227,7 @@ public class MainActivity extends Activity {
         Intent i = new Intent("com.termux.RUN_COMMAND")
             .setClassName("com.termux", "com.termux.app.RunCommandService")
             .putExtra("com.termux.RUN_COMMAND_PATH", BIN + cmd)
+            .putExtra("com.termux.RUN_COMMAND_ARGUMENTS", cmd.equals("phd-sync") ? new String[]{"now"} : new String[0])
             .putExtra("com.termux.RUN_COMMAND_BACKGROUND", true)
             .putExtra("com.termux.RUN_COMMAND_SESSION_ACTION", "0");
         try {
@@ -238,10 +254,9 @@ public class MainActivity extends Activity {
         final List<Intent> intents = new ArrayList<>();
         if (all) {
             Intent q = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER);
-            List<ResolveInfo> ris = pm.queryIntentActivities(q, 0);
-            Collections.sort(ris, (a, c) -> a.loadLabel(pm).toString().compareToIgnoreCase(c.loadLabel(pm).toString()));
-            for (ResolveInfo ri : ris) {
-                if (ri.activityInfo.packageName.equals(getPackageName())) continue;
+            java.util.Set<String> hid = LumenBridge.hiddenNow(this);   // distracting apps vanish during a focus session
+            for (ResolveInfo ri : LumenBridge.launchables(this)) {
+                if (hid.contains(ri.activityInfo.packageName)) continue;
                 labels.add(ri.loadLabel(pm).toString());
                 intents.add(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
                     .setClassName(ri.activityInfo.packageName, ri.activityInfo.name));
@@ -274,7 +289,32 @@ public class MainActivity extends Activity {
 
     @Override protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
+        setIntent(intent);
+        if (takeOpenUrl(intent)) { openPlatform(); return; }
         // Home button while already home: go back to the Today tab.
         if (Intent.ACTION_MAIN.equals(intent.getAction()) && hasWindowFocus()) web.loadUrl(HOME + "#today");
+    }
+
+    /** Read the "open_url" extra (from Share to Lumen / notifications); only local platform URLs are accepted. */
+    boolean takeOpenUrl(Intent i) {
+        String u = i == null ? null : i.getStringExtra("open_url");
+        if (u == null || !u.startsWith("http://localhost:8765")) return false;
+        i.removeExtra("open_url");
+        pending = u;
+        return true;
+    }
+
+    /** Tell the platform when the screen turns off/on (battery saver). Stays registered for the app's life. */
+    void registerScreenReporter() {
+        if (screenRx) return;
+        screenRx = true;
+        IntentFilter f = new IntentFilter(Intent.ACTION_SCREEN_OFF);
+        f.addAction(Intent.ACTION_SCREEN_ON);
+        getApplicationContext().registerReceiver(new BroadcastReceiver() {
+            @Override public void onReceive(Context c, Intent in) {
+                final boolean on = Intent.ACTION_SCREEN_ON.equals(in.getAction());
+                new Thread(() -> LumenBridge.postState(getApplicationContext(), on)).start();
+            }
+        }, f);
     }
 }

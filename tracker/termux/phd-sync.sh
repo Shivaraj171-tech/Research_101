@@ -4,6 +4,12 @@
 #  1. Commit anything you changed on the tablet (notes, docs, code) and push it.
 #  2. Pull what changed on GitHub (your branch, then main) and restart the tracker if its code changed.
 #  3. Optional: copy the Google Drive folder "PhD" to PhD-drive/ on the tablet (needs `rclone config`, remote "gdrive").
+# Battery saver (flags written by the platform): no automatic sync at night; hourly on battery.
+# "$1" = now (from the Update button) always runs.
+if [ "$1" != now ]; then
+  [ -f "$HOME/.lumen/night" ] && exit 0
+  [ -f "$HOME/.lumen/sync-hourly" ] && [ "$(date +%M)" -ge 30 ] && exit 0
+fi
 REPO="$HOME/Research_101"
 BRANCH="tracker-v2"
 exec >>"$HOME/phd-sync.log" 2>&1

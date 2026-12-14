@@ -25,8 +25,21 @@
 <main>
 <!-- ============================================================ TODAY -->
 <section class="view" id="view-today">
+  <div class="home-top">
+    <div class="brand"><span class="logo" aria-hidden="true"></span>Lumen<small>OS</small></div>
+    <span class="pill" id="home-date"></span>
+  </div>
   <div class="greet" id="greet"></div>
-  <div class="stats" id="stats"></div>
+  <div class="qs-wrap">
+    <input id="qs" type="search" placeholder="Search papers, highlights, cards, notes, apps" autocomplete="off" aria-label="Search everything">
+    <div id="qs-results" class="qs-results" hidden></div>
+  </div>
+  <div class="hero" id="hero"></div>
+  <div class="tiles" id="tiles"></div>
+  <details class="card week-card" id="week-card">
+    <summary><b>This week</b><span class="muted" id="week-sum"></span></summary>
+    <div class="stats" id="stats"></div>
+  </details>
 
   <figure class="card chart-card" id="chart-card">
     <div class="section-head"><h2>Study time, last 14 days</h2><span class="muted" id="chart-total"></span></div>
@@ -227,6 +240,18 @@
 
 <!-- ============================================================ SYSTEM -->
 <section class="view" id="view-system" hidden>
+  <div class="card power" id="sys-power">
+    <div class="section-head"><h2>Battery</h2><span class="muted" id="pw-state"></span></div>
+    <div class="batt">
+      <div class="ring" id="pw-ring"><div id="pw-pct">–</div></div>
+      <dl class="kv" id="pw-info"><dt>Loading…</dt></dl>
+    </div>
+    <div class="toggles" id="pw-toggles"></div>
+    <div class="row theme-row"><span class="muted">Look</span>
+      <button class="small ghost" data-theme-set="auto">Auto (light by day)</button>
+      <button class="small ghost" data-theme-set="light">Light</button>
+      <button class="small ghost" data-theme-set="dark">Dark</button></div>
+  </div>
   <div class="grid2">
     <div class="card">
       <h2>This tablet</h2>

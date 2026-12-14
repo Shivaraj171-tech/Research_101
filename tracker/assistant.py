@@ -221,6 +221,13 @@ def ensure_model() -> None:
         raise RuntimeError("The model took too long to start")
 
 
+def stop_model() -> None:
+    p = state["proc"]
+    if p and p.poll() is None:
+        p.terminate()
+        state["proc"] = None
+
+
 def _idle_stopper() -> None:
     while True:
         time.sleep(60)
