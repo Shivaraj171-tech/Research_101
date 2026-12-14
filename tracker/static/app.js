@@ -112,6 +112,7 @@ async function loadToday() {
       <button class="ghost" id="hero-focus">Start ${focus.mins} min focus</button></div>`
     : `<div class="k">Your next step</div><b>Add a paper to start</b><div class="row"><a class="btn" href="#library/add">Add a paper</a></div>`;
   buildPlan(d, heroDoc).catch(() => {});
+  loadAlerts().catch(() => {});
   $("#hero-focus")?.addEventListener("click", () => { $("#focus").scrollIntoView({ behavior: "smooth" }); $("#focus-go").click(); });
   $("#tiles").innerHTML = [
     ["ask", "✦", "Ask your papers", `${total} papers, offline`, "c-ask"],
@@ -1718,3 +1719,39 @@ $("#mt-deck").onclick = async () => {
   add("Questions for you", qs.length ? li(qs, esc) : `<p class="muted">Add your questions to the next meeting's agenda and they appear here.</p>`);
   openDeckSlides({ key: "meeting:" + (nextM?.day || today), title: "Supervisor meeting", slides });
 };
+
+// New-paper alerts (Semantic Scholar, weekly)
+let alertsAll = false;
+async function loadAlerts() {
+  const a = await api("/api/alerts");
+  const box = $("#alerts");
+  if (!a.papers.length) { box.hidden = true; return; }
+  box.hidden = false;
+  const list = alertsAll ? a.papers : a.papers.slice(0, 4);
+  box.innerHTML = `<div class="section-head"><h2>New papers like yours</h2>
+      <span class="muted">${a.papers.length} this week · Semantic Scholar</span></div>
+    ${list.map((p, i) => `<div class="alert-paper" style="--k:${i}">
+      <div><b>${esc(p.title)}</b>
+        <span class="muted">${esc(p.authors)} · ${p.year || ""}${p.venue ? " · " + esc(p.venue) : ""} · like your ${esc(topicName(p.folder))} papers</span>
+        ${p.abstract ? `<details><summary>Abstract</summary><p>${esc(p.abstract)}</p></details>` : ""}</div>
+      <div class="row"><button class="small" data-aadd="${esc(p.s2_id)}">Add</button>
+        <button class="small ghost" data-askip="${esc(p.s2_id)}">Not for me</button></div></div>`).join("")}
+    ${a.papers.length > 4 && !alertsAll ? `<button class="small ghost" id="alerts-more">Show all ${a.papers.length}</button>` : ""}`;
+  box.onclick = async (e) => {
+    if (e.target.id === "alerts-more") { alertsAll = true; return loadAlerts(); }
+    const add = e.target.closest("[data-aadd]"), skip = e.target.closest("[data-askip]");
+    const id = (add || skip)?.dataset.aadd || (add || skip)?.dataset.askip;
+    if (!id) return;
+    const p = a.papers.find((x) => x.s2_id === id), row = (add || skip).closest(".alert-paper");
+    if (add) {
+      add.disabled = true; add.textContent = "Adding…";
+      try {
+        const r = await api("/api/papers/add", { ref: p.ref || p.title, folder: p.folder });
+        toast(r.existed ? "Already in your library" : `Added to ${topicName(p.folder)}${r.pdf ? " with PDF" : ""}`);
+      } catch (er) { add.disabled = false; add.textContent = "Add"; return toast(er.message); }
+    }
+    await api("/api/alerts/mark", { id, state: add ? "added" : "dismissed" });
+    row.classList.add("leaving");
+    setTimeout(() => loadAlerts().catch(() => {}), 260);
+  };
+}

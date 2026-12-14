@@ -53,6 +53,7 @@ import transfer
 import anki
 import sketches
 import auth
+import alerts
 import citations
 import decks
 import present
@@ -872,6 +873,9 @@ class Handler(BaseHTTPRequestHandler):
                 return self.import_pdf({"file": f"Inbox/{src.name}"})
             except (ValueError, KeyError, OSError) as e:
                 return self.send_json({"error": str(e)}, HTTPStatus.BAD_REQUEST)
+        if u.path == "/api/alerts/refresh":    # background job: Semantic Scholar over the internet
+            alerts.start(connect)
+            return self.send_json({"ok": True})
         if u.path == "/api/citemap/refresh":   # background job: OpenAlex over the internet
             citations.start(connect, bool(self.read_json().get("force")))
             return self.send_json({"ok": True})
@@ -1157,6 +1161,8 @@ class Handler(BaseHTTPRequestHandler):
             return self.send_json({"meetings": research.meetings(self.con)})
         if path == "/api/week":
             return self.send_json(research.week(self.con, int(q.get("offset", 0) or 0)))
+        if path == "/api/alerts":
+            return self.send_json(alerts.listing(self.con))
         if path == "/api/citemap":
             return self.send_json(citations.graph(self.con))
         if path == "/api/courses":
@@ -1275,6 +1281,12 @@ class Handler(BaseHTTPRequestHandler):
 
     def route_post(self, path, b):
         c = self.con
+        if path == "/api/alerts/mark":
+            if b.get("state") not in ("added", "dismissed"):
+                raise ValueError("state must be added or dismissed")
+            alerts.mark(c, str(b["id"]), b["state"])
+            c.commit()
+            return self.send_json({"ok": True})
         if path == "/api/log":
             text = str(b["text"]).strip()
             if not text:
@@ -1481,6 +1493,7 @@ def main():
     pcon = connect()
     pcon.executescript(power.SCHEMA)
     threading.Thread(target=power.loop, args=(lambda: pcon, assistant.stop_model), daemon=True).start()
+    alerts.weekly(connect)
     host = os.environ.get("PHD_HOST", "0.0.0.0")
     port = int(os.environ.get("PHD_PORT", 8765))
     srv = ThreadingHTTPServer((host, port), Handler)
