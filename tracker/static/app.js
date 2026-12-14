@@ -2013,6 +2013,8 @@ async function openPower() {
          <button id="pw-wake" class="pw-big">Wake Lumen up</button>`
       : `<p>Rest mode stops everything Lumen runs in the background: the GitHub sync every 30 minutes, the AI model, the reference-book server, and the lock that keeps the processor awake. The screens still open instantly. Tap again to wake it.</p>
          <button id="pw-rest" class="pw-big">Rest now</button>`}
+    <h3>Look</h3>
+    <div class="pw-look">${["auto", "light", "dark"].map((t) => `<button class="${(localStorage.getItem("theme") || "auto") === t ? "" : "ghost"}" data-look="${t}">${{ auto: "Auto (night look after 18:30)", light: "Light", dark: "Night" }[t]}</button>`).join("")}</div>
     <p class="muted small-note">${p.drain_off != null ? `Measured standby drain: ${p.drain_off}%/h (about ${p.standby_hours} h). ` : ""}To switch the tablet off completely, hold its power button.</p>
     <div class="row"><button class="ghost" id="pw-close">Close</button></div>`;
   const dlg = $("#pw-sheet");
@@ -2024,6 +2026,7 @@ async function openPower() {
     await powerState();
     toast(on ? "Resting: background work stopped" : "Awake: everything is running again");
   };
+  document.querySelectorAll("#pw-body [data-look]").forEach((b) => b.onclick = () => { localStorage.setItem("theme", b.dataset.look); applyTheme(); openPower(); });
   $("#pw-rest") && ($("#pw-rest").onclick = () => set(true));
   $("#pw-wake") && ($("#pw-wake").onclick = () => set(false));
 }

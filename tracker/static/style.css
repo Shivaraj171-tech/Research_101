@@ -1089,3 +1089,8 @@ body.reader { padding-left: 0 !important; }
 }
 dialog.pw { max-width: 520px; width: calc(100% - 32px); }
 .pw-big { width: 100%; min-height: 56px; font-size: 17px; margin: 6px 0 4px; }
+
+dialog.pw:not([open]) { display: none !important; }
+@media (min-width: 600px) { .rail-theme { display: none !important; } }
+.pw-look { display: flex; gap: 8px; margin: 10px 0 4px; }
+.pw-look button { flex: 1; }
