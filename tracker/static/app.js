@@ -136,7 +136,7 @@ async function loadToday() {
       <div class="bar"><i style="width:${pct}%"></i></div></a>`;
   }).join("");
   $("#continue").innerHTML = cont ? `<h2>Continue reading</h2><div class="continue-row">${cont}</div>` : "";
-  $("#plan").innerHTML = `
+  $("#plan-old").innerHTML = `
     <ol class="plan-list">
       <li><a href="#learn">Review ${L.due + L.new ? `<b>${L.due + L.new}</b> cards` : "cards"}</a>
         <span class="muted">${L.due} due, ${L.new} new · ${L.reviewed_today} done today</span></li>
@@ -146,7 +146,7 @@ async function loadToday() {
       <li>Explain one idea in your own words <a href="#learn" data-sub="explain" class="small-link">Explain it</a></li>
       <li>Write what you did in the log below</li>
     </ol>`;
-  $$("#plan a[data-sub]").forEach((a) => a.addEventListener("click", () => { pendingSub = a.dataset.sub; }));
+  $$("#plan-old a[data-sub]").forEach((a) => a.addEventListener("click", () => { pendingSub = a.dataset.sub; }));
 
   renderChart(d.daily || []);
   renderMilestones(d.github);
@@ -962,13 +962,15 @@ async function buildPlan(d, heroDoc) {
   const recall = (d.continue || [])[1] || (d.continue || [])[0];
   const items = [
     n && { id: "cards", min: Math.min(15, Math.max(5, Math.ceil(n / 4))), t: "Review flashcards", s: `${n} cards due or new`, go: () => (location.hash = "#learn") },
-    lesson && { id: "lesson:" + lesson.path, min: 10, t: "One lesson, as slides", s: `${lesson.title}`, go: () => { pendingLesson = lesson.path; location.hash = "#learn/courses"; } },
+    lesson && { id: "lesson:" + lesson.path, min: 10, t: "One lesson, as slides", s: `${lesson.title}`, go: () => { pendingLesson = lesson.path; pendingSub = "courses"; location.hash = "#learn"; } },
     heroDoc && { id: "read:" + heroDoc.doc, min: 15, t: heroDoc.verb, s: heroDoc.title, go: () => (location.href = readerUrl(heroDoc.doc, heroDoc.id)) },
     recall && { id: "recall:" + recall.doc, min: 5, t: "Recall without looking", s: `Write 3 lines on what you remember of ${recall.title || "your last paper"}, then check`, go: () => { location.hash = "#research/notebook"; } },
   ].filter(Boolean);
   if (!items.length) return;
+  const rd = items.find((x) => x.id.startsWith("read:"));
+  if (rd) rd.min = Math.max(15, 45 - items.filter((x) => x !== rd).reduce((a, x) => a + x.min, 0));
   const total = items.reduce((a, x) => a + x.min, 0), left = items.filter((x) => !done.has(x.id));
-  const box = $("#plan");
+  const box = $("#dayplan");
   box.hidden = false;
   box.innerHTML = `<div class="section-head"><h2>Today's plan</h2><span class="muted">${left.length ? `${left.reduce((a, x) => a + x.min, 0)} of ${total} min left` : "All done, well done"}</span></div>
     <ol class="plan-list">${items.map((x, i) => `<li class="${done.has(x.id) ? "done" : ""}" style="--i:${i}">
