@@ -790,7 +790,9 @@ async function loadLaptops() {
        <div class="row">${p.valid ? `<button data-lk-ok="${esc(p.name)}">Allow</button>` : ""}<button class="ghost" data-lk-no="${esc(p.name)}">${p.valid ? "Don't allow" : "Dismiss"}</button></div></div>`).join("")}
     ${r.laptops.map((l) => `<div class="row lk-row"><span>💻 ${esc(l.replace(/^lumen-laptop-/, ""))}</span><button class="ghost small" data-lk-off="${esc(l)}">Stop access</button></div>`).join("")}
     ${!r.pending.length && !r.laptops.length ? `<p class="muted">Keep a full copy of Lumen on your Linux laptop: see <b>tracker/laptop/README.md</b> in the repo. Setup asks for one tap here.</p>` : ""}`;
-  document.querySelectorAll("#lk-body [data-lk-ok]").forEach((b) => b.onclick = async () => { const x = await api("/api/laptops/approve", { name: b.dataset.lkOk }); toast(`Allowed ${x.label}`); loadLaptops(); });
+  document.querySelectorAll("#lk-body [data-lk-ok]").forEach((b) => b.onclick = async () => {
+    if (!confirm("Allow this laptop to copy your Lumen data over Wi-Fi or USB?")) return;
+    const x = await api("/api/laptops/approve", { name: b.dataset.lkOk }); toast(`Allowed ${x.label}`); loadLaptops(); });
   document.querySelectorAll("#lk-body [data-lk-no]").forEach((b) => b.onclick = async () => { await api("/api/laptops/reject", { name: b.dataset.lkNo }); loadLaptops(); });
   document.querySelectorAll("#lk-body [data-lk-off]").forEach((b) => b.onclick = async () => {
     if (!confirm("Stop this laptop's access? Its copy stays on the laptop but stops updating.")) return;
