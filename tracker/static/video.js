@@ -21,10 +21,10 @@
   }
   function words(text, cls = "vs-say") {   // word-by-word reveal; numbers are highlighted
     let k = 0;
-    const html = esc(text).split(/(\s+)/).map((t) => {
+    const html = String(text || "").split(/(\s+)/).map((t) => {
       if (/^\s+$/.test(t) || !t) return t;
       const num = /\d/.test(t) ? " num" : "";
-      return `<span class="w${num}" style="--w:${k++}">${t}</span>`;
+      return `<span class="w${num}" style="--w:${k++}">${esc(t)}</span>`;
     }).join("");
     return `<p class="${cls}">${html}</p>`;
   }
@@ -127,7 +127,7 @@
   function ui() {
     if ($("#video")) return;
     document.body.insertAdjacentHTML("beforeend", `<div id="video" class="video" hidden role="dialog" aria-label="Paper video">
-      <header class="vid-head"><b id="vid-title"></b><nav id="vid-chips"></nav>
+      <header class="vid-head"><b id="vid-title"></b><div id="vid-chips" class="vid-chips"></div>
         <button class="small ghost" id="vid-present" title="Show on a TV, projector or laptop">Present</button>
         <button class="small ghost" id="vid-close">Close</button></header>
       <div class="vid-stage" id="vid-stage"><div id="vid-scene" class="vid-scene"></div></div>
