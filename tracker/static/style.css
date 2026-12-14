@@ -1024,7 +1024,7 @@ html[data-theme] .dash .hero { background: var(--card); border-color: var(--line
 /* buttons: flat, readable on both looks */
 html[data-theme="light"] { --on-accent: #ffffff; }
 html[data-theme="dark"] { --on-accent: #0d1420; }
-button:not(.ghost):not(.plan-go):not(.plan-tick):not(.dm):not(.rail-theme):not(.chip):not(.tile):not(.subtabs > button):not(.icon-btn):not(.sw), a.btn:not(.ghost), .fab {
+button:not(.ghost):not(.plan-go):not(.plan-tick):not(.dm):not(.rail-theme):not(.chip):not(.tile):not(.subtabs > button):not(.icon-btn):not(.sw):not(.rail-power), a.btn:not(.ghost), .fab {
   background: var(--accent); color: var(--on-accent); }
 .plan-list li.done .plan-tick, .cal-cell.today .dn, .rail-logo { color: var(--on-accent); }
 .plan-tick { background: transparent; }
@@ -1094,3 +1094,5 @@ dialog.pw:not([open]) { display: none !important; }
 @media (min-width: 600px) { .rail-theme { display: none !important; } }
 .pw-look { display: flex; gap: 8px; margin: 10px 0 4px; }
 .pw-look button { flex: 1; }
+dialog.pw { padding: 22px 26px; }
+dialog.pw h3 { margin: 18px 0 0; }
