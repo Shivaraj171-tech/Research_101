@@ -112,6 +112,7 @@
     <button data-lsub="papers" class="on">Papers</button>
     <button data-lsub="add">Add &amp; discover</button>
     <button data-lsub="highlights">My highlights</button>
+    <button data-lsub="medicine">Medicine</button>
   </div>
   <div class="lsub" id="lsub-papers">
   <div class="row filters">
@@ -153,6 +154,21 @@
       <p class="muted" id="disc-info">Loading…</p>
       <div id="disc-list"></div>
     </div>
+  </div>
+
+  <div class="lsub" id="lsub-medicine" hidden>
+    <div class="card">
+      <div class="section-head"><h2>Medical reference</h2><span class="muted" id="med-state"></span></div>
+      <form id="med-form" class="row">
+        <input name="q" type="search" placeholder="Search anatomy, radiology, trauma, procedures… (works offline)" class="grow">
+        <button type="submit">Search</button>
+        <button type="button" class="ghost" id="med-ask">✦ Ask</button>
+      </form>
+      <div class="row" id="med-book"></div>
+      <p class="small-note">Wikipedia Medicine and the OpenStax textbook, on this tablet. Educational reference, not for patient care.</p>
+    </div>
+    <div id="med-results"></div>
+    <div id="med-topics"></div>
   </div>
 
   <div class="lsub" id="lsub-highlights" hidden>

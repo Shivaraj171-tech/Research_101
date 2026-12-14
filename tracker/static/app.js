@@ -336,6 +336,7 @@ async function routeLibrary() {
   routeArgs = {};
   if (a.sub === "discover" || a.sub === "add") showLibSub("add");
   if (a.sub === "highlights") showLibSub("highlights");
+  if (a.sub === "medicine") showLibSub("medicine");
   if (a.ref) {
     $("#add-form").ref.value = a.ref;
     $("#add-form").requestSubmit();
@@ -352,6 +353,47 @@ async function routeLibrary() {
   if (a.sub) history.replaceState(null, "", "#library");
 }
 
+// --- Medicine: offline Wikipedia Medicine (kiwix) + the anatomy textbook
+let medReady = false;
+api("/api/med/status").then((m) => { medReady = m.ready; }).catch(() => {});
+const MED_TOPICS = [
+  ["Anatomy", ["Human body", "Skeletal system", "Muscular system", "Heart", "Lung", "Abdomen", "Pelvis", "Blood vessel", "Peritoneum"]],
+  ["Radiology", ["Medical ultrasound", "Focused assessment with sonography for trauma", "Computed tomography", "Radiography", "Magnetic resonance imaging", "Doppler ultrasonography"]],
+  ["Trauma & emergency", ["Hemorrhage", "Hypovolemic shock", "Advanced trauma life support", "Massive transfusion", "Hemothorax", "Pneumothorax", "Cardiac tamponade"]],
+  ["Vascular access", ["Central venous catheter", "Internal jugular vein", "Femoral vein", "Seldinger technique", "Peripheral venous catheter"]],
+];
+async function loadMedicine() {
+  const m = await api("/api/med/status");
+  medReady = m.ready;
+  const book = (lib?.papers || []).find((p) => /OpenStax Anatomy/i.test(p.title));
+  $("#med-state").innerHTML = m.ready
+    ? `Offline: ${m.files.map((f) => `${esc(f.name.replace(/_/g, " "))} (${f.gb} GB)`).join(", ")}`
+    : m.downloading.length ? `Downloading the medical library: ${m.downloading[0].gb} GB so far…` : "The offline medical library isn't installed yet.";
+  $("#med-book").innerHTML = book && book.pdf
+    ? `<a class="btn small" href="${readerUrl(book.pdf, book.id)}">Open the anatomy textbook</a><span class="muted">OpenStax Anatomy &amp; Physiology 2e, 1,347 pages</span>` : "";
+  $("#med-topics").innerHTML = MED_TOPICS.map(([h, ts]) => `<div class="med-group"><h3>${h}</h3><div class="chips">${
+    ts.map((t) => `<button class="chip" data-medq="${esc(t)}">${esc(t)}</button>`).join("")}</div></div>`).join("");
+}
+async function medSearch(q) {
+  const box = $("#med-results");
+  if (!q.trim()) { box.innerHTML = ""; return; }
+  box.innerHTML = `<p class="muted">Searching…</p>`;
+  const r = await api(`/api/med/search?q=${encodeURIComponent(q)}`);
+  box.innerHTML = r.results.map((x) => `<a class="card med-hit" href="${esc(x.url)}"><b>${esc(x.title)}</b><span class="muted">${esc(x.snippet.slice(0, 220))}</span></a>`).join("")
+    || `<p class="muted">Nothing found${medReady ? "" : " (the medical library isn't installed yet)"}.</p>`;
+}
+$("#med-form").onsubmit = (e) => { e.preventDefault(); medSearch(e.target.q.value); };
+$("#med-ask").onclick = () => {
+  const q = $("#med-form").q.value.trim();
+  if (!q) return toast("Type a question first");
+  $("#ask-fab").click();
+  askQ(q, "med");
+};
+$("#med-topics").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-medq]");
+  if (b) { $("#med-form").q.value = b.dataset.medq; medSearch(b.dataset.medq); }
+});
+
 // --- library sub-tabs: papers / add & discover / highlights
 let libSub = "papers";
 function showLibSub(sub) {
@@ -360,6 +402,7 @@ function showLibSub(sub) {
   $$("#view-library .lsub").forEach((d) => (d.hidden = d.id !== `lsub-${sub}`));
   if (sub === "add") loadDiscover().catch((e) => { $("#disc-info").textContent = e.message; });
   if (sub === "highlights") loadHighlights().catch((e) => toast(e.message));
+  if (sub === "medicine") loadMedicine().catch((e) => toast(e.message));
 }
 $("#lib-tabs").onclick = (e) => { const b = e.target.closest("button"); if (b) showLibSub(b.dataset.lsub); };
 
@@ -725,6 +768,7 @@ async function askStream(body, onSources, onText) {
 function sourceLink(s, i) {
   const label = `[${i + 1}] ${esc(s.title || s.doc)}${s.page ? `, p. ${s.page}` : ""}`;
   if (s.doc.startsWith("repo:")) return `<a href="#" class="src" data-doc="${esc(s.doc.slice(5))}" title="${esc(s.text)}">${label}</a>`;
+  if (s.kind === "medicine") return `<a class="src med" href="${esc(s.doc)}" title="${esc(s.text)}">${label}</a>`;
   if (s.kind === "arxiv") return `<a class="src web" href="${esc(s.doc)}" target="_blank" rel="noopener" title="${esc(s.text)}">${label}</a>`;
   if (s.doc.endsWith(".pdf")) return `<a class="src" href="${readerUrl(s.doc)}#p${s.page}" title="${esc(s.text)}">${label}</a>`;
   return `<span class="src" title="${esc(s.text)}">${label}</span>`;
@@ -746,6 +790,8 @@ $("#ask-thread").addEventListener("click", (e) => {
   if (q) { e.preventDefault(); $("#ask-form").q.value = q.dataset.q; $("#ask-form").requestSubmit(); }
   const w = e.target.closest("[data-web]");
   if (w) { w.closest(".acts").remove(); askQ(w.dataset.web, "web"); return; }
+  const mq = e.target.closest("[data-med]");
+  if (mq) { mq.closest(".acts").remove(); askQ(mq.dataset.med, "med"); return; }
   const d = e.target.closest("a.src[data-doc]");
   if (d) { e.preventDefault(); askDlg.close(); openDoc(d.dataset.doc); }
 });
@@ -758,8 +804,9 @@ async function askQ(q, mode = "ask") {
   f.querySelector("button").disabled = true;
   $(".ask-hint")?.remove();
   const th = $("#ask-thread");
-  th.insertAdjacentHTML("beforeend", `<div class="msg me">${esc(q)}${mode === "web" ? ` <span class="muted">(arXiv)</span>` : ""}</div>
-    <div class="msg bot"><div class="ans"><span class="typing">${mode === "web" ? "Searching arXiv…" : "Searching your papers…"}</span></div><div class="srcs"></div></div>`);
+  const where = { web: ["(arXiv)", "Searching arXiv…"], med: ["(medical reference)", "Searching the medical library…"] }[mode] || ["", "Searching your papers…"];
+  th.insertAdjacentHTML("beforeend", `<div class="msg me">${esc(q)}${where[0] ? ` <span class="muted">${where[0]}</span>` : ""}</div>
+    <div class="msg bot"><div class="ans"><span class="typing">${where[1]}</span></div><div class="srcs"></div></div>`);
   const bot = th.lastElementChild, ans = $(".ans", bot);
   let text = "";
   th.scrollTop = th.scrollHeight;
@@ -771,7 +818,10 @@ async function askQ(q, mode = "ask") {
       },
       (t) => { text += t; ans.innerHTML = md.render(text); th.scrollTop = th.scrollHeight; });
     if (mode === "ask") {   // always offer to look beyond the library; first when nothing was found
-      bot.insertAdjacentHTML("beforeend", `<div class="acts"><button class="small ${NOT_FOUND.test(text) ? "" : "ghost"}" data-web="${esc(q)}">Search arXiv for this</button></div>`);
+      bot.insertAdjacentHTML("beforeend", `<div class="acts"><button class="small ${NOT_FOUND.test(text) ? "" : "ghost"}" data-web="${esc(q)}">Search arXiv for this</button>
+        ${medReady ? `<button class="small ghost" data-med="${esc(q)}">Medical reference</button>` : ""}</div>`);
+    } else if (mode === "med") {
+      bot.insertAdjacentHTML("beforeend", `<p class="small-note med-note">From offline Wikipedia Medicine. Educational reference, not for patient care.</p>`);
     } else {
       bot.insertAdjacentHTML("beforeend", `<p class="muted small-note">From recent arXiv abstracts, not your library. Add a paper from Library → Add to keep it.</p>`);
     }

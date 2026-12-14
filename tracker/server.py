@@ -46,6 +46,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import assistant
 import power
 import research
+import medicine
 import inbox
 import learn  # noqa: E402  (tracker/learn.py)
 
@@ -80,7 +81,8 @@ _maint = {"running": None, "started": None, "rc": None}
 
 DEFAULT_DISCOVER = ("control barrier function, conformal prediction, robotic ultrasound, vascular access, "
                     "contact-rich manipulation, safe reinforcement learning, vision-language-action, "
-                    "world model, active sensing")
+                    "world model, active sensing, trauma ultrasound, FAST exam, hemorrhage detection, "
+                    "ultrasound segmentation")
 DOCS_DIR = REPO_ROOT / "docs"
 # Repo folders the page may read files from (docs, explainer pages and their assets, sim plots).
 REPO_FILES = ("docs", "explainers", "assets", "sim/results", "stage0", "library", "paper", "tracker/courses")
@@ -702,6 +704,19 @@ class Handler(BaseHTTPRequestHandler):
             return self.serve_file(PDF_DIR, u.path[5:])
         if u.path.startswith("/repo/"):
             return self.serve_file(REPO_ROOT, u.path[6:], REPO_FILES)
+        if u.path == "/wiki" or u.path.startswith("/wiki/"):   # offline medical library (kiwix-serve)
+            code, ctype, body = medicine.proxy(self.path)
+            self.send_response(code)
+            self.send_header("Content-Type", ctype)
+            self.send_header("Content-Length", str(len(body)))
+            self.send_header("Cache-Control", "max-age=86400")
+            self.end_headers()
+            return self.wfile.write(body)
+        if u.path == "/api/med/search":   # kiwix full-text search, outside the database lock
+            mq = parse_qs(u.query).get("q", [""])[0]
+            return self.send_json({"results": medicine.search(mq), "notice": medicine.NOTICE})
+        if u.path == "/api/med/status":
+            return self.send_json(medicine.status())
         if not u.path.startswith("/api/"):
             return self.serve_static(u.path)
         q = {k: v[0] for k, v in parse_qs(u.query).items()}
@@ -816,7 +831,8 @@ class Handler(BaseHTTPRequestHandler):
         sel = str(b.get("selection", "")).strip()[:1500]
         doc, page, title = b.get("doc") or None, int(b.get("page") or 0), str(b.get("title", ""))[:200]
         web = mode == "web"          # outside the library: recent arXiv abstracts (needs internet)
-        if web:
+        med = mode == "med"          # offline Wikipedia Medicine
+        if web or med:
             mode = "ask"
         if mode not in assistant.PROMPTS or not (q or sel or mode == "summary"):
             raise ValueError("Ask a question or select some text")
@@ -829,6 +845,11 @@ class Handler(BaseHTTPRequestHandler):
                 sources = []
             elif mode == "explain":
                 sources = assistant.search(icon, sel, k=2)
+            elif med:
+                try:
+                    sources = medicine.sources(q)
+                except Exception:  # noqa: BLE001
+                    sources = []
             elif web:
                 words = [w for w in re.findall(r"[A-Za-z][A-Za-z0-9\-]{2,}", q.lower()) if w not in assistant.STOP]
                 try:
@@ -847,7 +868,8 @@ class Handler(BaseHTTPRequestHandler):
         out({"sources": [{k: s[k] for k in ("title", "doc", "page", "kind")} | {"text": s["text"][:300]}
                          for s in sources]})
         if mode == "ask" and not sources:
-            out({"t": "arXiv didn't return anything for that (or there's no internet)." if web else
+            out({"t": "The offline medical library has nothing on that (or isn't downloaded yet)." if med else
+                      "arXiv didn't return anything for that (or there's no internet)." if web else
                       "I couldn't find anything about that in your papers or notes."})
             return out({"done": True})
         try:

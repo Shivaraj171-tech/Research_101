@@ -506,3 +506,12 @@ input.sw-sm { width: 20px; height: 20px; min-height: 0; margin: 0; flex: none; a
 .act { align-items: center; margin-bottom: 6px; } .act .grow { flex: 1; }
 .act input[type=checkbox] { width: 20px; height: 20px; min-height: 0; flex: none; }
 #nb-q { width: 100%; margin: 4px 0 4px; }
+/* medicine */
+#med-form .grow { flex: 1; min-width: 220px; }
+#med-book { align-items: center; margin-top: 8px; }
+.med-hit { display: flex; flex-direction: column; gap: 4px; text-decoration: none; color: var(--text); padding: 14px 16px; margin-bottom: 8px; }
+.med-group h3 { margin: 16px 0 8px; font-size: 13px; color: var(--muted); text-transform: uppercase; letter-spacing: .7px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { min-height: 36px; padding: 6px 14px; border-radius: 99px; background: var(--card); color: var(--text); border: 1px solid var(--line); font-weight: 500; }
+.src.med { border-color: #c2410c55; }
+.med-note { color: #c2410c; }
