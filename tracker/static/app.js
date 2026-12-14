@@ -981,6 +981,7 @@ $("#ask-fab").onclick = async () => {
     const st = await api("/api/ai/status");
     $("#ask-scope").textContent = !st.model ? "The on-device model isn't installed yet."
       : st.building ? `Reading your papers… (${st.documents} done so far)`
+      : st.laptop ? `Answers come only from your ${st.documents} papers and notes, written by ${st.laptop} on your laptop.`
       : `Answers come only from your ${st.documents} papers and notes, on this tablet. ${st.running ? "" : "First answer takes ~20 s while the model wakes up."}`;
   } catch { /* offline */ }
 };
