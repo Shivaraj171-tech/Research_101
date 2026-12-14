@@ -37,7 +37,7 @@ const topicName = (f) => String(f || "").replace(/^\d+-/, "").replace(/-/g, " ")
 const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
 // ------------------------------------------------------------------ navigation
-const VIEWS = { today: "Today", library: "Library", learn: "Learn", research: "Research", system: "System" };
+const VIEWS = { today: "Today", calendar: "Calendar", library: "Library", learn: "Learn", research: "Research", system: "System" };
 const loaded = {};
 const OS = window.LumenOS || null;   // Android bridge (Lumen app only)
 let routeArgs = {};
@@ -50,7 +50,7 @@ function show(route) {
   $$(".view").forEach((v) => (v.hidden = v.id !== `view-${view}`));
   $$("#tabs a").forEach((a) => a.classList.toggle("on", a.dataset.view === view));
   $("#view-title").textContent = VIEWS[view];
-  const load = { today: loadToday, library: loadLibrary, learn: loadLearn, research: loadResearch, system: loadSystem }[view];
+  const load = { today: loadToday, calendar: loadCalendar, library: loadLibrary, learn: loadLearn, research: loadResearch, system: loadSystem }[view];
   load().catch((e) => toast(e.message));
   loaded[view] = true;
   window.scrollTo(0, 0);
@@ -687,7 +687,68 @@ $("#sys-power").addEventListener("click", (e) => {
   loadPower();
 });
 let sysPoll = null;
+// --- Transfer: files and a shared clipboard between devices
+async function loadTransfer() {
+  const t = await api("/api/transfer");
+  $("#xf-files").innerHTML = t.files.map((f) => `<div class="xf-row" data-name="${esc(f.name)}">
+    <div><b>${esc(f.name)}</b><span class="muted">${f.mb} MB · ${f.when.replace("T", " ")}</span></div>
+    <span class="row"><a class="btn small ghost" href="/transfer/${encodeURIComponent(f.name)}" download>Download</a>
+    ${f.pdf ? `<button class="small ghost" data-act="lib">Add to library</button>` : ""}
+    <button class="small ghost" data-act="del" title="Delete">Delete</button></span></div>`).join("")
+    || `<p class="muted">No files yet.</p>`;
+  $("#xf-clips").innerHTML = t.clips.map((c, i) => `<div class="xf-row clip" data-i="${i}"><div><span class="clip-t">${esc(c.text)}</span>
+    <span class="muted">from the ${esc(c.from)} · ${c.when.replace("T", " ")}</span></div>
+    <span class="row"><button class="small ghost" data-act="copy">Copy</button><button class="small ghost" data-act="cdel">Remove</button></span></div>`).join("");
+}
+function sendFiles(list) {
+  const queue = [...list];
+  const bar = $("#xf-bar");
+  const next = () => {
+    const f = queue.shift();
+    if (!f) { bar.hidden = true; loadTransfer(); return; }
+    bar.hidden = false;
+    const x = new XMLHttpRequest();
+    x.open("POST", "/api/transfer/upload");
+    x.setRequestHeader("Content-Type", "application/octet-stream");
+    x.setRequestHeader("X-File-Name", encodeURIComponent(f.name));
+    x.upload.onprogress = (e) => { if (e.lengthComputable) $("i", bar).style.width = `${(100 * e.loaded) / e.total}%`; };
+    x.onload = () => { if (x.status !== 200) toast(JSON.parse(x.responseText || "{}").error || "Upload failed"); else toast(`Sent ${f.name}`); next(); };
+    x.onerror = () => { toast("Upload failed"); next(); };
+    x.send(f);
+  };
+  next();
+}
+$("#xf-file").onchange = (e) => { sendFiles(e.target.files); e.target.value = ""; };
+["dragover", "dragenter"].forEach((t) => $("#xf-drop").addEventListener(t, (e) => { e.preventDefault(); $("#xf-drop").classList.add("over"); }));
+["dragleave", "drop"].forEach((t) => $("#xf-drop").addEventListener(t, () => $("#xf-drop").classList.remove("over")));
+$("#xf-drop").addEventListener("drop", (e) => { e.preventDefault(); sendFiles(e.dataTransfer.files); });
+$("#xf-text").onsubmit = async (e) => {
+  e.preventDefault();
+  await api("/api/transfer/text", { text: e.target.text.value });
+  e.target.text.value = "";
+  loadTransfer();
+};
+$("#xfer").addEventListener("click", async (e) => {
+  const b = e.target.closest("[data-act]");
+  if (!b) return;
+  const row = b.closest(".xf-row"), act = b.dataset.act;
+  if (act === "lib") {
+    const r = await api("/api/transfer/tolibrary", { name: row.dataset.name });
+    toast(`Added "${r.title}" to your library`);
+  }
+  if (act === "del" && confirm(`Delete ${row.dataset.name} from the tablet?`)) await api("/api/transfer/delete", { name: row.dataset.name });
+  if (act === "copy") {
+    const t = $(".clip-t", row).textContent;
+    try { await navigator.clipboard.writeText(t); toast("Copied"); }
+    catch { const r = document.createRange(); r.selectNodeContents($(".clip-t", row)); getSelection().removeAllRanges(); getSelection().addRange(r); toast("Selected: press copy"); }
+    return;
+  }
+  if (act === "cdel") await api("/api/transfer/clipdel", { i: +row.dataset.i });
+  loadTransfer();
+});
+
 async function loadSystem() {
+  loadTransfer().catch((e) => toast(e.message));
   loadPower().catch((e) => { $("#pw-info").innerHTML = `<dt>Error</dt><dd>${esc(e.message)}</dd>`; });
   const s = await api("/api/system");
   const app = OS ? OS.version() : (navigator.userAgent.match(/PhDOS\/([\d.]+)/) || [])[1];
@@ -901,6 +962,127 @@ function reportBattery() {
 reportBattery();
 setInterval(reportBattery, 10 * 60000);
 document.addEventListener("visibilitychange", reportBattery);
+
+// ================================================================== CALENDAR
+const CAL_KIND = {
+  deadline: ["Deadline", "k-dead"], meeting: ["Meeting", "k-meet"], event: ["Event", "k-ev"], class: ["Class", "k-class"],
+  lab: ["Lab", "k-lab"], conference: ["Conference", "k-conf"], plan: ["Study plan", "k-plan"], personal: ["Personal", "k-pers"],
+  studied: ["Studied", "k-stud"], cards: ["Cards due", "k-cards"], review: ["Weekly review", "k-rev"],
+};
+const cal = { mode: localStorage.getItem("cal.mode") || "month", anchor: todayISO(), sel: todayISO(), items: [] };
+const isoOf = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+const dOf = (iso) => new Date(iso + "T12:00");
+const addDays = (iso, n) => { const d = dOf(iso); d.setDate(d.getDate() + n); return isoOf(d); };
+const monday = (iso) => { const d = dOf(iso); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return isoOf(d); };
+function calRange() {
+  if (cal.mode === "week") { const s = monday(cal.anchor); return [s, addDays(s, 6)]; }
+  if (cal.mode === "agenda") return [cal.anchor, addDays(cal.anchor, 41)];
+  const first = cal.anchor.slice(0, 8) + "01";
+  const s = monday(first);
+  return [s, addDays(s, 41)];
+}
+async function loadCalendar() {
+  const [s, e] = calRange();
+  cal.items = (await api(`/api/calendar?start=${s}&end=${e}`)).items;
+  $$("#cal-mode button").forEach((b) => b.classList.toggle("on", b.dataset.cm === cal.mode));
+  const a = dOf(cal.anchor);
+  $("#cal-title").textContent = cal.mode === "month" ? a.toLocaleDateString(undefined, { month: "long", year: "numeric" })
+    : cal.mode === "week" ? `Week of ${dOf(s).toLocaleDateString(undefined, { day: "numeric", month: "short" })}` : "Next 6 weeks";
+  $("#cal-legend").innerHTML = ["deadline", "meeting", "event", "class", "lab", "plan", "studied", "cards"]
+    .map((k) => `<span class="lg ${CAL_KIND[k][1]}"><i></i>${CAL_KIND[k][0]}</span>`).join("");
+  const byDay = {};
+  cal.items.forEach((x) => (byDay[x.day] = byDay[x.day] || []).push(x));
+  const pill = (x) => `<div class="cev ${CAL_KIND[x.kind]?.[1] || "k-ev"}${x.done ? " done" : ""}" data-src="${x.src}" data-id="${x.id}" data-day="${x.day}">${x.start ? `<b>${x.start}</b> ` : ""}${esc(x.title)}</div>`;
+  if (cal.mode === "agenda") {
+    $("#cal-grid").innerHTML = Object.keys(byDay).sort().map((d) => `<div class="ag-day${d === todayISO() ? " today" : ""}"><h3>${dOf(d).toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" })}</h3>${byDay[d].map(pill).join("")}</div>`).join("")
+      || `<p class="muted">Nothing in the next 6 weeks.</p>`;
+  } else {
+    const n = cal.mode === "week" ? 7 : 42, m = a.getMonth();
+    const heads = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((x) => `<div class="cal-dow">${x}</div>`).join("");
+    let cells = "";
+    for (let i = 0; i < n; i++) {
+      const d = addDays(s, i), list = byDay[d] || [], max = cal.mode === "week" ? 12 : 3;
+      cells += `<div class="cal-cell${dOf(d).getMonth() !== m && cal.mode === "month" ? " other" : ""}${d === todayISO() ? " today" : ""}${d === cal.sel ? " sel" : ""}" data-d="${d}">
+        <span class="dn">${dOf(d).getDate()}</span>${list.slice(0, max).map(pill).join("")}${list.length > max ? `<div class="more">+${list.length - max} more</div>` : ""}</div>`;
+    }
+    $("#cal-grid").innerHTML = `<div class="cal ${cal.mode}">${heads}${cells}</div>`;
+  }
+  renderCalDay();
+}
+function renderCalDay() {
+  const list = cal.items.filter((x) => x.day === cal.sel);
+  $("#cal-day").innerHTML = `<div class="section-head"><h2>${dOf(cal.sel).toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" })}</h2>
+    <button class="small" data-newon="${cal.sel}">+ Add</button></div>` + (list.map((x) => `<div class="cal-li ${CAL_KIND[x.kind]?.[1] || ""}" data-src="${x.src}" data-id="${x.id}" data-day="${x.day}">
+      <i></i><div><b>${x.start ? `${x.start}${x.end ? "–" + x.end : ""} · ` : ""}${esc(x.title)}</b><span class="muted">${CAL_KIND[x.kind]?.[0] || x.kind}${x.repeat ? ` · every ${x.repeat === "weekly" ? "week" : "day"}` : ""}${x.note ? " · " + esc(x.note.slice(0, 120)) : ""}</span></div></div>`).join("")
+    || `<p class="muted">Nothing on this day.</p>`);
+}
+function openEvent(x = {}) {
+  const f = $("#ev-form");
+  f.reset();
+  f.id.value = x.id || ""; f.title.value = x.title || ""; f.day.value = x.day || cal.sel;
+  f.start.value = x.start || ""; f.end.value = x.end || ""; f.kind.value = x.kind || "event";
+  f.repeat.value = x.repeat || ""; f.until.value = x.until || ""; f.note.value = x.note || "";
+  $("#ev-title").textContent = x.id ? "Edit event" : "New event";
+  $("#ev-del").hidden = !x.id;
+  $("#ev-phone").hidden = !(OS && OS.addToCalendar);
+  $("#ev-dlg").showModal();
+}
+function calClick(e) {
+  const ev = e.target.closest("[data-src]");
+  if (ev) {
+    e.stopPropagation();
+    const x = cal.items.find((i) => i.src === ev.dataset.src && String(i.id) === ev.dataset.id && i.day === ev.dataset.day);
+    if (!x) return;
+    if (x.src === "event") return openEvent(x);
+    location.hash = { deadline: "#today", meeting: "#research", log: "#research", cards: "#learn", review: "#research" }[x.src] || "#today";
+    if (x.src === "meeting" || x.src === "log" || x.src === "review") resSub = x.src === "meeting" ? "meetings" : "week";
+    return;
+  }
+  const cell = e.target.closest("[data-d]");
+  if (cell) {
+    if (cal.sel === cell.dataset.d && e.detail >= 2) return openEvent({ day: cell.dataset.d });
+    cal.sel = cell.dataset.d;
+    $$(".cal-cell").forEach((c) => c.classList.toggle("sel", c.dataset.d === cal.sel));
+    renderCalDay();
+  }
+  const nw = e.target.closest("[data-newon]");
+  if (nw) openEvent({ day: nw.dataset.newon });
+}
+$("#cal-grid").addEventListener("click", calClick);
+$("#cal-day").addEventListener("click", calClick);
+$("#cal-mode").onclick = (e) => { const b = e.target.closest("[data-cm]"); if (!b) return; cal.mode = b.dataset.cm; localStorage.setItem("cal.mode", cal.mode); loadCalendar(); };
+const calStep = (dir) => {
+  if (cal.mode === "month") { const d = dOf(cal.anchor.slice(0, 8) + "01"); d.setMonth(d.getMonth() + dir); cal.anchor = isoOf(d); }
+  else cal.anchor = addDays(cal.anchor, dir * (cal.mode === "week" ? 7 : 42));
+  loadCalendar();
+};
+$("#cal-prev").onclick = () => calStep(-1);
+$("#cal-next").onclick = () => calStep(1);
+$("#cal-today").onclick = () => { cal.anchor = cal.sel = todayISO(); loadCalendar(); };
+$("#cal-add").onclick = () => openEvent({ day: cal.sel });
+$("#ev-cancel").onclick = () => $("#ev-dlg").close();
+$("#ev-form").onsubmit = async (e) => {
+  e.preventDefault();
+  const f = e.target;
+  await api("/api/calendar", { id: f.id.value ? +f.id.value : null, title: f.title.value, day: f.day.value, start: f.start.value,
+    end: f.end.value, kind: f.kind.value, repeat: f.repeat.value, until: f.until.value, note: f.note.value });
+  $("#ev-dlg").close();
+  cal.sel = f.day.value;
+  toast("Saved");
+  loadCalendar();
+};
+$("#ev-del").onclick = async () => {
+  const f = $("#ev-form");
+  if (!confirm("Delete this event" + (f.repeat.value ? " and all its repeats" : "") + "?")) return;
+  await api("/api/calendar/delete", { id: +f.id.value });
+  $("#ev-dlg").close();
+  loadCalendar();
+};
+$("#ev-phone").onclick = () => {
+  const f = $("#ev-form");
+  const t0 = new Date(`${f.day.value}T${f.start.value || "09:00"}`), t1 = new Date(`${f.day.value}T${f.end.value || f.start.value || "10:00"}`);
+  OS.addToCalendar(f.title.value, t0.getTime(), Math.max(t1.getTime(), t0.getTime() + 1800000), !f.start.value, f.note.value);
+};
 
 // ================================================================== LEARN
 let pendingSub = null;

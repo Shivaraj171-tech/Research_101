@@ -119,6 +119,24 @@ public class LumenBridge {
         });
     }
 
+    /** Open the phone's calendar app with a pre-filled event; the user taps Save there (no permission needed). */
+    @JavascriptInterface public void addToCalendar(String title, double startMs, double endMs, boolean allDay, String desc) {
+        if (!ok()) return;
+        act.runOnUiThread(() -> {
+            Intent i = new Intent(Intent.ACTION_INSERT)
+                .setData(android.provider.CalendarContract.Events.CONTENT_URI)
+                .putExtra(android.provider.CalendarContract.Events.TITLE, title == null ? "" : title)
+                .putExtra(android.provider.CalendarContract.Events.DESCRIPTION, desc == null ? "" : desc)
+                .putExtra(android.provider.CalendarContract.EXTRA_EVENT_BEGIN_TIME, (long) startMs)
+                .putExtra(android.provider.CalendarContract.EXTRA_EVENT_END_TIME, (long) endMs)
+                .putExtra(android.provider.CalendarContract.EXTRA_EVENT_ALL_DAY, allDay)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            try { act.startActivity(i); } catch (Exception e) {
+                android.widget.Toast.makeText(act, "No calendar app found", android.widget.Toast.LENGTH_SHORT).show();
+            }
+        });
+    }
+
     // ---- Do not disturb / focus ----
     NotificationManager nm() { return (NotificationManager) act.getSystemService(Context.NOTIFICATION_SERVICE); }
 

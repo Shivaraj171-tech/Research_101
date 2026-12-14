@@ -40,13 +40,15 @@ import urllib.request
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import parse_qs, unquote, urlparse
+from urllib.parse import parse_qs, quote, unquote, urlparse
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import assistant
 import power
 import research
 import medicine
+import calendar_view
+import transfer
 import inbox
 import learn  # noqa: E402  (tracker/learn.py)
 
@@ -193,6 +195,7 @@ def connect() -> sqlite3.Connection:
 def init_db(con: sqlite3.Connection) -> None:
     con.executescript(SCHEMA)
     con.executescript(research.SCHEMA)
+    con.executescript(calendar_view.SCHEMA)
     if con.execute("SELECT COUNT(*) FROM deadlines").fetchone()[0] == 0:
         con.executemany("INSERT INTO deadlines(title, due, note) VALUES (?,?,?)", SEED_DEADLINES)
     for name, status, note in SEED_THEOREMS:
@@ -715,6 +718,29 @@ class Handler(BaseHTTPRequestHandler):
         if u.path == "/api/med/search":   # kiwix full-text search, outside the database lock
             mq = parse_qs(u.query).get("q", [""])[0]
             return self.send_json({"results": medicine.search(mq), "notice": medicine.NOTICE})
+        if u.path.startswith("/transfer/"):
+            try:
+                f = transfer.path_of(unquote(u.path[10:]))
+            except ValueError:
+                return self.send_error(HTTPStatus.NOT_FOUND)
+            self.send_response(HTTPStatus.OK)
+            self.send_header("Content-Type", mimetypes.guess_type(f.name)[0] or "application/octet-stream")
+            self.send_header("Content-Disposition", f"attachment; filename*=UTF-8''{quote(f.name)}")
+            self.send_header("Content-Length", str(f.stat().st_size))
+            self.end_headers()
+            with f.open("rb") as fh:
+                while chunk := fh.read(1 << 20):
+                    self.wfile.write(chunk)
+            return None
+        if u.path == "/api/calendar.ics":
+            with _db_lock:
+                body = calendar_view.ics(self.con).encode()
+            self.send_response(HTTPStatus.OK)
+            self.send_header("Content-Type", "text/calendar; charset=utf-8")
+            self.send_header("Content-Disposition", 'attachment; filename="lumen.ics"')
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            return self.wfile.write(body)
         if u.path == "/api/med/status":
             return self.send_json(medicine.status())
         if not u.path.startswith("/api/"):
@@ -735,8 +761,26 @@ class Handler(BaseHTTPRequestHandler):
         if not self.host_ok():
             return None
         u = urlparse(self.path)
-        if not self.post_ok("application/pdf" if u.path == "/api/papers/pdf" else "application/json"):
+        if not self.post_ok("application/pdf" if u.path == "/api/papers/pdf" else
+                            "application/octet-stream" if u.path == "/api/transfer/upload" else "application/json"):
             return None
+        if u.path == "/api/transfer/upload":   # streamed to disk, no DB lock
+            try:
+                name = unquote(self.headers.get("X-File-Name") or "file")
+                return self.send_json(transfer.receive(self.rfile, int(self.headers.get("Content-Length") or 0), name))
+            except (ValueError, OSError) as e:
+                return self.send_json({"error": str(e)}, HTTPStatus.BAD_REQUEST)
+        if u.path == "/api/transfer/tolibrary":
+            try:
+                src = transfer.path_of(self.read_json()["name"])
+                if src.suffix.lower() != ".pdf":
+                    raise ValueError("only PDFs can go into the library")
+                (PDF_DIR / "Inbox").mkdir(parents=True, exist_ok=True)
+                dest = PDF_DIR / "Inbox" / src.name
+                shutil.move(str(src), str(dest))
+                return self.import_pdf({"file": f"Inbox/{src.name}"})
+            except (ValueError, KeyError, OSError) as e:
+                return self.send_json({"error": str(e)}, HTTPStatus.BAD_REQUEST)
         if u.path == "/api/ai/ask":   # streams the answer; the model is slow, so no DB lock while it writes
             try:
                 return self.ai_ask(self.read_json())
@@ -1061,7 +1105,23 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/power":
             return self.send_json(power.summary(self.con))
         if path == "/api/notify":
-            return self.send_json(power.notify_items(self.con, learn.stats(self.con)["due"]))
+            n = power.notify_items(self.con, learn.stats(self.con)["due"])
+            if not n.get("quiet"):   # timed events: remind ~30 min ahead (the app polls every 30 min)
+                t = dt.datetime.now()
+                for x in calendar_view.today_items(self.con):
+                    if x["start"] and not x["done"]:
+                        h, m = map(int, x["start"].split(":"))
+                        mins = (h * 60 + m) - (t.hour * 60 + t.minute)
+                        if 0 <= mins <= 45:
+                            n["items"].append({"id": f"ev-{x['id']}-{x['day']}", "title": f"{x['start']} {x['title']}",
+                                               "text": x["note"][:120] or "Starting soon", "url": "/#calendar"})
+            return self.send_json(n)
+        if path == "/api/transfer":
+            return self.send_json({"files": transfer.files(), "clips": transfer.clips(self.con),
+                                   "dir": str(transfer.DIR)})
+        if path == "/api/calendar":
+            return self.send_json({"items": calendar_view.items(self.con, q["start"], q["end"]),
+                                   "kinds": calendar_view.KINDS})
         if path == "/api/ai/status":
             return self.send_json(assistant.status(assistant.connect_index(INDEX_PATH)))
         if path == "/api/system":
@@ -1080,7 +1140,7 @@ class Handler(BaseHTTPRequestHandler):
             return None
         if path == "/api/export":
             out = {t: self.rows(f"SELECT * FROM {t}")
-                   for t in ("log", "papers", "deadlines", "theorems", "cards", "reviews", "notebook", "meetings",
+                   for t in ("log", "papers", "deadlines", "theorems", "cards", "reviews", "notebook", "meetings", "events",
                              "explanations", "runs", "annotations", "reading_pos")}
             out["exported"] = now()
             return self.send_json(out)
@@ -1199,6 +1259,22 @@ class Handler(BaseHTTPRequestHandler):
             return self.send_json({"ok": True})
         if path == "/api/week/reflect":
             research.save_reflection(c, b)
+            return self.send_json({"ok": True})
+        if path == "/api/calendar":
+            return self.send_json({"id": calendar_view.save(c, b)})
+        if path == "/api/transfer/text":
+            ua = self.headers.get("User-Agent", "")
+            transfer.add_clip(c, b.get("text", ""), "tablet" if "PhDOS" in ua or "Android" in ua else "computer")
+            return self.send_json({"ok": True})
+        if path == "/api/transfer/clipdel":
+            transfer.del_clip(c, int(b.get("i", -1)))
+            return self.send_json({"ok": True})
+        if path == "/api/transfer/delete":
+            transfer.path_of(str(b.get("name", ""))).unlink()
+            return self.send_json({"ok": True})
+        if path == "/api/calendar/delete":
+            c.execute("DELETE FROM events WHERE id=?", (int(b["id"]),))
+            c.commit()
             return self.send_json({"ok": True})
         if path == "/api/courses/done":
             slug, file = str(b.get("slug", "")), str(b.get("file", ""))
