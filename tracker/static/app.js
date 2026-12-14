@@ -359,7 +359,7 @@ api("/api/med/status").then((m) => { medReady = m.ready; }).catch(() => {});
 const MED_TOPICS = [
   ["Anatomy", ["Human body", "Skeletal system", "Muscular system", "Heart", "Lung", "Abdomen", "Pelvis", "Blood vessel", "Peritoneum"]],
   ["Radiology", ["Medical ultrasound", "Focused assessment with sonography for trauma", "Computed tomography", "Radiography", "Magnetic resonance imaging", "Doppler ultrasonography"]],
-  ["Trauma & emergency", ["Hemorrhage", "Hypovolemic shock", "Advanced trauma life support", "Massive transfusion", "Hemothorax", "Pneumothorax", "Cardiac tamponade"]],
+  ["Trauma & emergency", ["Hemorrhage", "Hypovolemic shock", "Advanced trauma life support", "Massive transfusion protocol", "Hemothorax", "Pneumothorax", "Cardiac tamponade"]],
   ["Vascular access", ["Central venous catheter", "Internal jugular vein", "Femoral vein", "Seldinger technique", "Peripheral venous catheter"]],
 ];
 async function loadMedicine() {
