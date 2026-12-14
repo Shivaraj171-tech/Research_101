@@ -828,8 +828,8 @@ html { scroll-behavior: smooth; }
 .vq details p { margin-top: 8px; }
 
 /* paused: everything holds where it is */
-.video.paused .vs * { animation-play-state: paused !important; }
-.video.paused .vs .w { animation: none !important; opacity: 1 !important; }   /* paused: words are readable at once */
+.video.paused .vs * { animation-delay: 0s !important; animation-duration: 1ms !important; }   /* paused: show the finished scene */
+.video.paused .vs .w { animation: none !important; opacity: 1 !important; }
 .vs.quiz * { animation-play-state: running !important; }
 
 /* Learn → Videos */
@@ -870,6 +870,6 @@ html { scroll-behavior: smooth; }
 .vs .w.term { text-decoration: underline dotted #2457d6 2px; text-underline-offset: 5px; cursor: help; }
 .vid-stage { position: relative; }
 .vid-term { position: absolute; z-index: 3; width: 420px; max-width: calc(100% - 20px); background: #fff; border-radius: 14px; padding: 14px 16px;
-  box-shadow: 0 12px 36px rgba(0,0,0,.18); border: 1px solid #dbe5fb; animation: rise .2s ease both; }
+  box-shadow: 0 12px 36px rgba(0,0,0,.18); border: 1px solid #dbe5fb; }
 .vid-term p { margin: 6px 0 10px; font-size: 17px; line-height: 1.45; }
 .pv-slide .vs .w.term { text-decoration: none; }
