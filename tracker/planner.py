@@ -144,7 +144,7 @@ def meeting_summary(con, since: str = "") -> dict:
     takes = rows("""SELECT t.text, p.title FROM takeaways t JOIN papers p ON p.id=t.paper_id
                     WHERE substr(t.created,1,10) > ? ORDER BY t.id""", s) if has("takeaways") else []
     words = one("SELECT SUM(words) FROM writing_days WHERE day > ? AND day <= ?", s, e) if has("writing_days") else 0
-    chapters = rows("SELECT title, status FROM chapters WHERE substr(updated,1,10) > ? AND length(body) > 40 ORDER BY ord", s) if has("chapters") else []
+    chapters = rows("SELECT title, status FROM chapters WHERE substr(updated,1,10) > ? AND status != 'outline' ORDER BY ord", s) if has("chapters") else []
     runs = rows("""SELECT x.code, x.title, r.day, r.note, r.outcome FROM exp_runs r JOIN experiments x ON x.id=r.exp_id
                    WHERE r.day > ? ORDER BY r.day""", s) if has("exp_runs") else []
     stuck = rows("SELECT day, text FROM notebook WHERE kind='problem' AND day > ? ORDER BY day", s)
