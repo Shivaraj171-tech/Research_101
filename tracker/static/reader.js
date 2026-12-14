@@ -640,3 +640,22 @@ $("#ai-ask").onsubmit = (e) => {
 };
 
 init().catch((e) => { pagesEl.innerHTML = `<div class="loading-msg">Error: ${esc(e.message)}</div>`; });
+
+
+// Lumen Bridge: send this PDF to the laptop (shown only while the laptop is connected)
+(async () => {
+  const b = document.getElementById("to-laptop");
+  const doc = DOC;
+  if (!b || !doc) return;
+  const st = await fetch("/api/bridge").then((x) => x.json()).catch(() => null);
+  if (!st || !st.laptop) return;
+  b.hidden = false;
+  b.title = `Send this PDF to ${st.laptop.name}`;
+  b.onclick = async () => {
+    b.disabled = true;
+    const r = await fetch("/api/bridge/send", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ pdf: doc }) })
+      .then((x) => x.json()).catch((e) => ({ error: e.message }));
+    b.disabled = false;
+    toast(r.error || `Sent to ${r.to}`);
+  };
+})();

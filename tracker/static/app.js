@@ -710,6 +710,7 @@ async function loadTransfer() {
   $("#xf-files").innerHTML = t.files.map((f) => `<div class="xf-row" data-name="${esc(f.name)}">
     <div><b>${esc(f.name)}</b><span class="muted">${f.mb} MB · ${f.when.replace("T", " ")}</span></div>
     <span class="row"><a class="btn small ghost" href="/transfer/${encodeURIComponent(f.name)}" download>Download</a>
+    ${bridgeOn ? `<button class="small" data-act="tolap">Send to laptop</button>` : ""}
     ${f.pdf ? `<button class="small ghost" data-act="lib">Add to library</button>` : ""}
     <button class="small ghost" data-act="del" title="Delete">Delete</button></span></div>`).join("")
     || `<p class="muted">No files yet.</p>`;
@@ -741,7 +742,9 @@ $("#xf-file").onchange = (e) => { sendFiles(e.target.files); e.target.value = ""
 $("#xf-drop").addEventListener("drop", (e) => { e.preventDefault(); sendFiles(e.dataTransfer.files); });
 $("#xf-text").onsubmit = async (e) => {
   e.preventDefault();
-  await api("/api/transfer/text", { text: e.target.text.value });
+  const text = e.target.text.value;
+  await api("/api/transfer/text", { text });
+  if (bridgeOn) { await api("/api/bridge/text", { text }).then((r) => toast(`Sent to ${r.to}`)).catch((err) => toast(err.message)); }
   e.target.text.value = "";
   loadTransfer();
 };
@@ -749,6 +752,13 @@ $("#xfer").addEventListener("click", async (e) => {
   const b = e.target.closest("[data-act]");
   if (!b) return;
   const row = b.closest(".xf-row"), act = b.dataset.act;
+  if (act === "tolap") {
+    b.disabled = true; b.textContent = "Sending…";
+    try { const r = await api("/api/bridge/send", { name: row.dataset.name }); toast(`Sent ${r.sent} to ${r.to}`); }
+    catch (err) { toast(err.message); }
+    b.disabled = false; b.textContent = "Send to laptop";
+    return;
+  }
   if (act === "lib") {
     const r = await api("/api/transfer/tolibrary", { name: row.dataset.name });
     toast(`Added "${r.title}" to your library`);
@@ -2034,3 +2044,29 @@ async function openPower() {
 }
 $("#rail-power")?.addEventListener("click", () => openPower().catch((e) => toast(e.message)));
 powerState();
+
+
+// ================================================================== BRIDGE (tablet <-> laptop)
+let bridgeOn = false, bridgeSince = Date.now();
+async function bridgePoll() {
+  if (document.hidden) return;
+  const r = await api(`/api/bridge?since=${bridgeSince}`).catch(() => null);
+  if (!r) return;
+  const was = bridgeOn;
+  bridgeOn = !!r.laptop;
+  const st = $("#br-state");
+  if (st) {
+    st.textContent = r.laptop ? `💻 ${r.laptop.name} connected${r.ai ? ` · AI: ${r.ai}` : ""}` : "Laptop not connected";
+    st.classList.toggle("on", bridgeOn);
+    $("#br-hint").hidden = bridgeOn;
+  }
+  if (was !== bridgeOn && document.body.dataset.view === "system") loadTransfer().catch(() => {});
+  for (const a of r.arrivals.slice().reverse()) {
+    bridgeSince = Math.max(bridgeSince, a.id);
+    toast(a.kind === "text" ? `From your laptop: ${a.name}` : a.where === "library" ? `From your laptop: ${a.name} is in your Library` : `From your laptop: ${a.name}`);
+    if (document.body.dataset.view === "system") loadTransfer().catch(() => {});
+  }
+}
+bridgePoll();
+setInterval(bridgePoll, 15000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) bridgePoll(); });

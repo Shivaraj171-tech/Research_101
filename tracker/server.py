@@ -54,6 +54,7 @@ import calendar_view
 import transfer
 import storage
 import laptopkeys
+import bridge
 import anki
 import sketches
 import auth
@@ -891,7 +892,30 @@ class Handler(BaseHTTPRequestHandler):
         if u.path == "/api/transfer/upload":   # streamed to disk, no DB lock
             try:
                 name = unquote(self.headers.get("X-File-Name") or "file")
-                return self.send_json(transfer.receive(self.rfile, int(self.headers.get("Content-Length") or 0), name))
+                got = transfer.receive(self.rfile, int(self.headers.get("Content-Length") or 0), name)
+                if self.headers.get("X-Lumen-From") and self.local():     # sent by the laptop's Bridge
+                    lib = got["name"].lower().endswith(".pdf") and self.headers.get("X-Lumen-Auto") == "1"
+                    bridge.arrived("file", got["name"], "library" if lib else "transfer")
+                    if lib:                                               # papers go straight into the Library
+                        src = transfer.path_of(got["name"])
+                        (PDF_DIR / "Inbox").mkdir(parents=True, exist_ok=True)
+                        shutil.move(str(src), str(PDF_DIR / "Inbox" / src.name))
+                        return self.import_pdf({"file": f"Inbox/{src.name}"})
+                return self.send_json(got)
+            except (ValueError, OSError) as e:
+                return self.send_json({"error": str(e)}, HTTPStatus.BAD_REQUEST)
+        if u.path in ("/api/bridge/send", "/api/bridge/text"):   # to the laptop; can take a while, no DB lock
+            try:
+                b = self.read_json()
+                if u.path.endswith("text"):
+                    return self.send_json(bridge.send_text(b.get("text", "")))
+                if b.get("pdf"):
+                    f = (PDF_DIR / str(b["pdf"]).replace("\\", "/")).resolve()
+                    if PDF_DIR.resolve() not in f.parents or not f.is_file():
+                        raise ValueError("no such PDF")
+                else:
+                    f = transfer.path_of(str(b.get("name", "")))
+                return self.send_json(bridge.send_file(f))
             except (ValueError, OSError) as e:
                 return self.send_json({"error": str(e)}, HTTPStatus.BAD_REQUEST)
         if u.path == "/api/transfer/tolibrary":
@@ -1298,6 +1322,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.send_json(power.summary(self.con))
         if path == "/api/notify":
             n = power.notify_items(self.con, learn.stats(self.con)["due"])
+            n["items"] += bridge.notices()
             if not n.get("quiet"):   # timed events: remind ~30 min ahead (the app polls every 30 min)
                 t = dt.datetime.now()
                 for x in calendar_view.today_items(self.con):
@@ -1335,6 +1360,9 @@ class Handler(BaseHTTPRequestHandler):
             return self.send_json(storage.listing(q.get("path", "")))
         if path == "/api/laptops":
             return self.send_json(laptopkeys.listing() | {"ai": assistant.laptop()})
+        if path == "/api/bridge":
+            return self.send_json({"laptop": bridge.laptop(), "ai": assistant.laptop(),
+                                   "arrivals": bridge.recent(int(q.get("since") or 0))})
         if path == "/api/transfer":
             return self.send_json({"files": transfer.files(), "clips": transfer.clips(self.con),
                                    "dir": str(transfer.DIR)})
@@ -1545,7 +1573,10 @@ class Handler(BaseHTTPRequestHandler):
             return self.send_json({"ok": True})
         if path == "/api/transfer/text":
             ua = self.headers.get("User-Agent", "")
-            transfer.add_clip(c, b.get("text", ""), "tablet" if "PhDOS" in ua or "Android" in ua else "computer")
+            frm = self.headers.get("X-Lumen-From") if self.local() else None
+            transfer.add_clip(c, b.get("text", ""), "laptop" if frm else "tablet" if "PhDOS" in ua or "Android" in ua else "computer")
+            if frm:
+                bridge.arrived("text", str(b.get("text", ""))[:120])
             return self.send_json({"ok": True})
         if path == "/api/transfer/clipdel":
             transfer.del_clip(c, int(b.get("i", -1)))

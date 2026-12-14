@@ -441,10 +441,11 @@
 <!-- ============================================================ SYSTEM -->
 <section class="view" id="view-system" hidden>
   <div class="card" id="xfer">
-    <div class="section-head"><h2>Transfer</h2><span class="muted">Between this tablet and your laptop or PC</span></div>
+    <div class="section-head"><h2>Bridge</h2><span class="br-state" id="br-state">Laptop not connected</span></div>
+    <p class="muted small-note" id="br-hint">Open <b>Lumen Bridge</b> on your Ubuntu laptop to send files, books and text both ways. Papers you get from the laptop go straight into your Library.</p>
     <label class="drop" id="xf-drop">
       <input type="file" id="xf-file" multiple hidden>
-      <b>Drop files here or tap to choose</b><span class="muted">Up to 4 GB each. They go to the Lumen-transfer folder on the tablet.</span>
+      <b>Choose files to keep on the tablet</b><span class="muted">Up to 4 GB each, into the Lumen-transfer folder. Send any of them to the laptop from the list below.</span>
       <div class="bar" id="xf-bar" hidden><i></i></div>
     </label>
     <div id="xf-files"></div>
@@ -454,7 +455,7 @@
       <p class="muted small-note">The computer needs to be connected to Lumen (today: the PC's secure connection).</p>
     </details>
     <h3>Shared clipboard</h3>
-    <form id="xf-text" class="row"><textarea name="text" rows="2" placeholder="Paste text or a link to send to your other device" required></textarea><button type="submit">Send</button></form>
+    <form id="xf-text" class="row"><textarea name="text" rows="2" placeholder="Text or a link for your laptop (it lands on the laptop's clipboard)" required></textarea><button type="submit">Send</button></form>
     <div id="xf-clips"></div>
   </div>
   <div class="card" id="sys-storage">
