@@ -324,6 +324,7 @@ def local_pdfs() -> list[dict]:
 
 def pdf_for(folder: str, title: str, year: str, pdfs_by_key: dict) -> str | None:
     key = safe_name(title).lower()
+    folder = folder.lower()          # pdfs_by_key keys are lower-case paths
     for cand in (f"{folder}/{year}_{key}", f"00-textbooks/{key}"):
         if cand in pdfs_by_key:
             return pdfs_by_key[cand]
