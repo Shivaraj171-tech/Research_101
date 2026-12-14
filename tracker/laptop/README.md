@@ -19,6 +19,13 @@ and runs Lumen from that copy in the laptop's browser. Nothing on the tablet is 
    python3 lumen_laptop.py setup
    ```
 
+   No GitHub access on the laptop? The tablet carries the code too. With the tablet plugged in:
+
+   ```bash
+   adb pull /sdcard/Lumen-transfer/Research_101.bundle
+   git clone -b tracker-v2 Research_101.bundle Research_101
+   ```
+
 3. If the tablet asks **Allow USB debugging?**, tap **Allow** (tick "Always allow from this computer").
    Run setup again if it stopped there.
 
