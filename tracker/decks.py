@@ -97,7 +97,7 @@ def paper_deck(pages: list[str], title: str = "") -> dict:
         pick = _pick(sents, n)
         slides.append({"h": s["h"], "page": s["page"], "points": pick})
         more = [x for x in _pick(sents[len(sents) // 2:], 3) if x not in pick]
-        if len(sents) > 25 and more:                  # a long section gets a second slide from its second half
+        if len(sents) > 25 and len(more) >= 2 and s["h"] != "Abstract":                  # a long section gets a second slide from its second half
             slides.append({"h": f"{s['h']} (continued)", "page": s["page"], "points": more})
     figures.sort(key=lambda f: (f["n"][:3] != "Fig", int(re.sub(r"\D", "", f["n"]) or 0)))
     for f in figures[:10]:
