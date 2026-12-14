@@ -1195,7 +1195,7 @@ class Handler(BaseHTTPRequestHandler):
                 "explainers": (REPO_ROOT / "explainers" / "index.html").exists(),
             })
         if path == "/api/search":
-            return self.send_json({"docs": search_docs(q.get("q", ""))})
+            return self.send_json({**search_all(self.con, q.get("q", "")), "docs": search_docs(q.get("q", ""))})   # everything, all doc hits
         if path == "/api/thesis":
             return self.send_json(writing.chapters(self.con))
         if path == "/api/thesis/chapter":

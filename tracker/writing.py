@@ -124,7 +124,7 @@ def _from_protocol(md: Path) -> list[dict]:
                             if (v := field(n))) or (code != "Stage 0" and " ") or ("Measure force noise, latency, packet loss, phantom stiffness, image–pose sync, "
                                                             "σₑ and c of the probe, and the vein collapse curve (see docs/13 table).")
         steps = "\n".join(f.group(0).strip() for f in re.finditer(r"^- \*\*Step .*?(?=^- \*\*|\Z)", body, re.S | re.M))
-        out.append({"code": code, "title": title if code != "Stage 0" else "Stage 0: rig characterisation",
+        out.append({"code": code, "title": title[:1].upper() + title[1:] if code != "Stage 0" else "Stage 0: rig characterisation",
                     "design": (design.strip() + ("\n" + steps if steps else "")).strip(),
                     "prediction": field("Prediction"), "falsified": field("Falsified if"),
                     "metrics": field("Metrics", "Metric", "Analysis"),

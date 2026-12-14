@@ -900,7 +900,7 @@ html { scroll-behavior: smooth; }
 .th-list li:hover { background: color-mix(in srgb, var(--accent) 5%, transparent); }
 .th-num { width: 30px; height: 30px; border-radius: 50%; background: var(--line); display: grid; place-items: center; font-weight: 700; flex: none; }
 .th-main { flex: 1; min-width: 0; } .th-move { display: flex; gap: 4px; }
-a.btn.ghost-link { border: 1px solid var(--line); color: var(--accent); text-decoration: none; display: inline-flex; align-items: center; }
+a.btn.ghost-link { background: transparent; background-image: none; border: 1px solid var(--line); color: var(--accent); text-decoration: none; display: inline-flex; align-items: center; }
 .th-edit { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 16px; }
 .th-bar { gap: 8px; margin-bottom: 8px; } .th-bar input { flex: 1; font-size: 20px; font-weight: 700; }
 #th-body { width: 100%; min-height: 62vh; font-size: 18px; line-height: 1.7; padding: 18px 20px; border-radius: 14px;
