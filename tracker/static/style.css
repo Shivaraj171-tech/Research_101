@@ -1011,3 +1011,12 @@ html[data-theme] .dash .hero { background: var(--card); border-color: var(--line
 .dash-more { font-size: 15px; color: var(--muted); font-weight: 600; margin: 8px 0 10px; }
 @media (max-width: 899px) { .dash { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 599px) { .dash .hero, .dash .plan { grid-column: 1 / -1; } }
+@media (min-width: 600px) {
+  body[data-view="today"] header { display: none; }
+  body[data-view="today"] main { padding-top: 22px; }
+}
+.dash .plan-list li { padding: 4px 10px; margin-bottom: 6px; background: var(--card2); }
+.dash .plan-list li .muted { font-size: 13px; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
+.dash .plan-tick { width: 28px; height: 28px; }
+.dash .plan .section-head h2 { margin-bottom: 6px; }
+.greet b { font-size: 26px; }

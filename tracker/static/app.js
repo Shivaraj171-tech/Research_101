@@ -50,6 +50,7 @@ function show(route) {
   $$(".view").forEach((v) => (v.hidden = v.id !== `view-${view}`));
   $$("#tabs a").forEach((a) => a.classList.toggle("on", a.dataset.view === view));
   $("#view-title").textContent = VIEWS[view];
+  document.body.dataset.view = view;
   const load = { today: loadToday, calendar: loadCalendar, library: loadLibrary, learn: loadLearn, research: loadResearch, system: loadSystem }[view];
   load().catch((e) => toast(e.message));
   loaded[view] = true;
