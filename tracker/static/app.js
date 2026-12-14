@@ -63,6 +63,7 @@ $("#reader-close").onclick = () => reader.close();
 async function openDoc(path, anchor) {
   const r = await fetch(`/repo/${path}`);
   if (!r.ok) return toast("Could not open " + path);
+  reader.dataset.path = path;
   $("#reader-title").textContent = path.split("/").pop();
   $("#reader-body").innerHTML = md.render(await r.text(), path);
   reader.showModal();
@@ -79,7 +80,9 @@ $("#reader-body").addEventListener("click", (e) => {
   const [p, hash] = a.getAttribute("href").replace(/^\/repo\//, "").split("#");
   openDoc(p, hash && decodeURIComponent(hash));
 });
+$("#reader-slides").onclick = () => { const p = reader.dataset.path; if (p) { reader.close(); openDeckDoc(p); } };
 function openText(title, html) {
+  delete reader.dataset.path;
   $("#reader-title").textContent = title;
   $("#reader-body").innerHTML = html;
   reader.showModal();
@@ -295,7 +298,7 @@ function libItem(x) {
       <div class="sub">${esc(x.priority)} · ${esc(x.authors || "")} ${esc(x.year)} · ${esc(x.venue)}</div>
       <p class="why">${esc(x.why)}</p>
       <textarea rows="${x.notes ? 3 : 1}" placeholder="Your notes">${esc(x.notes)}</textarea>
-      <div class="row"><button class="small ghost" data-explain="${x.id}">Explain it</button></div></div>`;
+      <div class="row">${x.pdf ? `<button class="small ghost" data-slides="${esc(x.pdf)}">Slides</button>` : ""}<button class="small ghost" data-explain="${x.id}">Explain it</button></div></div>`;
 }
 
 const searchDocs = debounce(async (q, kind) => {
@@ -309,7 +312,9 @@ const searchDocs = debounce(async (q, kind) => {
 
 $("#view-library").addEventListener("click", (e) => {
   const d = e.target.closest("[data-doc]");
-  if (d) { e.preventDefault(); openDoc(d.dataset.doc, d.dataset.anchor); return; }
+  if (d) { e.preventDefault(); d.dataset.anchor ? openDoc(d.dataset.doc, d.dataset.anchor) : openDeckDoc(d.dataset.doc); return; }
+  const sl = e.target.closest("[data-slides]");
+  if (sl) { const c = sl.closest("[data-id]"); openDeckPaper(sl.dataset.slides, +c.dataset.id, c.querySelector("h3").textContent).catch((er) => toast(er.message)); return; }
   const x = e.target.closest("[data-explain]");
   if (x) { startExplain(+x.dataset.explain); }
 });
@@ -368,7 +373,7 @@ async function loadMedicine() {
   medBook = (m.files.find((f) => /medicine/.test(f.name)) || m.files[0] || {}).name || "";
   const book = (lib?.papers || []).find((p) => /OpenStax Anatomy/i.test(p.title));
   $("#med-state").innerHTML = m.ready
-    ? `Offline: ${m.files.map((f) => `${esc(f.name.replace(/_/g, " "))} (${f.gb} GB)`).join(", ")}`
+    ? `Offline: ${m.files.map((f) => `${esc(f.label)} (${f.gb} GB)`).join(", ")}`
     : m.downloading.length ? `Downloading the medical library: ${m.downloading[0].gb} GB so far…` : "The offline medical library isn't installed yet.";
   $("#med-book").innerHTML = book && book.pdf
     ? `<a class="btn small" href="${readerUrl(book.pdf, book.id)}">Open the anatomy textbook</a><span class="muted">OpenStax Anatomy &amp; Physiology 2e, 1,347 pages</span>` : "";
@@ -380,7 +385,7 @@ async function medSearch(q) {
   if (!q.trim()) { box.innerHTML = ""; return; }
   box.innerHTML = `<p class="muted">Searching…</p>`;
   const r = await api(`/api/med/search?q=${encodeURIComponent(q)}`);
-  box.innerHTML = r.results.map((x) => `<a class="card med-hit" href="${esc(x.url)}"><b>${esc(x.title)}</b><span class="muted">${esc(x.snippet.slice(0, 220))}</span></a>`).join("")
+  box.innerHTML = r.results.map((x) => `<a class="card med-hit" href="${esc(x.url)}"><b>${esc(x.title)}</b><span class="tag">${esc(x.book || "")}</span><span class="muted">${esc(x.snippet.slice(0, 220))}</span></a>`).join("")
     || `<p class="muted">Nothing found${medReady ? "" : " (the medical library isn't installed yet)"}.</p>`;
 }
 $("#med-form").onsubmit = (e) => { e.preventDefault(); medSearch(e.target.q.value); };
@@ -928,7 +933,7 @@ async function askQ(q, mode = "ask") {
       bot.insertAdjacentHTML("beforeend", `<div class="acts"><button class="small ${NOT_FOUND.test(text) ? "" : "ghost"}" data-web="${esc(q)}">Search arXiv for this</button>
         ${medReady ? `<button class="small ghost" data-med="${esc(q)}">Medical reference</button>` : ""}</div>`);
     } else if (mode === "med") {
-      bot.insertAdjacentHTML("beforeend", `<p class="small-note med-note">From offline Wikipedia Medicine. Educational reference, not for patient care.</p>`);
+      bot.insertAdjacentHTML("beforeend", `<p class="small-note med-note">From your offline reference library. Educational reference, not for patient care.</p>`);
     } else {
       bot.insertAdjacentHTML("beforeend", `<p class="muted small-note">From recent arXiv abstracts, not your library. Add a paper from Library → Add to keep it.</p>`);
     }
@@ -1176,7 +1181,22 @@ $("#courses-box").addEventListener("click", async (e) => {
   if (!card) return;
   const c = courseList.find((x) => x.slug === card.dataset.slug);
   const lesson = e.target.closest("a[data-path]");
-  if (lesson) { e.preventDefault(); return openDoc(lesson.dataset.path); }
+  if (lesson) {
+    e.preventDefault();
+    const li = c.lessons.findIndex((l) => l.path === lesson.dataset.path), L = c.lessons[li], next = c.lessons[li + 1];
+    return openDeckDoc(L.path, {
+      quiz: c.quiz.filter((q) => q.lesson === L.file),
+      end: { h: "End of lesson", html: `<p>${esc(L.title)}</p><p class="row"><button class="btn" data-deck-done>Mark done${next ? " and start the next lesson" : ""}</button></p>
+        <p class="small-note">Educational material, not for patient care.</p>` },
+      onClick: async (ev, close) => {
+        if (!ev.target.closest("[data-deck-done]")) return;
+        const done = c.lessons.filter((l) => l.done).map((l) => l.file);
+        if (!done.includes(L.file)) await api("/api/courses/done", { slug: c.slug, file: L.file, done: true });
+        close();
+        await loadCourses();
+        if (next) $(`#courses-box [data-path="${CSS.escape(next.path)}"]`)?.click();
+      } });
+  }
   const act = e.target.closest("[data-act]")?.dataset.act;
   if (act === "cards") {
     const r = await api("/api/courses/cards", { slug: c.slug });

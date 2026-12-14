@@ -24,6 +24,7 @@ MED_DIR = Path(os.environ.get("PHD_MED_DIR", str(Path.home() / "storage" / "shar
 NOTICE = "Educational reference, not for patient care."
 _lock = threading.Lock()
 _proc: subprocess.Popen | None = None
+_served: list[Path] = []
 
 
 def zims() -> list[Path]:
@@ -40,17 +41,28 @@ def _up() -> bool:
 
 def ensure() -> bool:
     """Start kiwix-serve if needed. False when there is nothing to serve."""
-    global _proc
+    global _proc, _served
     with _lock:
-        if _up():
-            return True
         files = zims()
+        if _up() and files == _served:
+            return True
+        if _up():           # a library was added or removed: restart the reader with the new set
+            if _proc:
+                _proc.terminate()
+                _proc.wait(5)
+            else:
+                subprocess.run(["pkill", "-x", "kiwix-serve"], check=False)
+            for _ in range(20):
+                if not _up():
+                    break
+                time.sleep(0.25)
         exe = shutil.which("kiwix-serve")
         if not files or not exe:
             return False
         _proc = subprocess.Popen([exe, "--address=127.0.0.1", f"--port={PORT}", f"--urlRootLocation={ROOT}",
                                   "--blockexternal", "--nodatealiases", "--threads=2", *map(str, files)],
                                  stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        _served = files
         for _ in range(60):
             if _up():
                 return True
@@ -74,11 +86,20 @@ def proxy(path_qs: str) -> tuple[int, str, bytes]:
     return _get(path_qs)
 
 
+LABELS = {"wikipedia_en_medicine": "Wikipedia Medicine", "libretexts.org_en_med": "LibreTexts Medicine",
+          "libretexts.org_en_math": "LibreTexts Math", "libretexts.org_en_eng": "LibreTexts Engineering",
+          "robotics.stackexchange.com": "Robotics Q&A", "dsp.stackexchange.com": "Signal Processing Q&A"}
+
+
+def label(book: str) -> str:
+    return next((v for k, v in LABELS.items() if book.startswith(k)), book.replace("_", " "))
+
+
 def status() -> dict:
     files = zims()
     part = sorted(MED_DIR.glob("*.part")) if MED_DIR.is_dir() else []
     return {"ready": bool(files) and bool(shutil.which("kiwix-serve")),
-            "files": [{"name": f.stem, "gb": round(f.stat().st_size / 1e9, 2)} for f in files],
+            "files": [{"name": f.stem, "label": label(f.stem), "gb": round(f.stat().st_size / 1e9, 2)} for f in files],
             "downloading": [{"name": p.name, "gb": round(p.stat().st_size / 1e9, 2)} for p in part],
             "notice": NOTICE}
 
@@ -100,7 +121,8 @@ def search(q: str, n: int = 8) -> list[dict]:
                 link = html.unescape(ln.group(1).strip())
                 if not link.startswith(ROOT):
                     link = ROOT + link if link.startswith("/") else f"{ROOT}/{link}"
-                out.append({"title": html.unescape(t.group(1).strip()), "url": link,
+                book = link.split("/")[3] if link.count("/") > 3 else ""
+                out.append({"title": html.unescape(t.group(1).strip()), "url": link, "book": label(book),
                             "snippet": _clean(html.unescape(d.group(1))) if d else ""})
     return out[:n]
 
@@ -139,6 +161,6 @@ def sources(question: str, k: int = 4) -> list[dict]:
         scored = sorted(paras, key=lambda p: -sum(w in p.lower() for w in words))
         for p in ([paras[0]] if paras else []) + scored[:2]:
             if p and all(p != s["text"] for s in out):
-                out.append({"text": p[:900], "title": hit["title"] + " (Wikipedia Medicine)", "doc": hit["url"],
+                out.append({"text": p[:900], "title": f"{hit['title']} ({hit['book']})", "doc": hit["url"],
                             "page": 0, "kind": "medicine"})
     return out[:k]

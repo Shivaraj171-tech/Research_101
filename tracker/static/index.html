@@ -159,14 +159,14 @@
 
   <div class="lsub" id="lsub-medicine" hidden>
     <div class="card">
-      <div class="section-head"><h2>Medical reference</h2><span class="muted" id="med-state"></span></div>
+      <div class="section-head"><h2>Offline reference</h2><span class="muted" id="med-state"></span></div>
       <form id="med-form" class="row">
-        <input name="q" type="search" placeholder="Search anatomy, radiology, trauma, procedures… (works offline)" class="grow">
+        <input name="q" type="search" placeholder="Search medicine, anatomy, math, engineering, robotics Q&amp;A… (works offline)" class="grow">
         <button type="submit">Search</button>
         <button type="button" class="ghost" id="med-ask">✦ Ask</button>
       </form>
       <div class="row" id="med-book"></div>
-      <p class="small-note">Wikipedia Medicine and the OpenStax textbook, on this tablet. Educational reference, not for patient care.</p>
+      <p class="small-note">Wikipedia Medicine, LibreTexts, Robotics and Signal Processing Q&amp;A and the OpenStax textbook, on this tablet. Educational reference, not for patient care.</p>
     </div>
     <div id="med-results"></div>
     <div id="med-topics"></div>
@@ -457,9 +457,18 @@
 
 <!-- reader for docs, theorem pages and run output -->
 <dialog id="reader">
-  <div class="reader-head"><b id="reader-title"></b><button class="ghost small" id="reader-close">Close</button></div>
+  <div class="reader-head"><b id="reader-title"></b><button class="ghost small" id="reader-slides">Slides</button><button class="ghost small" id="reader-close">Close</button></div>
   <div id="reader-body" class="md"></div>
 </dialog>
+
+<!-- slides view for long pages and papers -->
+<div id="deck" hidden>
+  <div class="deck-head"><b id="deck-title"></b><span class="muted" id="deck-count"></span>
+    <button class="ghost small" id="deck-page">Page view</button><button class="ghost small" id="deck-close" aria-label="Close">Close</button></div>
+  <div class="deck-progress"><i id="deck-bar"></i></div>
+  <article id="deck-slide" class="deck-slide"></article>
+  <div class="deck-foot"><button class="ghost" id="deck-prev">Back</button><span class="muted">Swipe, or use the arrow keys</span><button id="deck-next">Next</button></div>
+</div>
 
 <!-- study assistant (on-device model) -->
 <button id="ask-fab" class="fab" aria-label="Ask your papers" title="Ask your papers">
@@ -486,5 +495,6 @@
 <script src="/md.js"></script>
 <script src="/app.js"></script>
 <script src="/sketch.js"></script>
+<script src="/deck.js"></script>
 </body>
 </html>

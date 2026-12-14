@@ -581,3 +581,29 @@ input.sw-sm { width: 20px; height: 20px; min-height: 0; margin: 0; flex: none; a
 .login .brand { justify-content: center; margin-bottom: 16px; font-size: 22px; }
 .login form { display: flex; flex-direction: column; gap: 12px; }
 .login h1 { margin: 0; }
+
+/* slides (decks) */
+body.deck-open { overflow: hidden; }
+#deck { position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; background: var(--bg); }
+#deck[hidden] { display: none; }
+.deck-head { display: flex; align-items: center; gap: 12px; padding: 12px 20px; border-bottom: 1px solid var(--line); }
+.deck-head b { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 17px; }
+.deck-progress { height: 4px; background: var(--line); } .deck-progress i { display: block; height: 100%; background: var(--accent); transition: width .2s; }
+.deck-slide { flex: 1; overflow-y: auto; width: min(980px, 100%); margin: 0 auto; padding: 36px 44px; font-size: 21px; line-height: 1.55; touch-action: pan-y; }
+.deck-slide h2 { font-size: 32px; line-height: 1.2; margin: 0 0 22px; }
+.deck-slide .md { font-size: inherit; } .deck-slide .md h3 { font-size: 24px; margin-top: 18px; }
+.deck-slide .md table { font-size: 17px; display: block; overflow-x: auto; }
+.deck-slide .md img { max-height: 55vh; }
+.deck-slide.cover { display: flex; flex-direction: column; justify-content: center; }
+.deck-slide.cover h2 { font-size: 40px; }
+.deck-slide ul li { margin-bottom: 12px; }
+.deck-cont { font-size: 15px; font-weight: 500; color: var(--muted); vertical-align: middle; margin-left: 8px; }
+.deck-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 20px; border-top: 1px solid var(--line); }
+.deck-foot button { min-width: 130px; min-height: 48px; }
+.deck-q { font-weight: 600; }
+.deck-opts { display: flex; flex-direction: column; gap: 10px; }
+.deck-opt { text-align: left; font-size: 19px; padding: 12px 16px; background: var(--card); color: var(--text); border: 1px solid var(--line); border-radius: 12px; font-weight: 500; }
+.deck-opt.right { border-color: #1a7f37; background: rgba(26,127,55,.12); } .deck-opt.wrong { border-color: #d1242f; background: rgba(209,36,47,.1); }
+.deck-explain { margin-top: 16px; padding: 14px 16px; border-radius: 12px; background: var(--accent-soft); font-size: 18px; }
+.deck-fig { font-size: 22px; font-style: italic; }
+@media (max-width: 700px) { .deck-slide { padding: 22px 20px; font-size: 18px; } .deck-slide h2 { font-size: 25px; } .deck-foot span { display: none; } }

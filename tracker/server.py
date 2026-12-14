@@ -25,6 +25,7 @@ from __future__ import annotations
 
 import csv
 import datetime as dt
+import hashlib
 import json
 import mimetypes
 import os
@@ -52,6 +53,7 @@ import transfer
 import anki
 import sketches
 import auth
+import decks
 import ipaddress
 import inbox
 import learn  # noqa: E402  (tracker/learn.py)
@@ -1203,6 +1205,20 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/auth":
             return self.send_json({"lan": LAN, "password": auth.has_password(self.con), "signed_in": auth.sessions(self.con),
                                    "ip": lan_ip(), "port": int(os.environ.get("PHD_PORT", "8765")), "here": self.local()})
+        if path == "/api/deck/paper":     # slides from a paper's own sentences (cached per PDF)
+            rel = q.get("pdf", "")
+            src = (PDF_DIR / rel).resolve()
+            if not rel or PDF_DIR.resolve() not in src.parents or not src.is_file():
+                return self.send_json({"error": "no such PDF"}, HTTPStatus.NOT_FOUND)
+            cache = DB_PATH.parent / "decks" / (hashlib.sha1(rel.encode()).hexdigest()[:16] + ".json")
+            if cache.exists() and cache.stat().st_mtime >= src.stat().st_mtime:
+                return self.send_json(json.loads(cache.read_text(encoding="utf-8")))
+            d = decks.paper_deck(assistant._pdf_pages(src), q.get("title", ""))
+            if not d["slides"]:
+                return self.send_json({"error": "couldn't read text from this PDF (is it a scan?)"}, HTTPStatus.UNPROCESSABLE_ENTITY)
+            cache.parent.mkdir(exist_ok=True)
+            cache.write_text(json.dumps(d), encoding="utf-8")
+            return self.send_json(d)
         if path == "/api/sketches":
             if q.get("id"):
                 return self.send_json(sketches.load(DB_PATH.parent / "sketches", int(q["id"])))
