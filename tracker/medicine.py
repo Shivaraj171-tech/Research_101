@@ -111,7 +111,7 @@ def search(q: str, n: int = 8) -> list[dict]:
     if not q or not ensure():
         return []
     out = []
-    qs = urllib.parse.urlencode({"pattern": q, "format": "xml", "pageLength": n})   # all installed ZIMs
+    qs = urllib.parse.urlencode({"pattern": q, "format": "xml", "pageLength": n * 3})   # all installed ZIMs
     code, _, body = _get(f"{ROOT}/search?{qs}")
     if code == 200:
         for item in re.findall(r"<item>(.*?)</item>", body.decode("utf-8", "replace"), re.S):
@@ -123,7 +123,10 @@ def search(q: str, n: int = 8) -> list[dict]:
                 if not link.startswith(ROOT):
                     link = ROOT + link if link.startswith("/") else f"{ROOT}/{link}"
                 book = link.split("/")[3] if link.count("/") > 3 else ""
-                out.append({"title": html.unescape(t.group(1).strip()), "url": link, "book": label(book),
+                title = html.unescape(t.group(1).strip())
+                if "/questions/tagged/" in link or "questions/tagged" in title or re.match(r"(Highest Voted|Newest|Active|Unanswered) '", title):
+                    continue                                       # Q&A tag listing pages, not answers
+                out.append({"title": title, "url": link, "book": label(book),
                             "snippet": _clean(html.unescape(d.group(1))) if d else ""})
     return out[:n]
 

@@ -99,13 +99,17 @@ def refresh(connect, force: bool = False) -> None:
             for pid, title, ident in rows:
                 if _pid(ident):
                     continue
-                m = _call("/paper/search/match", {"query": (title or "")[:300], "fields": "title"})
-                p = None
-                if m and m.get("data") and m["data"][0].get("matchScore", 0) > 40:
-                    p = _call(f"/paper/{m['data'][0]['paperId']}", {"fields": "citationCount,references.paperId"})
+                try:                       # one title at a time; a busy API skips it until the next refresh
+                    m = _call("/paper/search/match", {"query": (title or "")[:300], "fields": "title"})
+                    p = None
+                    if m and m.get("data") and m["data"][0].get("matchScore", 0) > 40:
+                        p = _call(f"/paper/{m['data'][0]['paperId']}", {"fields": "citationCount,references.paperId"})
+                except urllib.error.HTTPError:
+                    time.sleep(10)
+                    continue
                 store(pid, p)
                 con.commit()
-                time.sleep(1.2)
+                time.sleep(3)
             _fetch_missing(con)
         except Exception as e:  # noqa: BLE001
             state["error"] = f"Semantic Scholar unreachable ({e.__class__.__name__}); is the tablet online?"
