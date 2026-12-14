@@ -152,9 +152,13 @@ def sources(question: str, k: int = 4) -> list[dict]:
     words = [w for w in dict.fromkeys(re.findall(r"[a-z][a-z\-]{2,}", question.lower())) if w not in stop]
     hits = []
     for n in range(min(len(words), 4), 0, -1):      # all key words first, then fewer
-        hits = search(" ".join(words[:n]), 3)
+        hits = search(" ".join(words[:n]), 10)
         if hits:
             break
+    by_book: dict[str, list] = {}
+    for h in hits:                                   # take the best article from each library in turn
+        by_book.setdefault(h["book"], []).append(h)
+    hits = [h for grp in zip(*[g + [None] * 3 for g in by_book.values()]) for h in grp if h][:3]
     out = []
     for hit in hits:
         paras = article_text(hit["url"]).split("\n")
