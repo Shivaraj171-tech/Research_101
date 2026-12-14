@@ -857,3 +857,10 @@ html { scroll-behavior: smooth; }
   .vs.in * { animation-duration: .01s !important; animation-delay: 0s !important; }
   .vs-ic path { stroke-dashoffset: 0; }
 }
+/* video scenes on the big screen: a light whiteboard panel, shown complete (no per-word reveal) */
+.pv-slide .vid-scene { background: #f7f5ef; color: #1f2937; border-radius: 18px; padding: 28px 34px; }
+.pv-slide .vid-scene * { animation: none !important; }
+.pv-slide .vid-scene .w { opacity: 1; }
+.pv-slide .vid-scene .vs-ic path { stroke-dashoffset: 0; }
+.pv-slide .vid-scene .muted, .pv-slide .vid-scene .vs-cite { color: #6b7280; }
+.vid-share { font-size: 14px; background: #e8efff; color: #1d4ed8; border-radius: 999px; padding: 6px 12px; white-space: nowrap; }

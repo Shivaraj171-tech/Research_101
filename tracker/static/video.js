@@ -238,7 +238,7 @@
   async function presentToggle() {
     W.present = !W.present;
     $("#vid-present").classList.toggle("on", W.present);
-    if (!W.present) { api("/api/present/share", { on: false }).catch(() => {}); return toast("Stopped presenting"); }
+    if (!W.present) { $("#vid-share")?.remove(); api("/api/present/share", { on: false }).catch(() => {}); return toast("Stopped presenting"); }
     sync();
     if (window.LumenOS && LumenOS.bigScreen && LumenOS.bigScreen()) return toast("Showing on the big screen");
     const pick = await new Promise((ok) => {
@@ -255,7 +255,10 @@
     else if (pick === "link") {
       const r = await api("/api/present/share", { on: true }).catch((e) => ({ error: e.message }));
       if (r.error) toast(r.error);
-      else { $("#vid-cap").innerHTML = `On the laptop open <b>${esc(r.url)}</b> (code ${esc(r.code)}). It follows this video.`; }
+      else {
+        $("#vid-present").insertAdjacentHTML("beforebegin", `<span class="vid-share" id="vid-share" title="Open this on the laptop">Laptop: ${esc(r.url.replace(/^https?:\/\//, ""))}</span>`);
+        toast("Open the address shown at the top on the laptop");
+      }
     } else if (!pick) { W.present = false; $("#vid-present").classList.remove("on"); }
   }
 
