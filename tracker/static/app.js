@@ -1755,3 +1755,57 @@ async function loadAlerts() {
     setTimeout(() => loadAlerts().catch(() => {}), 260);
   };
 }
+
+// Voice notes: record → whisper.cpp on the tablet → summary and actions into the meeting form
+const VN = { rec: null, chunks: [], t0: 0, timer: null, stream: null };
+function vnState(html) { $("#vn-state").innerHTML = html; }
+function vnLabel(t) { $("#vn-rec .vn-lbl").textContent = " " + t; }
+async function vnStart() {
+  const ok = await api("/api/voice");
+  if (!ok.whisper || !ok.model) return toast("The speech engine is still being installed on the tablet");
+  try { VN.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); }
+  catch (e) { return toast("Microphone not allowed. Allow it when Android asks, then try again."); }
+  VN.chunks = [];
+  const type = MediaRecorder.isTypeSupported("audio/webm;codecs=opus") ? "audio/webm;codecs=opus" : "";
+  VN.rec = new MediaRecorder(VN.stream, type ? { mimeType: type } : {});
+  VN.rec.ondataavailable = (e) => e.data.size && VN.chunks.push(e.data);
+  VN.rec.onstop = () => vnUpload().catch((e) => vnState(esc(e.message)));
+  VN.rec.start(5000);
+  VN.t0 = Date.now();
+  $("#vn-rec").classList.add("on");
+  vnLabel("Stop and write it down");
+  const tick = () => { const s = Math.round((Date.now() - VN.t0) / 1000); vnState(`<b class="vn-live">Recording ${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}</b>. Keep Lumen open.`); };
+  tick(); VN.timer = setInterval(tick, 1000);
+}
+async function vnUpload() {
+  clearInterval(VN.timer);
+  VN.stream.getTracks().forEach((t) => t.stop());
+  $("#vn-rec").classList.remove("on");
+  vnLabel("Record the meeting");
+  const blob = new Blob(VN.chunks, { type: "audio/webm" });
+  vnState("Saving the recording…");
+  const f = $("#mt-form");
+  const r = await fetch(`/api/voice?meeting=${f.id.value || ""}`, { method: "POST", body: blob, headers: { "Content-Type": "audio/webm" } });
+  const job = await r.json();
+  if (job.error) return vnState(esc(job.error));
+  localStorage.setItem("vn:last", job.id);
+  vnPoll(job.id);
+}
+async function vnPoll(id) {
+  const j = await api(`/api/voice?id=${id}`);
+  if (j.state === "error") { localStorage.removeItem("vn:last"); return vnState(`Couldn't write it down: ${esc(j.error)}. The audio is kept on the tablet.`); }
+  if (j.state !== "done") { vnState(`<span class="spin"></span> ${esc(j.step)}… you can leave this page, it keeps going.`); return setTimeout(() => vnPoll(id).catch(() => {}), 4000); }
+  localStorage.removeItem("vn:last");
+  const f = $("#mt-form");
+  if (f.hidden) editMeeting({});
+  const add = [];
+  if (j.summary.length) add.push(j.summary.map((s) => `- ${s}`).join("\n"));
+  add.push(`Transcript (automatic, may have mistakes):\n\n> ${j.transcript}`);
+  f.notes.value = [f.notes.value.trim(), ...add].filter(Boolean).join("\n\n");
+  $$("#mt-actions .act").forEach((row) => { if (!row.querySelectorAll("input")[1].value.trim()) row.outerHTML = ""; });
+  j.actions.forEach((a) => $("#mt-actions").insertAdjacentHTML("beforeend", actRow({ text: a })));
+  vnState(`Done: ${j.summary.length} summary points and ${j.actions.length} possible actions added. Check them, then Save meeting.`);
+  f.scrollIntoView({ behavior: "smooth" });
+}
+$("#vn-rec").onclick = () => (VN.rec && VN.rec.state === "recording" ? VN.rec.stop() : vnStart().catch((e) => toast(e.message)));
+if (localStorage.getItem("vn:last")) setTimeout(() => vnPoll(localStorage.getItem("vn:last")).catch(() => {}), 1500);

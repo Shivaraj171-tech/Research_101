@@ -698,3 +698,13 @@ html { scroll-behavior: smooth; }
 .alert-paper details p { margin: 6px 0 0; font-size: 14px; line-height: 1.5; }
 .alert-paper .row { flex-shrink: 0; }
 .alert-paper.leaving { opacity: 0; transform: translateX(40px); }
+
+/* voice notes */
+.voice-bar { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin: 6px 0 2px; }
+.vn-dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; background: #d93025; vertical-align: -1px; }
+#vn-rec.on { background: #fde8e7; border-color: #d93025; color: #a50e0e; }
+#vn-rec.on .vn-dot { animation: vnPulse 1.2s ease-in-out infinite; }
+@keyframes vnPulse { 50% { transform: scale(.6); opacity: .5; } }
+.vn-live { color: #a50e0e; }
+.spin { display: inline-block; width: 12px; height: 12px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: spin .8s linear infinite; vertical-align: -1px; }
+@keyframes spin { to { transform: rotate(360deg); } }

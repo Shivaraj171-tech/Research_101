@@ -75,7 +75,7 @@
   async function load() {
     G = await api("/api/citemap");
     const s = G.state;
-    $("#cm-status").textContent = s.running ? `Matching papers with OpenAlex… ${s.done} of ${s.total}`
+    $("#cm-status").textContent = s.running ? `Matching papers with Semantic Scholar… ${s.done} of ${s.total}`
       : s.error ? s.error : G.nodes.length ? `${G.nodes.length} papers matched, ${G.links.length} citations between them${G.unmatched ? ` · ${G.unmatched} not found` : ""}${s.finished ? ` · updated ${s.finished.replace("T", " ")}` : ""}`
       : "Not built yet. Tap Refresh (needs internet, about a minute).";
     clearTimeout(poll);
@@ -83,7 +83,7 @@
     if (G.nodes.length) draw();
     $("#cm-missing").innerHTML = G.missing.length ? G.missing.map((m) => `<div class="card cm-miss">
         <div><b>${esc(m.title)}</b><span class="muted">${esc(m.authors || "")} ${m.year || ""} · cited by ${m.cited_by_yours} of your papers · ${(m.cited_by || 0).toLocaleString()} citations</span></div>
-        ${m.doi ? `<button class="small" data-add="${esc(m.doi)}">Add</button>` : ""}</div>`).join("")
+        <button class="small" data-add="${esc(m.ref || m.title)}">Add</button></div>`).join("")
       : `<p class="muted">Nothing yet.</p>`;
   }
 

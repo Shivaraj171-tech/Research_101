@@ -57,6 +57,7 @@ import alerts
 import citations
 import decks
 import present
+import voice
 import ipaddress
 import inbox
 import learn  # noqa: E402  (tracker/learn.py)
@@ -71,6 +72,7 @@ BACKUP_DIR = Path(os.environ.get("PHD_BACKUP_DIR", HERE / "backups"))
 BACKUP_KEEP = int(os.environ.get("PHD_BACKUP_KEEP", 30))
 GH_REPO = os.environ.get("PHD_REPO", "Shivaraj171-tech/Research_101")
 TEXTBOOKS_CSV = REPO_ROOT / "library" / "textbooks.csv"
+VOICE_DIR = DB_PATH.parent / "voice"
 PDF_DIR = Path(os.environ.get("PHD_PDF_DIR", REPO_ROOT / "library" / "pdfs")).expanduser()
 RUNNER = os.environ.get("PHD_RUNNER", "")
 # --- security: only this device may use the platform (see README "Security")
@@ -920,6 +922,17 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send_json({"id": run_script(self.con, b["script"], b.get("args", ""))})
             except (ValueError, KeyError) as e:
                 return self.send_json({"error": str(e)}, HTTPStatus.BAD_REQUEST)
+        if u.path == "/api/voice":  # raw audio upload; transcribed in the background on the tablet
+            try:
+                n = int(self.headers.get("Content-Length") or 0)
+                if not 0 < n <= 300 * 1024 * 1024:
+                    raise ValueError("Recording missing or over 300 MB")
+                mid = parse_qs(u.query).get("meeting", [""])[0]
+                job = voice.start(VOICE_DIR, self.rfile.read(n), int(mid) if mid.isdigit() else None,
+                                  voice.model_summariser(assistant.stream_answer))
+                return self.send_json(job)
+            except ValueError as e:
+                return self.send_json({"error": str(e)}, HTTPStatus.BAD_REQUEST)
         if u.path == "/api/papers/pdf":  # raw PDF upload for a paper without one
             try:
                 return self.upload_pdf(int(parse_qs(u.query)["id"][0]))
@@ -1161,6 +1174,8 @@ class Handler(BaseHTTPRequestHandler):
             return self.send_json({"meetings": research.meetings(self.con)})
         if path == "/api/week":
             return self.send_json(research.week(self.con, int(q.get("offset", 0) or 0)))
+        if path == "/api/voice":
+            return self.send_json(voice.get(VOICE_DIR, q.get("id", "")) if q.get("id") else voice.ready())
         if path == "/api/alerts":
             return self.send_json(alerts.listing(self.con))
         if path == "/api/citemap":

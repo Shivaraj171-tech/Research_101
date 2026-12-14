@@ -170,7 +170,7 @@
     </div>
     <div class="card">
       <h2>Papers your library keeps citing that you don't have</h2>
-      <p class="muted">Cited by two or more of your papers. Data from OpenAlex.</p>
+      <p class="muted">Cited by two or more of your papers. Data from Semantic Scholar.</p>
       <div id="cm-missing"></div>
     </div>
   </div>
@@ -311,6 +311,10 @@
       <input type="hidden" name="id">
       <div class="row"><input name="day" type="date" aria-label="Day"><input name="who" placeholder="With (Supervisor)"></div>
       <label>Agenda: what I want to ask or show<textarea name="agenda" rows="3"></textarea></label>
+      <div class="voice-bar">
+        <button type="button" class="ghost" id="vn-rec"><span class="vn-dot"></span><span class="vn-lbl"> Record the meeting</span></button>
+        <span class="muted" id="vn-state">Recorded and written down on the tablet only. Ask before you record.</span>
+      </div>
       <label>Notes: what was said<textarea name="notes" rows="4"></textarea></label>
       <h3>Actions</h3>
       <div id="mt-actions"></div>

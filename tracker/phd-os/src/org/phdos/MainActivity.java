@@ -13,6 +13,7 @@ import android.os.Handler;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
+import android.webkit.PermissionRequest;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceError;
@@ -61,6 +62,16 @@ public class MainActivity extends Activity {
     WebView web;
     ValueCallback<Uri[]> fileCb;
     static final int PICK_FILE = 7;
+    static final int MIC = 8;
+    PermissionRequest micReq;   // a page asked for the microphone (voice notes)
+
+    @Override public void onRequestPermissionsResult(int code, String[] perms, int[] res) {
+        if (code != MIC || micReq == null) return;
+        if (res.length > 0 && res[0] == PackageManager.PERMISSION_GRANTED)
+            micReq.grant(new String[] { PermissionRequest.RESOURCE_AUDIO_CAPTURE });
+        else micReq.deny();
+        micReq = null;
+    }
 
     @Override protected void onActivityResult(int req, int res, Intent data) {
         super.onActivityResult(req, res, data);
@@ -104,6 +115,23 @@ public class MainActivity extends Activity {
         web.addJavascriptInterface(bridge, "LumenOS");
         web.setWebViewClient(new Client());
         web.setWebChromeClient(new WebChromeClient() {
+            // voice notes: only Lumen's own pages may use the microphone, and Android asks the user once
+            @Override public void onPermissionRequest(PermissionRequest req) {
+                runOnUiThread(() -> {
+                    String host = req.getOrigin() == null ? "" : String.valueOf(req.getOrigin().getHost());
+                    boolean local = host.equals("localhost") || host.equals("127.0.0.1");
+                    boolean audioOnly = req.getResources().length == 1
+                        && PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(req.getResources()[0]);
+                    if (!local || !audioOnly) { req.deny(); return; }
+                    if (checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
+                        req.grant(req.getResources());
+                    } else {
+                        if (micReq != null) micReq.deny();
+                        micReq = req;
+                        requestPermissions(new String[] { android.Manifest.permission.RECORD_AUDIO }, MIC);
+                    }
+                });
+            }
             // lets the platform's "+ PDF" button pick a file from the tablet
             @Override public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb, FileChooserParams params) {
                 if (fileCb != null) fileCb.onReceiveValue(null);

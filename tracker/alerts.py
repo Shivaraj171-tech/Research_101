@@ -108,7 +108,16 @@ def run(connect) -> None:
 
 def listing(con, limit: int = 30) -> dict:
     con.executescript(SCHEMA)
-    rows = con.execute("SELECT * FROM alerts WHERE state='new' ORDER BY found DESC, year DESC LIMIT ?", (limit,)).fetchall()
+    rows = con.execute("SELECT * FROM alerts WHERE state='new' ORDER BY found DESC, year DESC").fetchall()
+    by: dict[str, list] = {}
+    for r in rows:
+        by.setdefault(r["folder"], []).append(r)
+    mixed = []
+    while any(by.values()) and len(mixed) < limit:         # one from each topic in turn
+        for f in sorted(by):
+            if by[f] and len(mixed) < limit:
+                mixed.append(by[f].pop(0))
+    rows = mixed
     last = con.execute("SELECT v FROM kv WHERE k='alerts_last'").fetchone()
     return {"papers": [dict(r) for r in rows], "last": last[0] if last else "", "state": state}
 
