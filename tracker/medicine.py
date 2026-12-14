@@ -124,9 +124,17 @@ def article_text(url: str, limit: int = 6000) -> str:
 
 def sources(question: str, k: int = 4) -> list[dict]:
     """Best-matching paragraphs from the top articles, shaped like assistant search results."""
-    words = {w for w in re.findall(r"[a-z][a-z\-]{2,}", question.lower())}
+    stop = {"what", "which", "when", "where", "why", "how", "does", "did", "the", "and", "for", "are", "was",
+            "with", "that", "this", "from", "into", "about", "matter", "matters", "explain", "tell", "between",
+            "difference", "mean", "means", "use", "used", "can", "you", "its", "their", "there", "is", "in", "of"}
+    words = [w for w in dict.fromkeys(re.findall(r"[a-z][a-z\-]{2,}", question.lower())) if w not in stop]
+    hits = []
+    for n in range(min(len(words), 4), 0, -1):      # all key words first, then fewer
+        hits = search(" ".join(words[:n]), 3)
+        if hits:
+            break
     out = []
-    for hit in search(question, 3):
+    for hit in hits:
         paras = article_text(hit["url"]).split("\n")
         scored = sorted(paras, key=lambda p: -sum(w in p.lower() for w in words))
         for p in ([paras[0]] if paras else []) + scored[:2]:
