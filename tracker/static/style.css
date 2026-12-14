@@ -1028,3 +1028,30 @@ button:not(.ghost):not(.plan-go):not(.plan-tick):not(.dm):not(.rail-theme):not(.
   background: var(--accent); color: var(--on-accent); }
 .plan-list li.done .plan-tick, .cal-cell.today .dn, .rail-logo { color: var(--on-accent); }
 .plan-tick { background: transparent; }
+
+/* deadline plan, meeting summary, takeaways */
+.pl-intro { margin: 0 0 12px; }
+.pl-meta { display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; font-size: 14px; }
+.pl-meta .bar { height: 8px; border-radius: 4px; background: var(--card2); overflow: hidden; }
+.pl-meta .bar i { display: block; height: 100%; background: var(--accent); }
+.pl-week { border-top: 1px solid var(--line); padding: 8px 0; }
+.pl-week.now .pl-wk { color: var(--accent); }
+.pl-wk { font-size: 12.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+.pl-step { display: flex; align-items: center; gap: 8px; padding: 3px 0; }
+.pl-step input[type=checkbox] { width: 22px; height: 22px; flex: none; accent-color: var(--accent); }
+.pl-step input[name=title] { flex: 1; min-width: 0; border-color: transparent; background: transparent; padding: 6px 8px; }
+.pl-step input[name=title]:focus { border-color: var(--line); background: var(--card2); }
+.pl-step input[name=hours] { width: 70px; }
+.pl-step.done input[name=title] { text-decoration: line-through; color: var(--muted); }
+.pl-done summary { cursor: pointer; color: var(--muted); padding: 6px 0; }
+.pl-add input[name=title] { flex: 1; }
+.pl-add input[name=hours] { width: 80px; }
+.mt-sum .section-head { align-items: center; }
+.mt-sum-prev { background: var(--card2); border-radius: 12px; padding: 4px 16px; margin: 10px 0; max-height: 420px; overflow: auto; }
+dialog.tk { max-width: 640px; width: calc(100% - 32px); }
+.tk-form { display: flex; flex-direction: column; gap: 10px; }
+.tk-form textarea { width: 100%; }
+.tk-claims { display: flex; flex-direction: column; gap: 6px; max-height: 240px; overflow: auto; }
+.tk-claim { display: flex; gap: 10px; align-items: center; font-size: 14px; }
+.tk-claim span { flex: 1; }
+.th-takes li { margin-bottom: 8px; font-size: 13.5px; }

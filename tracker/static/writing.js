@@ -78,6 +78,7 @@
         <aside class="th-side card">
           <input id="th-q" type="search" placeholder="Find papers, highlights, notes…">
           <div id="th-hits"><p class="muted">Search your library to cite a paper or quote a highlight.</p></div>
+          ${(c.takeaways || []).length ? `<h3>Your takeaways for this chapter</h3><ul class="th-claims th-takes">${c.takeaways.map((x) => `<li><b>${esc(x.title)}</b>${x.year ? ` (${x.year})` : ""}<br>${esc(x.text)}</li>`).join("")}</ul>` : ""}
           ${c.claims.length ? `<h3>Claims in this chapter</h3><ul class="th-claims">${c.claims.map((x) => `<li>${esc(x.text)}</li>`).join("")}</ul>` : ""}
           ${c.experiments.length ? `<h3>Experiments</h3><ul class="th-claims">${c.experiments.map((x) => `<li>${esc(x.code)} ${esc(x.title)} · ${STATUS_LABEL[x.status]}</li>`).join("")}</ul>` : ""}
         </aside>

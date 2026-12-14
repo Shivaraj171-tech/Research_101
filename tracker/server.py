@@ -48,6 +48,7 @@ import assistant
 import power
 import research
 import writing
+import planner
 import medicine
 import calendar_view
 import transfer
@@ -227,6 +228,7 @@ def init_db(con: sqlite3.Connection) -> None:
     con.executescript(SCHEMA)
     con.executescript(research.SCHEMA)
     con.executescript(writing.SCHEMA)
+    con.executescript(planner.SCHEMA)
     writing.seed(con, REPO_ROOT)
     con.executescript(calendar_view.SCHEMA)
     con.executescript(sketches.SCHEMA)
@@ -1199,7 +1201,15 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/thesis":
             return self.send_json(writing.chapters(self.con))
         if path == "/api/thesis/chapter":
-            return self.send_json(writing.chapter(self.con, int(q["id"])))
+            return self.send_json({**writing.chapter(self.con, int(q["id"])), "takeaways": planner.takeaways(self.con, chapter_id=int(q["id"]))})
+        if path == "/api/plan":
+            return self.send_json(planner.plans(self.con))
+        if path == "/api/plan/today":
+            return self.send_json({"step": planner.today_step(self.con)})
+        if path == "/api/meeting/summary":
+            return self.send_json(planner.meeting_summary(self.con, q.get("since", "")))
+        if path == "/api/takeaways":
+            return self.send_json({"takeaways": planner.takeaways(self.con, paper_id=int(q["paper"]) if q.get("paper") else None)})
         if path == "/api/experiments":
             return self.send_json(writing.experiments(self.con))
         if path == "/api/claims":
@@ -1501,6 +1511,13 @@ class Handler(BaseHTTPRequestHandler):
             else:
                 laptopkeys.revoke(str(b.get("label", "")))
             return self.send_json({"ok": True})
+        if path == "/api/plan/step":
+            if b.get("delete"):
+                planner.delete_step(c, int(b["id"]))
+                return self.send_json({"ok": True})
+            return self.send_json({"id": planner.save_step(c, b)})
+        if path == "/api/takeaways":
+            return self.send_json({"id": planner.save_takeaway(c, b, now())})
         if path == "/api/thesis/save":
             return self.send_json({"id": writing.save_chapter(c, b)})
         if path == "/api/thesis/move":

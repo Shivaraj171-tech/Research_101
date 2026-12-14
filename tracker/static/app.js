@@ -329,6 +329,7 @@ $("#lib-list").addEventListener("change", async (e) => {
   const id = +e.target.closest("[data-id]").dataset.id;
   await api("/api/papers/update", { id, status: e.target.value });
   lib.papers.find((p) => p.id === id).status = e.target.value;
+  if (e.target.value === "done" && window.askTakeaway) window.askTakeaway(id, lib.papers.find((p) => p.id === id).title);
   e.target.closest(".paper").className = `card lib paper ${e.target.value}`;
   toast("Saved");
 });
@@ -1044,7 +1045,9 @@ async function buildPlan(d, heroDoc) {
   const courses = (await api("/api/courses").catch(() => ({ courses: [] }))).courses;
   const lesson = courses.flatMap((c) => c.lessons.map((l) => ({ ...l, course: c.title }))).find((l) => !l.done);
   const recall = (d.continue || [])[1] || (d.continue || [])[0];
+  const st = (await api("/api/plan/today").catch(() => ({}))).step;
   const items = [
+    st && { id: "step:" + st.step_id, min: st.minutes, t: st.step, s: `${st.deadline} · ${st.days_left} days left`, go: () => (location.hash = "#research/plan") },
     n && { id: "cards", min: Math.min(15, Math.max(5, Math.ceil(n / 4))), t: "Review flashcards", s: `${n} cards due or new`, go: () => (location.hash = "#learn") },
     lesson && { id: "lesson:" + lesson.path, min: 10, t: "One lesson, as slides", s: `${lesson.title}`, go: () => { pendingLesson = lesson.path; pendingSub = "courses"; location.hash = "#learn"; } },
     heroDoc && { id: "read:" + heroDoc.doc, min: 15, t: heroDoc.verb, s: heroDoc.title, go: () => (location.href = readerUrl(heroDoc.doc, heroDoc.id)) },
@@ -1571,7 +1574,7 @@ function showResSub(sub) {
   $$("#res-tabs button").forEach((b) => b.classList.toggle("on", b.dataset.rsub === sub));
   $$("#view-research .rsub").forEach((d) => (d.hidden = d.id !== `rsub-${sub}`));
   ({ thesis: () => window.loadThesis(), experiments: () => window.loadExperiments(), claims: () => window.loadClaims(),
-     week: loadWeek, notebook: loadNotebook, meetings: loadMeetings, sketch: () => window.loadSketch(), work: async () => {} })[sub]().catch((e) => toast(e.message));
+     plan: () => window.loadPlan(), week: loadWeek, notebook: loadNotebook, meetings: loadMeetings, sketch: () => window.loadSketch(), work: async () => {} })[sub]().catch((e) => toast(e.message));
 }
 $("#res-tabs").onclick = (e) => { const b = e.target.closest("button"); if (b) showResSub(b.dataset.rsub); };
 const fmtH = (m) => `${(m / 60).toFixed(1)} h`;
@@ -1709,6 +1712,7 @@ $("#mt-list").addEventListener("change", async (e) => {
 });
 
 async function loadResearch() {
+  if (routeArgs.sub && $(`#res-tabs [data-rsub="${routeArgs.sub}"]`)) resSub = routeArgs.sub;
   showResSub(resSub);
   research = await api("/api/research");
   const statuses = ["open", "sketch", "checked", "proved"];
