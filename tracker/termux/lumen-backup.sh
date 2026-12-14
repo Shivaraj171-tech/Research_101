@@ -1,6 +1,6 @@
 #!/data/data/com.termux/files/usr/bin/bash
 # Lumen OS backup: your study database, notes, highlights and PDFs in one file.
-#   ~/storage/shared/Lumen-backups/lumen-YYYY-MM-DD.tar   (keeps the newest 3)
+#   ~/storage/shared/Lumen-backups/lumen-YYYY-MM-DD.tar   (keeps the newest 3; 6 more on the SD card)
 # The PC copies it with E:\tablet\backup-tablet.ps1. If rclone has a remote named "gdrive",
 # the file is also copied to Google Drive (folder Lumen-backups). Run weekly by cron, or from System.
 set -u
@@ -28,6 +28,15 @@ rm -f "$TMP/phd.sqlite3"
 ls -1t "$OUT"/lumen-*.tar | tail -n +4 | xargs -r rm -f
 echo "saved $OUT/lumen-$DAY.tar ($(du -h "$OUT/lumen-$DAY.tar" | cut -f1))"
 date +%s > "$HOME/.lumen/last-backup" 2>/dev/null || { mkdir -p "$HOME/.lumen"; date +%s > "$HOME/.lumen/last-backup"; }
+
+# a second copy on the SD card, if there is one (separate from the tablet's own memory); keeps 6
+SD="$HOME/storage/external-1"
+if [ -d "$SD" ] && [ -w "$SD" ]; then
+  mkdir -p "$SD/Lumen/Lumen-backups"
+  cp "$OUT/lumen-$DAY.tar" "$SD/Lumen/Lumen-backups/lumen-$DAY.tar.part" && mv "$SD/Lumen/Lumen-backups/lumen-$DAY.tar.part" "$SD/Lumen/Lumen-backups/lumen-$DAY.tar" \
+    && echo "copied to the SD card"
+  ls -1t "$SD/Lumen/Lumen-backups"/lumen-*.tar | tail -n +7 | xargs -r rm -f
+fi
 
 if command -v rclone >/dev/null && rclone listremotes 2>/dev/null | grep -q '^gdrive:'; then
   rclone copy "$OUT/lumen-$DAY.tar" gdrive:Lumen-backups && echo "copied to Google Drive"

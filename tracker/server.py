@@ -50,6 +50,7 @@ import research
 import medicine
 import calendar_view
 import transfer
+import storage
 import laptopkeys
 import anki
 import sketches
@@ -768,6 +769,12 @@ class Handler(BaseHTTPRequestHandler):
         u = urlparse(self.path)
         if not self.auth_ok(u.path):
             return None
+        if u.path.startswith("/sd/"):                  # files on the SD card (Lumen folder)
+            try:
+                f = storage.file_path(unquote(u.path[4:]))
+            except ValueError:
+                return self.send_error(HTTPStatus.NOT_FOUND)
+            return self.serve_file(f.parent, f.name)
         if u.path.startswith("/pdf/"):
             return self.serve_file(PDF_DIR, u.path[5:])
         if u.path.startswith("/repo/"):
@@ -1272,6 +1279,10 @@ class Handler(BaseHTTPRequestHandler):
             if q.get("id"):
                 return self.send_json(sketches.load(DB_PATH.parent / "sketches", int(q["id"])))
             return self.send_json({"sketches": sketches.listing(self.con)})
+        if path == "/api/storage":
+            return self.send_json(storage.status())
+        if path == "/api/storage/sd":
+            return self.send_json(storage.listing(q.get("path", "")))
         if path == "/api/laptops":
             return self.send_json(laptopkeys.listing())
         if path == "/api/transfer":
@@ -1438,6 +1449,12 @@ class Handler(BaseHTTPRequestHandler):
             r = anki.import_apkg(c, f, DB_PATH.parent / "anki-media", b.get("deck") or None)
             f.unlink()
             return self.send_json(r)
+        if path == "/api/storage/books":
+            storage.move_books(bool(b.get("to_sd")))
+            return self.send_json({"ok": True})
+        if path == "/api/storage/mkdir":
+            storage.mkdir(str(b.get("path", "")))
+            return self.send_json({"ok": True})
         if path in ("/api/laptops/approve", "/api/laptops/reject", "/api/laptops/revoke"):
             if not self.local():                    # only someone holding the tablet can let a laptop in
                 return self.send_json({"error": "Approve laptops on the tablet itself"}, HTTPStatus.FORBIDDEN)

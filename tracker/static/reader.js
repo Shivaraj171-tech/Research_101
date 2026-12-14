@@ -42,7 +42,8 @@ function toast(msg) {
   toast.t = setTimeout(() => t.classList.remove("show"), 1800);
 }
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-const pdfUrl = "/pdf/" + DOC.split("/").map(encodeURIComponent).join("/");
+const SD = params.get("sd") || "";               // a PDF on the SD card
+const pdfUrl = SD ? "/sd/" + SD.split("/").map(encodeURIComponent).join("/") : "/pdf/" + DOC.split("/").map(encodeURIComponent).join("/");
 const debounce = (fn, ms) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; };
 
 // ---------- loading ----------

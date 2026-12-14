@@ -29,7 +29,15 @@ _served: list[Path] = []
 
 
 def zims() -> list[Path]:
-    return sorted(MED_DIR.glob("*.zim")) if MED_DIR.is_dir() else []
+    """Books on the tablet and on the SD card (Lumen/Lumen-medicine), one file per book."""
+    import storage
+    seen, out = set(), []
+    for d in (MED_DIR, storage.sd_dir("Lumen-medicine") if storage.sd_root() else None):
+        for f in sorted(d.glob("*.zim")) if d and d.is_dir() else []:
+            if f.name not in seen:
+                seen.add(f.name)
+                out.append(f)
+    return sorted(out, key=lambda f: f.name)
 
 
 def _up() -> bool:

@@ -778,6 +778,60 @@ $("#anki-file").onchange = async (e) => {
   } catch (err) { st.textContent = err.message; }
 };
 
+// --- storage: tablet memory and the SD card
+let sdPath = "";
+const bar = (s) => `<div class="st-bar"><i style="width:${Math.round(100 * s.used_gb / s.total_gb)}%"></i></div>
+  <p class="muted">${s.free_gb} GB free of ${s.total_gb} GB</p>`;
+async function loadStorage() {
+  const s = await api("/api/storage");
+  $("#st-state").textContent = s.sd ? "Tablet + SD card" : "Tablet only";
+  $("#st-body").innerHTML = `
+    <div class="st-grid">
+      <div><h3>Tablet</h3>${s.internal ? bar(s.internal) : ""}
+        <ul class="st-list">${s.internal_folders.map((f) => `<li>${esc(f.name)}<span>${f.gb} GB</span></li>`).join("")}</ul></div>
+      <div><h3>SD card</h3>${s.sd ? bar(s.sd) + `<ul class="st-list">${(s.sd_folders || []).map((f) => `<li>${esc(f.name)}<span>${f.gb} GB</span></li>`).join("") || "<li class='muted'>Empty</li>"}</ul>`
+        : `<p class="muted">No SD card found. Put one in, then reopen this page.</p>`}</div>
+    </div>
+    ${s.sd ? `
+      <div class="row st-actions">
+        ${s.books_internal_gb ? `<button class="ghost" id="st-books-sd">Move reference books to the SD card (${s.books_internal_gb} GB)</button>` : ""}
+        ${s.books_on_sd ? `<button class="ghost" id="st-books-in">Move reference books back to the tablet</button>` : ""}
+        <button class="ghost" id="st-browse">Browse the SD card</button>
+      </div>
+      ${s.job.running ? `<p><span class="spin"></span> ${esc(s.job.msg)}</p>` : s.job.error ? `<p class="err">${esc(s.job.error)}</p>` : s.job.msg ? `<p class="muted">${esc(s.job.msg)}</p>` : ""}
+      <p class="muted small-note">Each weekly backup is also copied to the SD card. Lumen keeps its files on the card in Android/data/com.termux/files/Lumen; Android deletes that folder if Termux is uninstalled.</p>
+      <div id="st-files" hidden></div>` : ""}`;
+  const mv = (toSd) => async () => {
+    if (!confirm(toSd ? "Move the reference books to the SD card? They work the same from there." : "Move the reference books back to the tablet?")) return;
+    try { await api("/api/storage/books", { to_sd: toSd }); toast("Moving… you can keep using Lumen"); } catch (e) { toast(e.message); }
+    loadStorage();
+  };
+  $("#st-books-sd")?.addEventListener("click", mv(true));
+  $("#st-books-in")?.addEventListener("click", mv(false));
+  $("#st-browse")?.addEventListener("click", () => { $("#st-files").hidden = !$("#st-files").hidden; if (!$("#st-files").hidden) sdOpen(sdPath); });
+  if (s.job.running) setTimeout(() => { if (!$("#view-system").hidden) loadStorage(); }, 4000);
+}
+async function sdOpen(path) {
+  sdPath = path;
+  const r = await api(`/api/storage/sd?path=${encodeURIComponent(path)}`);
+  const up = path ? path.split("/").slice(0, -1).join("/") : null;
+  $("#st-files").innerHTML = `<div class="section-head"><h3>SD card / ${esc(r.path || "Lumen")}</h3>
+      <button class="small ghost" id="sd-new">New folder</button></div>
+    <ul class="st-files">${up !== null ? `<li><a href="#" data-sd-dir="${esc(up)}">⬑ Up</a></li>` : ""}
+    ${r.items.map((i) => {
+      const p = (r.path ? r.path + "/" : "") + i.name;
+      return i.dir ? `<li><a href="#" data-sd-dir="${esc(p)}">📁 ${esc(i.name)}</a></li>`
+        : `<li><a href="${/\.pdf$/i.test(i.name) ? `/reader.html?sd=${encodeURIComponent(p)}` : `/sd/${p.split("/").map(encodeURIComponent).join("/")}`}" target="_blank">📄 ${esc(i.name)}</a><span class="muted">${i.mb} MB · ${esc(i.when)}</span></li>`;
+    }).join("") || "<li class='muted'>Nothing here yet.</li>"}</ul>`;
+  $$("#st-files [data-sd-dir]").forEach((a) => a.onclick = (e) => { e.preventDefault(); sdOpen(a.dataset.sdDir); });
+  $("#sd-new").onclick = async () => {
+    const n = prompt("Folder name");
+    if (!n) return;
+    await api("/api/storage/mkdir", { path: (r.path ? r.path + "/" : "") + n.replace(/[\/]/g, "-") });
+    sdOpen(r.path);
+  };
+}
+
 // --- laptop copy: laptops that may copy the tablet over SSH (approved here with one tap)
 async function loadLaptops() {
   const r = await api("/api/laptops");
@@ -825,6 +879,7 @@ async function loadSystem() {
   loadTransfer().catch((e) => toast(e.message));
   loadLan().catch(() => {});
   loadLaptops().catch(() => {});
+  loadStorage().catch(() => {});
   loadPower().catch((e) => { $("#pw-info").innerHTML = `<dt>Error</dt><dd>${esc(e.message)}</dd>`; });
   const s = await api("/api/system");
   const app = OS ? OS.version() : (navigator.userAgent.match(/PhDOS\/([\d.]+)/) || [])[1];
