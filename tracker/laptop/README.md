@@ -56,6 +56,31 @@ and runs Lumen from that copy in the laptop's browser. Nothing on the tablet is 
   laptop; the tablet is the original. New PDFs go back with `push`.
 - A copy of the database is kept for each day, for 60 days, in `~/Lumen-copy/db-history/`.
 
+## Use your laptop's AI model from the tablet
+
+Run a model on the laptop, then link the two. While linked, the tablet's **Ask** and the reader's
+**Assistant** use the laptop's model (with twice as many sources), and fall back to the tablet's own
+small model the moment the laptop goes away. The answer says which one wrote it.
+
+```bash
+# 1. a model on the laptop: llama.cpp ...
+llama-server -m ~/models/your-model.gguf --port 8080 -c 16384 -ngl 99
+#    ... or Ollama
+ollama serve            # and once: ollama pull <model>
+
+# 2. the link (in another terminal)
+python3 lumen_laptop.py link                       # finds llama-server (8080) or Ollama (11434)
+python3 lumen_laptop.py link --port 1234 --model qwen3:8b   # any other OpenAI-compatible server
+python3 lumen_laptop.py link on                    # keep it linked in the background (systemd)
+```
+
+While linked, the **live tablet** also opens in the laptop's browser at http://127.0.0.1:18765:
+what you change there is changed on the tablet (unlike `serve`, which works on a copy).
+
+How it works: one SSH connection from the laptop to the tablet (the key you approved in setup).
+It carries the model's port to the tablet's loopback (127.0.0.1:8790) and the tablet's Lumen to the
+laptop's loopback (127.0.0.1:18765). Nothing is opened to the Wi-Fi on either side.
+
 ## If the tablet's data is ever lost
 
 ```bash
@@ -73,4 +98,4 @@ Papers come back with `push` (put them in `~/Lumen-copy/PhD-papers/` first; they
 - To take a laptop's access away: tablet → Lumen → System → Laptop copy → **Stop access**.
 - The copy folder is `~/Lumen-copy` (change it with `LUMEN_COPY=/path`, or `"copy"` in laptop.json).
 - On the laptop, the offline reference search needs `kiwix-serve` (`sudo apt install kiwix-tools`) and
-  `pull --books`; the AI assistant and voice-note transcription only run on the tablet.
+  `pull --books`; voice-note transcription only runs on the tablet; for the AI, see *Use your laptop's AI model* above.

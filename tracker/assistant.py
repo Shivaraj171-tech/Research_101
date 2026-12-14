@@ -25,6 +25,10 @@ MODEL = Path(os.environ.get("PHD_MODEL", Path.home() / "models" / "Qwen3.5-0.8B-
 PORT = int(os.environ.get("PHD_LLM_PORT", 8766))
 THREADS = int(os.environ.get("PHD_LLM_THREADS", os.cpu_count() or 4))
 IDLE_STOP = 15 * 60
+# The laptop's model, reached through the laptop's SSH link (lumen_laptop.py link): its port on the
+# laptop is forwarded to this port on the tablet's loopback, so nothing is opened to the network.
+LAPTOP_PORT = int(os.environ.get("PHD_LAPTOP_LLM_PORT", 8790))
+LAPTOP_MODEL_FILE = Path.home() / ".lumen" / "laptop-model"
 CHUNK_WORDS, OVERLAP = 110, 20
 
 SCHEMA = """
@@ -187,8 +191,39 @@ def status(con: sqlite3.Connection) -> dict:
     except sqlite3.OperationalError:
         n = docs = 0
     return {"model": MODEL.name if MODEL.exists() else None, "llama": bool(shutil.which("llama-server")),
+            "laptop": laptop(),
             "running": _healthy(), "passages": n, "documents": docs, "building": state["building"],
             "error": state["error"]}
+
+
+# ------------------------------------------------------------------ the laptop's model
+_lap = {"at": 0.0, "name": None}
+
+
+def laptop() -> str | None:
+    """Name of the laptop's model when the laptop is linked and its model answers, else None (cached 15 s)."""
+    if time.time() - _lap["at"] < 15:
+        return _lap["name"]
+    name = None
+    try:
+        with urllib.request.urlopen(f"http://127.0.0.1:{LAPTOP_PORT}/v1/models", timeout=2) as r:
+            ids = [m.get("id", "") for m in json.load(r).get("data", [])]
+        chosen = LAPTOP_MODEL_FILE.read_text().strip() if LAPTOP_MODEL_FILE.exists() else ""
+        name = chosen or (Path(ids[0]).name if ids else "laptop model")
+    except Exception:  # noqa: BLE001
+        pass
+    _lap.update(at=time.time(), name=name)
+    return name
+
+
+def via() -> dict:
+    lap = laptop()
+    return {"where": "laptop", "model": lap} if lap else {"where": "tablet", "model": MODEL.stem}
+
+
+def sources_k(n: int) -> int:
+    """More sources when the laptop's larger model and context are available."""
+    return n * 2 if laptop() else n
 
 
 # ------------------------------------------------------------------ the model
@@ -264,11 +299,29 @@ def build_messages(mode: str, question: str, sources: list[dict], sel: str = "",
 
 
 def stream_answer(messages: list[dict], max_tokens: int = 320):
-    """Yield text pieces from the local model as it writes them."""
+    """Yield text pieces as the model writes them: the laptop's model when linked, else the tablet's."""
+    lap = laptop()
+    if lap:
+        wrote = False
+        try:
+            for piece in _stream(LAPTOP_PORT, messages, max_tokens * 2, lap):
+                wrote = True
+                yield piece
+            return
+        except Exception:  # noqa: BLE001  laptop went away: fall back to the tablet unless we already answered
+            _lap["at"] = 0.0
+            if wrote:
+                raise RuntimeError("The laptop disconnected in the middle of the answer")
     ensure_model()
-    body = json.dumps({"messages": messages, "stream": True, "temperature": 0.2, "max_tokens": max_tokens,
-                       "chat_template_kwargs": {"enable_thinking": False}}).encode()
-    req = urllib.request.Request(f"http://127.0.0.1:{PORT}/v1/chat/completions", data=body,
+    yield from _stream(PORT, messages, max_tokens, None)
+
+
+def _stream(port: int, messages: list[dict], max_tokens: int, model: str | None):
+    body = {"messages": messages, "stream": True, "temperature": 0.2, "max_tokens": max_tokens,
+            "chat_template_kwargs": {"enable_thinking": False}}
+    if model:
+        body["model"] = model
+    req = urllib.request.Request(f"http://127.0.0.1:{port}/v1/chat/completions", data=json.dumps(body).encode(),
                                  headers={"Content-Type": "application/json"})
     with urllib.request.urlopen(req, timeout=600) as r:
         for line in r:

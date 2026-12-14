@@ -9,6 +9,11 @@
     ./lumen_laptop.py restore-db [file] put a database copy back on the tablet (asks first; keeps the tablet's current one)
     ./lumen_laptop.py status            what is in the copy and when it was last updated
     ./lumen_laptop.py auto on|off       copy every 30 minutes in the background (systemd user timer)
+    ./lumen_laptop.py link [--port N] [--model NAME]
+                                        link the tablet to this laptop: the tablet's AI uses the model running
+                                        here (llama-server or Ollama), and the live tablet opens at
+                                        http://127.0.0.1:18765 in this laptop's browser. Stays connected until Ctrl+C.
+    ./lumen_laptop.py link on|off       keep the link up in the background whenever the tablet is reachable
 
 Connection: Wi-Fi first (the tablet's SSH), then the USB cable (adb forwards the SSH port).
 Nothing is ever deleted on the tablet; files deleted on the tablet stay in the copy.
@@ -323,6 +328,76 @@ def serve():
     subprocess.run([sys.executable, str(REPO / "tracker" / "server.py")], cwd=REPO, env=env)
 
 
+# ---------- link: the laptop's AI for the tablet, the live tablet in the laptop's browser
+TABLET_AI_PORT = 8790          # the tablet's assistant looks for a model here (its loopback only)
+LIVE_PORT = 18765              # the live tablet, on this laptop's loopback only
+LLM_PORTS = (8080, 11434)      # llama-server, Ollama
+
+
+def _models(port: int) -> list[str] | None:
+    import urllib.request
+    try:
+        with urllib.request.urlopen(f"http://127.0.0.1:{port}/v1/models", timeout=3) as r:
+            return [m.get("id", "") for m in json.load(r).get("data", [])]
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def link(port: int | None, model: str | None):
+    found = [(p, _models(p)) for p in ([port] if port else LLM_PORTS)]
+    found = [(p, m) for p, m in found if m is not None]
+    if not found:
+        raise SystemExit("No model is running on this laptop. Start one first, for example:\n"
+                         "  llama-server -m ~/models/your-model.gguf --port 8080 -c 16384 -ngl 99\n"
+                         "  or: ollama serve   (then: ollama pull <model>)\n"
+                         "then run this again.")
+    port, ids = found[0]
+    if model is None and port == 11434 and ids:
+        model = ids[0]                    # Ollama needs a model name: the first one it lists
+    name = model or (Path(ids[0]).name if ids else "laptop model")
+    log(f"Model on this laptop: {name} (port {port})")
+    global _ssh
+    while True:
+        _ssh = None
+        try:
+            base = ssh_cmd()
+        except SystemExit as e:
+            log(str(e).split(":")[0] + ". Trying again in 30 s.")
+            time.sleep(30)
+            continue
+        subprocess.run(base + [f"mkdir -p ~/.lumen && printf %s {shlex_quote(model or '')} > ~/.lumen/laptop-model"],
+                       capture_output=True, timeout=30)
+        log(f"Linked. The tablet's Ask and reader now use {name}. Live tablet: http://127.0.0.1:{LIVE_PORT}  (Ctrl+C to stop)")
+        cmd = base[:-1] + ["-N", "-o", "ExitOnForwardFailure=yes", "-o", "ServerAliveCountMax=3",
+                           "-R", f"{TABLET_AI_PORT}:127.0.0.1:{port}",
+                           "-L", f"{LIVE_PORT}:127.0.0.1:8765", base[-1]]
+        r = subprocess.run(cmd)
+        log(f"Link dropped (ssh exit {r.returncode}); the tablet falls back to its own model. Reconnecting in 10 s.")
+        time.sleep(10)
+
+
+def shlex_quote(s: str) -> str:
+    import shlex
+    return shlex.quote(s)
+
+
+def link_service(on: bool, extra: list[str]):
+    if not shutil.which("systemctl"):
+        raise SystemExit("No systemd here. Run  ./lumen_laptop.py link  in a terminal instead.")
+    svc = UNIT / "lumen-link.service"
+    if on:
+        UNIT.mkdir(parents=True, exist_ok=True)
+        svc.write_text("[Unit]\nDescription=Link the Lumen tablet to this laptop's AI model\nAfter=network-online.target\n\n"
+                       f"[Service]\nExecStart={sys.executable} {Path(__file__)} link {' '.join(extra)}\n"
+                       "Restart=always\nRestartSec=30\n\n[Install]\nWantedBy=default.target\n")
+        subprocess.run(["systemctl", "--user", "daemon-reload"])
+        subprocess.run(["systemctl", "--user", "enable", "--now", "lumen-link.service"])
+        log("On: the tablet uses this laptop's model whenever both are on. Log: journalctl --user -u lumen-link")
+    else:
+        subprocess.run(["systemctl", "--user", "disable", "--now", "lumen-link.service"])
+        log("Off. The tablet uses its own model again.")
+
+
 # ---------- background copy
 UNIT = Path.home() / ".config" / "systemd" / "user"
 
@@ -375,6 +450,12 @@ if __name__ == "__main__":
             serve()
         elif a[0] == "restore-db":
             restore_db(a[1] if len(a) > 1 else None)
+        elif a[0] == "link":
+            if len(a) > 1 and a[1] in ("on", "off"):
+                link_service(a[1] == "on", a[2:])
+            else:
+                opt = lambda k: a[a.index(k) + 1] if k in a and a.index(k) + 1 < len(a) else None  # noqa: E731
+                link(int(opt("--port")) if opt("--port") else None, opt("--model"))
         elif a[0] == "auto":
             auto(len(a) < 2 or a[1] != "off")
         else:

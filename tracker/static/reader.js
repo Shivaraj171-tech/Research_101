@@ -583,6 +583,7 @@ async function askStream(body, onSources, onText) {
       if (!line.trim()) continue;
       const m = JSON.parse(line);
       if (m.sources) onSources(m.sources);
+      if (m.via) document.querySelectorAll(".ai-via").forEach((e) => { e.textContent = m.via.where === "laptop" ? `Answered by ${m.via.model} on your laptop` : "Answered on this tablet (link your laptop for a bigger model)"; e.classList.toggle("lap", m.via.where === "laptop"); });
       if (m.t) onText(m.t);
       if (m.error) throw new Error(m.error);
     }

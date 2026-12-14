@@ -1039,11 +1039,11 @@ class Handler(BaseHTTPRequestHandler):
         if True:
             if mode == "summary":
                 sources = assistant.search(icon, f"{title} abstract contribution propose result conclusion",
-                                           k=4, doc=doc) or assistant.search(icon, title, k=4)
+                                           k=assistant.sources_k(4), doc=doc) or assistant.search(icon, title, k=assistant.sources_k(4))
             elif mode == "cards":
                 sources = []
             elif mode == "explain":
-                sources = assistant.search(icon, sel, k=2)
+                sources = assistant.search(icon, sel, k=assistant.sources_k(2))
             elif med:
                 try:
                     sources = medicine.sources(q)
@@ -1058,14 +1058,14 @@ class Handler(BaseHTTPRequestHandler):
                 sources = [{"text": h["abstract"][:900], "title": h["title"] + " (arXiv)", "doc": h.get("url", ""),
                             "page": 0, "kind": "arxiv"} for h in hits[:4]]
             else:
-                sources = assistant.search(icon, q, k=4, doc=doc)
+                sources = assistant.search(icon, q, k=assistant.sources_k(4), doc=doc)
         self.send_response(HTTPStatus.OK)
         self.send_header("Content-Type", "application/x-ndjson; charset=utf-8")
         self.send_header("Cache-Control", "no-store")
         self.end_headers()
         out = lambda obj: (self.wfile.write((json.dumps(obj) + "\n").encode()), self.wfile.flush())  # noqa: E731
         out({"sources": [{k: s[k] for k in ("title", "doc", "page", "kind")} | {"text": s["text"][:300]}
-                         for s in sources]})
+                         for s in sources], "via": assistant.via()})
         if mode == "ask" and not sources:
             out({"t": "The offline medical library has nothing on that (or isn't downloaded yet)." if med else
                       "arXiv didn't return anything for that (or there's no internet)." if web else
@@ -1334,7 +1334,7 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/storage/sd":
             return self.send_json(storage.listing(q.get("path", "")))
         if path == "/api/laptops":
-            return self.send_json(laptopkeys.listing())
+            return self.send_json(laptopkeys.listing() | {"ai": assistant.laptop()})
         if path == "/api/transfer":
             return self.send_json({"files": transfer.files(), "clips": transfer.clips(self.con),
                                    "dir": str(transfer.DIR)})

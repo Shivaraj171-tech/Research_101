@@ -840,7 +840,7 @@ async function sdOpen(path) {
 async function loadLaptops() {
   const r = await api("/api/laptops");
   if (r.pending.length) { const c = $("#sys-laptops"); c.parentNode.prepend(c); }   // a laptop is waiting: show it first
-  $("#lk-state").textContent = r.laptops.length ? `${r.laptops.length} laptop${r.laptops.length > 1 ? "s" : ""} allowed` : "No laptop yet";
+  $("#lk-state").textContent = r.ai ? `Linked · AI: ${r.ai}` : r.laptops.length ? `${r.laptops.length} laptop${r.laptops.length > 1 ? "s" : ""} allowed` : "No laptop yet";
   $("#lk-body").innerHTML = `
     ${r.pending.map((p) => `<div class="lk-ask"><p><b>${p.valid ? "A laptop asks to keep a copy of Lumen" : "A key file Lumen can't use"}</b>
        <span class="muted">${esc(p.label)}</span></p>
@@ -959,6 +959,7 @@ async function askStream(body, onSources, onText) {
       if (!line.trim()) continue;
       const m = JSON.parse(line);
       if (m.sources) onSources(m.sources);
+      if (m.via) document.querySelectorAll(".ai-via").forEach((e) => { e.textContent = m.via.where === "laptop" ? `Answered by ${m.via.model} on your laptop` : "Answered on this tablet (link your laptop for a bigger model)"; e.classList.toggle("lap", m.via.where === "laptop"); });
       if (m.t) onText(m.t);
       if (m.error) throw new Error(m.error);
     }
@@ -1932,7 +1933,7 @@ async function loadDash(L) {
   }
   if (lp) {
     const n = lp.laptops.length, p = lp.pending.length;
-    $("#dm-laptop").innerHTML = `<span class="dm-k">Laptop</span>${p ? `<span class="dm-t">A laptop is asking to connect</span><span class="dm-go">Check it in System</span>`
+    $("#dm-laptop").innerHTML = lp.ai && !p ? `<span class="dm-k">Laptop · linked</span><span class="dm-t">AI: ${esc(lp.ai)}</span><span class="muted">Ask and the reader use your laptop's model</span>` : `<span class="dm-k">Laptop</span>${p ? `<span class="dm-t">A laptop is asking to connect</span><span class="dm-go">Check it in System</span>`
       : n ? `<span class="dm-t">${esc(lp.laptops[0].replace(/^lumen-laptop-?/, "") || "Connected")}</span><span class="muted">${n > 1 ? `+ ${n - 1} more · ` : ""}can copy and study from Lumen</span>`
       : `<span class="dm-t">Not connected yet</span><span class="muted">Run lumen_laptop.py setup on your laptop</span><span class="dm-go">How to connect</span>`}`;
   }

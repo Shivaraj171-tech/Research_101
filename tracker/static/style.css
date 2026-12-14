@@ -1096,3 +1096,8 @@ dialog.pw:not([open]) { display: none !important; }
 .pw-look button { flex: 1; }
 dialog.pw { padding: 22px 26px; }
 dialog.pw h3 { margin: 18px 0 0; }
+
+/* where the AI answer came from */
+.ai-via { display: block; font-size: 13px; margin-top: 2px; }
+.ai-via:empty { display: none; }
+.ai-via.lap { color: var(--accent); }
