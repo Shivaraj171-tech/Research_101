@@ -24,7 +24,6 @@ MED_DIR = Path(os.environ.get("PHD_MED_DIR", str(Path.home() / "storage" / "shar
 NOTICE = "Educational reference, not for patient care."
 _lock = threading.Lock()
 _proc: subprocess.Popen | None = None
-_books: list[str] = []
 
 
 def zims() -> list[Path]:
@@ -49,7 +48,6 @@ def ensure() -> bool:
         exe = shutil.which("kiwix-serve")
         if not files or not exe:
             return False
-        _books.clear()
         _proc = subprocess.Popen([exe, "--address=127.0.0.1", f"--port={PORT}", f"--urlRootLocation={ROOT}",
                                   "--blockexternal", "--nodatealiases", "--threads=2", *map(str, files)],
                                  stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
@@ -76,13 +74,6 @@ def proxy(path_qs: str) -> tuple[int, str, bytes]:
     return _get(path_qs)
 
 
-def books() -> list[str]:
-    if not _books and ensure():
-        _, _, body = _get(f"{ROOT}/catalog/v2/entries?count=50")
-        _books.extend(re.findall(r"<name>([^<]+)</name>", body.decode("utf-8", "replace")))
-    return _books
-
-
 def status() -> dict:
     files = zims()
     part = sorted(MED_DIR.glob("*.part")) if MED_DIR.is_dir() else []
@@ -98,12 +89,9 @@ def search(q: str, n: int = 8) -> list[dict]:
     if not q or not ensure():
         return []
     out = []
-    for book in books() or [""]:
-        qs = urllib.parse.urlencode({"pattern": q, "format": "xml", "pageLength": n,
-                                     **({"books.name": book} if book else {})})
-        code, _, body = _get(f"{ROOT}/search?{qs}")
-        if code != 200:
-            continue
+    qs = urllib.parse.urlencode({"pattern": q, "format": "xml", "pageLength": n})   # all installed ZIMs
+    code, _, body = _get(f"{ROOT}/search?{qs}")
+    if code == 200:
         for item in re.findall(r"<item>(.*?)</item>", body.decode("utf-8", "replace"), re.S):
             t = re.search(r"<title>(.*?)</title>", item, re.S)
             ln = re.search(r"<link>(.*?)</link>", item, re.S)
