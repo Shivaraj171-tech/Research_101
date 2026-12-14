@@ -48,7 +48,6 @@ import assistant
 import power
 import research
 import writing
-import maths
 import medicine
 import calendar_view
 import transfer
@@ -228,7 +227,6 @@ def init_db(con: sqlite3.Connection) -> None:
     con.executescript(SCHEMA)
     con.executescript(research.SCHEMA)
     con.executescript(writing.SCHEMA)
-    con.executescript(maths.SCHEMA)
     writing.seed(con, REPO_ROOT)
     con.executescript(calendar_view.SCHEMA)
     con.executescript(sketches.SCHEMA)
@@ -1198,8 +1196,6 @@ class Handler(BaseHTTPRequestHandler):
             })
         if path == "/api/search":
             return self.send_json({**search_all(self.con, q.get("q", "")), "docs": search_docs(q.get("q", ""))})   # everything, all doc hits
-        if path == "/api/maths":
-            return self.send_json(maths.today(self.con, HERE, q.get("topic", "")))
         if path == "/api/thesis":
             return self.send_json(writing.chapters(self.con))
         if path == "/api/thesis/chapter":
@@ -1505,13 +1501,6 @@ class Handler(BaseHTTPRequestHandler):
             else:
                 laptopkeys.revoke(str(b.get("label", "")))
             return self.send_json({"ok": True})
-        if path == "/api/maths/answer":
-            pid = str(b.get("id", ""))
-            ok = maths.check(HERE, pid, str(b.get("typed", ""))) if b.get("typed") else None
-            right = ok if ok is not None else bool(b.get("self"))
-            return self.send_json({"checked": ok, "right": right, **maths.grade(c, pid, right)})
-        if path == "/api/maths/card":
-            return self.send_json({"added": maths.to_card(c, HERE, str(b.get("id", "")))})
         if path == "/api/thesis/save":
             return self.send_json({"id": writing.save_chapter(c, b)})
         if path == "/api/thesis/move":

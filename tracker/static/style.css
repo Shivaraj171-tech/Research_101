@@ -941,13 +941,6 @@ button.danger { color: #b91c1c; }
 .cl-editf label { display: flex; flex-direction: column; gap: 4px; } .cl-editf textarea { width: 100%; }
 @media (max-width: 800px) { .cl-cols { grid-template-columns: 1fr; } }
 
-/* maths practice */
-.mx-topics { margin: 8px 0 14px; } .mx-topics .chip.on { background: var(--accent); color: #fff; border-color: var(--accent); }
-.mx-q { font-size: 19px; line-height: 1.55; margin: 6px 0 12px; }
-.mx-try input { flex: 1; min-width: 180px; }
-.mx-sol { background: color-mix(in srgb, var(--accent) 6%, var(--card)); border-radius: 12px; padding: 10px 16px; margin-top: 10px; }
-.mx-sol ol { margin: 6px 0; padding-left: 22px; line-height: 1.7; }
-.mx-res.ok { color: #15803d; font-weight: 600; } .mx-res.warn { color: #b45309; font-weight: 600; }
 
 .wk-trend { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
 .wk-sp-head { display: flex; justify-content: space-between; align-items: baseline; font-size: 14px; color: var(--muted); }
