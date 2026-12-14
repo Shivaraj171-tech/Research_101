@@ -829,6 +829,7 @@ html { scroll-behavior: smooth; }
 
 /* paused: everything holds where it is */
 .video.paused .vs * { animation-play-state: paused !important; }
+.video.paused .vs .w { animation: none !important; opacity: 1 !important; }   /* paused: words are readable at once */
 .vs.quiz * { animation-play-state: running !important; }
 
 /* Learn → Videos */
