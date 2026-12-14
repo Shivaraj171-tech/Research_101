@@ -102,4 +102,7 @@
       dlg.remove();
     });
   };
+  // this file loads after app.js: if the plan tab is already open, fill it now
+  const pb = document.getElementById("rsub-plan");
+  if (pb && !pb.hidden) window.loadPlan().catch((e) => toast(e.message));
 })();

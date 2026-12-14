@@ -1574,7 +1574,7 @@ function showResSub(sub) {
   $$("#res-tabs button").forEach((b) => b.classList.toggle("on", b.dataset.rsub === sub));
   $$("#view-research .rsub").forEach((d) => (d.hidden = d.id !== `rsub-${sub}`));
   ({ thesis: () => window.loadThesis(), experiments: () => window.loadExperiments(), claims: () => window.loadClaims(),
-     plan: () => window.loadPlan(), week: loadWeek, notebook: loadNotebook, meetings: loadMeetings, sketch: () => window.loadSketch(), work: async () => {} })[sub]().catch((e) => toast(e.message));
+     plan: async () => window.loadPlan && window.loadPlan(), week: loadWeek, notebook: loadNotebook, meetings: loadMeetings, sketch: () => window.loadSketch(), work: async () => {} })[sub]().catch((e) => toast(e.message));
 }
 $("#res-tabs").onclick = (e) => { const b = e.target.closest("button"); if (b) showResSub(b.dataset.rsub); };
 const fmtH = (m) => `${(m / 60).toFixed(1)} h`;
