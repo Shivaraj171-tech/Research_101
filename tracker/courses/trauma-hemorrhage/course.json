@@ -1,0 +1,469 @@
+{
+  "title": "Trauma hemorrhage for engineers: a short course",
+  "subtitle": "A ten-lesson course on how bleeding trauma patients are recognised and treated, and where robotic eFAST and AI can help. About 4 hours in total, best taken one lesson at a time.",
+  "lessons": [
+    {
+      "file": "01-why-trauma-bleeding-kills.md",
+      "title": "Why trauma bleeding kills, and why minutes matter"
+    },
+    {
+      "file": "02-shock-physiology.md",
+      "title": "Shock physiology: how the body hides blood loss"
+    },
+    {
+      "file": "03-recognising-bleeding.md",
+      "title": "Recognising bleeding at the bedside: what each sign really tells you"
+    },
+    {
+      "file": "04-trauma-team.md",
+      "title": "The trauma team: who does what, and in what order"
+    },
+    {
+      "file": "05-ultrasound-basics.md",
+      "title": "Ultrasound basics: how an image is made, and how to read grey"
+    },
+    {
+      "file": "06-efast-exam.md",
+      "title": "The eFAST exam: six windows, one question"
+    },
+    {
+      "file": "07-decisions-and-treatment.md",
+      "title": "Decisions and treatment: resuscitate, then stop the bleeding"
+    },
+    {
+      "file": "08-clinical-cases.md",
+      "title": "Clinical cases: put it together"
+    },
+    {
+      "file": "09-robotics-and-ai.md",
+      "title": "Where robotic eFAST and AI fit into this workflow"
+    },
+    {
+      "file": "10-resources-glossary-references.md",
+      "title": "Keep learning: courses, guidelines, glossary and references"
+    }
+  ],
+  "quiz": [
+    {
+      "lesson": "01-why-trauma-bleeding-kills.md",
+      "q": "Roughly what share of trauma deaths is attributed to hemorrhage?",
+      "options": [
+        "About 5%",
+        "About 30–40%",
+        "About 90%"
+      ],
+      "answer": 1,
+      "explain": "Kauvar et al. report hemorrhage as responsible for 30–40% of trauma mortality."
+    },
+    {
+      "lesson": "01-why-trauma-bleeding-kills.md",
+      "q": "Which of the five places blood hides is largely invisible to FAST?",
+      "options": [
+        "The pericardium",
+        "The pelvis and retroperitoneum",
+        "The hepatorenal recess"
+      ],
+      "answer": 1,
+      "explain": "Retroperitoneal and pelvic-fracture bleeding sits behind the peritoneal lining and is poorly seen on FAST."
+    },
+    {
+      "lesson": "01-why-trauma-bleeding-kills.md",
+      "q": "In the Indian multicentre study, what share of in-hospital trauma deaths was judged preventable?",
+      "options": [
+        "About 10%",
+        "58%",
+        "90%"
+      ],
+      "answer": 1,
+      "explain": "Roy et al. (2017) classified 58% of deaths as preventable."
+    },
+    {
+      "lesson": "02-shock-physiology.md",
+      "q": "A patient has lost about 25% of blood volume. Systolic BP is most likely to be…",
+      "options": [
+        "Markedly reduced",
+        "Still near normal",
+        "Unrecordable"
+      ],
+      "answer": 1,
+      "explain": "Class II (15–30%): compensation usually holds SBP. That is why SBP is a poor early marker."
+    },
+    {
+      "lesson": "02-shock-physiology.md",
+      "q": "Which change keeps BP up when stroke volume falls?",
+      "options": [
+        "Arteriolar constriction raising SVR, plus a faster heart rate",
+        "Lower heart rate",
+        "Vasodilation"
+      ],
+      "answer": 0,
+      "explain": "MAP ≈ CO × SVR and CO = HR × SV: the body raises HR and SVR to offset the fall in SV."
+    },
+    {
+      "lesson": "02-shock-physiology.md",
+      "q": "Why does pulse pressure narrow early in hemorrhage?",
+      "options": [
+        "Diastolic pressure rises as arterioles constrict",
+        "The heart stops",
+        "Hemoglobin falls"
+      ],
+      "answer": 0,
+      "explain": "Vasoconstriction raises diastolic pressure while systolic is roughly maintained."
+    },
+    {
+      "lesson": "02-shock-physiology.md",
+      "q": "Which three conditions form the lethal triad?",
+      "options": [
+        "Hypoxia, hypercapnia, hyperkalemia",
+        "Hypothermia, acidosis, coagulopathy",
+        "Fever, tachycardia, hypertension"
+      ],
+      "answer": 1,
+      "explain": "They reinforce one another and the bleeding."
+    },
+    {
+      "lesson": "03-recognising-bleeding.md",
+      "q": "HR 120, SBP 100. Shock index?",
+      "options": [
+        "0.83",
+        "1.2",
+        "2.2"
+      ],
+      "answer": 1,
+      "explain": "120 ÷ 100 = 1.2, above the commonly used warning level of about 1."
+    },
+    {
+      "lesson": "03-recognising-bleeding.md",
+      "q": "Why is hemoglobin a poor early marker of bleeding?",
+      "options": [
+        "Whole blood is lost, so the concentration is unchanged at first",
+        "It rises in bleeding",
+        "It cannot be measured quickly"
+      ],
+      "answer": 0,
+      "explain": "Concentration only falls after fluid shifts or IV fluids dilute the remaining blood."
+    },
+    {
+      "lesson": "03-recognising-bleeding.md",
+      "q": "A 70-year-old on beta-blockers has HR 88 and SBP 92 after a fall. Best interpretation?",
+      "options": [
+        "Reassuring HR",
+        "The HR response may be blunted; take the hypotension seriously",
+        "Normal for age"
+      ],
+      "answer": 1,
+      "explain": "Beta-blockade and age blunt tachycardia, so a modest HR can hide significant blood loss."
+    },
+    {
+      "lesson": "04-trauma-team.md",
+      "q": "What does the \"x\" in xABCDE stand for?",
+      "options": [
+        "X-ray",
+        "Exsanguinating external hemorrhage control",
+        "Extended FAST"
+      ],
+      "answer": 1,
+      "explain": "ATLS 11 put catastrophic external bleeding control before airway."
+    },
+    {
+      "lesson": "04-trauma-team.md",
+      "q": "During which letter of the primary survey is eFAST typically performed?",
+      "options": [
+        "A",
+        "C",
+        "E"
+      ],
+      "answer": 1,
+      "explain": "eFAST is an adjunct during C, circulation and hemorrhage control."
+    },
+    {
+      "lesson": "04-trauma-team.md",
+      "q": "What happens during the ATMIST handover?",
+      "options": [
+        "The team talks over the paramedics",
+        "A brief hands-off structured handover with the team silent",
+        "The patient goes straight to CT"
+      ],
+      "answer": 1,
+      "explain": "Age, Time, Mechanism, Injuries, Signs, Treatment, delivered in about 30 seconds while the team listens."
+    },
+    {
+      "lesson": "05-ultrasound-basics.md",
+      "q": "An echo returns after 130 µs. Roughly how deep is the reflector?",
+      "options": [
+        "~2 cm",
+        "~10 cm",
+        "~50 cm"
+      ],
+      "answer": 1,
+      "explain": "1540 m/s × 130 µs ÷ 2 ≈ 0.10 m = 10 cm."
+    },
+    {
+      "lesson": "05-ultrasound-basics.md",
+      "q": "Fresh blood on ultrasound appears…",
+      "options": [
+        "Anechoic (black)",
+        "Hyperechoic (bright)",
+        "Isoechoic"
+      ],
+      "answer": 0,
+      "explain": "Fluid has few internal reflectors, so it is black."
+    },
+    {
+      "lesson": "05-ultrasound-basics.md",
+      "q": "You need fine detail of the pleural line just under the skin. Which probe?",
+      "options": [
+        "Low-frequency curvilinear",
+        "High-frequency linear",
+        "None"
+      ],
+      "answer": 1,
+      "explain": "Higher frequency gives better resolution at shallow depth."
+    },
+    {
+      "lesson": "05-ultrasound-basics.md",
+      "q": "What causes the black band behind a rib?",
+      "options": [
+        "Posterior enhancement",
+        "Acoustic shadowing",
+        "Mirror artifact"
+      ],
+      "answer": 1,
+      "explain": "Bone reflects or absorbs almost all the sound, so nothing returns from behind it."
+    },
+    {
+      "lesson": "06-efast-exam.md",
+      "q": "Why does free blood collect in Morison's pouch in a supine patient?",
+      "options": [
+        "It is the most dependent space in the upper abdomen",
+        "The liver produces it",
+        "It is the most anterior space"
+      ],
+      "answer": 0,
+      "explain": "Fluid runs to dependent potential spaces; the hepatorenal recess is one of them."
+    },
+    {
+      "lesson": "06-efast-exam.md",
+      "q": "A negative FAST in a stable patient means…",
+      "options": [
+        "No injury",
+        "Injury is not excluded; reassess, repeat and consider CT",
+        "Discharge"
+      ],
+      "answer": 1,
+      "explain": "FAST is a rule-in test; small, early, retroperitoneal and hollow-organ injuries can be missed."
+    },
+    {
+      "lesson": "06-efast-exam.md",
+      "q": "Absent lung sliding on one side after intubation may be…",
+      "options": [
+        "Always pneumothorax",
+        "Right mainstem intubation, among other mimics",
+        "Normal"
+      ],
+      "answer": 1,
+      "explain": "One-sided absent sliding can mean the tube is in the right mainstem bronchus."
+    },
+    {
+      "lesson": "06-efast-exam.md",
+      "q": "Which window first in a penetrating precordial stab wound?",
+      "options": [
+        "Pelvic",
+        "Subxiphoid cardiac",
+        "LUQ"
+      ],
+      "answer": 1,
+      "explain": "Tamponade kills fastest, so the cardiac view comes first."
+    },
+    {
+      "lesson": "06-efast-exam.md",
+      "q": "Where does free fluid collect in the female pelvis?",
+      "options": [
+        "Rectovesical pouch",
+        "Rectouterine pouch (pouch of Douglas)",
+        "Morison's pouch"
+      ],
+      "answer": 1,
+      "explain": "Behind the uterus; in men the equivalent space is the rectovesical pouch behind the bladder."
+    },
+    {
+      "lesson": "06-efast-exam.md",
+      "q": "A young woman, stable, has a small amount of fluid only in the pelvis after a minor fall. Best interpretation?",
+      "options": [
+        "Definite hemoperitoneum: theatre",
+        "Could be physiological fluid; interpret with vitals and mechanism, repeat scan or CT",
+        "Ignore it"
+      ],
+      "answer": 1,
+      "explain": "Small physiological pelvic fluid is common around ovulation; ultrasound cannot tell fluid types apart."
+    },
+    {
+      "lesson": "06-efast-exam.md",
+      "q": "How reliable is FAST in pregnant trauma patients?",
+      "options": [
+        "More sensitive than usual",
+        "Less reliable; sensitivity is low in published series",
+        "Identical to non-pregnant"
+      ],
+      "answer": 1,
+      "explain": "The gravid uterus distorts the pelvic view; reported sensitivities are low and studies are small."
+    },
+    {
+      "lesson": "07-decisions-and-treatment.md",
+      "q": "ABC score: penetrating wound, HR 130, SBP 110, FAST negative. Score?",
+      "options": [
+        "1",
+        "2",
+        "3"
+      ],
+      "answer": 1,
+      "explain": "Penetrating (1) + HR ≥ 120 (1) = 2: consider massive transfusion protocol."
+    },
+    {
+      "lesson": "07-decisions-and-treatment.md",
+      "q": "Unstable patient, positive abdominal FAST. Next?",
+      "options": [
+        "CT abdomen",
+        "Emergency laparotomy",
+        "Repeat FAST in 30 min"
+      ],
+      "answer": 1,
+      "explain": "Unstable plus positive FAST goes to theatre; CT is for stable patients."
+    },
+    {
+      "lesson": "07-decisions-and-treatment.md",
+      "q": "In CRASH-2, giving TXA more than 3 hours after injury…",
+      "options": [
+        "Was as effective as early",
+        "Appeared to increase death due to bleeding",
+        "Was not studied"
+      ],
+      "answer": 1,
+      "explain": "RR 1.44 when started after 3 hours."
+    },
+    {
+      "lesson": "07-decisions-and-treatment.md",
+      "q": "Why is large-volume saline avoided?",
+      "options": [
+        "It is expensive",
+        "It dilutes clotting factors, cools the patient and may dislodge clots",
+        "It is too slow"
+      ],
+      "answer": 1,
+      "explain": "It worsens the lethal triad; blood products are preferred."
+    },
+    {
+      "lesson": "09-robotics-and-ai.md",
+      "q": "Which module addresses retroperitoneal bleeding that FAST cannot see?",
+      "options": [
+        "A: robotic eFAST",
+        "C: physiological reserve",
+        "None"
+      ],
+      "answer": 1,
+      "explain": "A falling reserve with negative eFAST should prompt pelvic assessment and CT."
+    },
+    {
+      "lesson": "09-robotics-and-ai.md",
+      "q": "What is \"silent mode\" in a prospective study?",
+      "options": [
+        "The device makes no noise",
+        "The system runs beside usual care but its output is hidden from the treating team",
+        "Patients are not told"
+      ],
+      "answer": 1,
+      "explain": "It allows measuring accuracy without influencing care."
+    },
+    {
+      "lesson": "09-robotics-and-ai.md",
+      "q": "Strongest clinical argument for robotic serial eFAST?",
+      "options": [
+        "Replacing the doctor",
+        "Standardised, repeatable scans that catch bleeds missed on a single early snapshot",
+        "Lower cost than CT"
+      ],
+      "answer": 1,
+      "explain": "Sensitivity improves with repeat scanning and depends on operator skill."
+    },
+    {
+      "lesson": "08-clinical-cases.md",
+      "q": "BP is normal. How worried should you be?",
+      "options": [
+        "Reassured: BP is normal",
+        "Very: this looks like compensated shock"
+      ],
+      "answer": 1,
+      "explain": "Right. Tachycardia, tachypnoea and narrowed pulse pressure with a preserved SBP are the signature of compensation."
+    },
+    {
+      "lesson": "08-clinical-cases.md",
+      "q": "Hemodynamics are worsening despite blood. Next step?",
+      "options": [
+        "CT abdomen to grade the splenic injury",
+        "Emergency laparotomy, activate MTP, TXA"
+      ],
+      "answer": 1,
+      "explain": "Correct. Unstable plus positive FAST means laparotomy. ABC score is 2 (HR ≥ 120 and positive FAST), so MTP is indicated. TXA still falls within 3 hours."
+    },
+    {
+      "lesson": "08-clinical-cases.md",
+      "q": "Which eFAST view first?",
+      "options": [
+        "RUQ, the most sensitive view",
+        "Subxiphoid pericardial view"
+      ],
+      "answer": 1,
+      "explain": "Right. Penetrating trauma starts at the cardiac view. Distended neck veins plus hypotension point to tamponade."
+    },
+    {
+      "lesson": "08-clinical-cases.md",
+      "q": "Management?",
+      "options": [
+        "Large-volume crystalloid and observe",
+        "Theatre now: pericardial window or sternotomy"
+      ],
+      "answer": 1,
+      "explain": "Correct. With pericardial effusion after penetrating injury, cardiac injury is assumed until proven otherwise."
+    },
+    {
+      "lesson": "08-clinical-cases.md",
+      "q": "HR is only 96. Is this patient bleeding much?",
+      "options": [
+        "Probably not: no real tachycardia",
+        "Yes: beta-blockade masks tachycardia"
+      ],
+      "answer": 1,
+      "explain": "Right. HR alone misleads here, which is why reserve-type monitoring and base deficit are valuable."
+    },
+    {
+      "lesson": "08-clinical-cases.md",
+      "q": "FAST is negative but the patient is unstable. What now?",
+      "options": [
+        "Negative FAST: look elsewhere for the cause of hypotension",
+        "Pelvic binder, MTP, angioembolization or preperitoneal packing"
+      ],
+      "answer": 1,
+      "explain": "Correct. Bind the pelvis, transfuse, and arrange definitive control: angioembolization in interventional radiology, or preperitoneal packing / REBOA by local protocol."
+    },
+    {
+      "lesson": "08-clinical-cases.md",
+      "q": "First eFAST at 5 min is negative. Discharge to the ward?",
+      "options": [
+        "Yes: normal BP and a negative FAST",
+        "No: keep monitoring and repeat the FAST"
+      ],
+      "answer": 1,
+      "explain": "Right. Mechanism plus tachycardia warrants serial examination and repeat FAST."
+    },
+    {
+      "lesson": "08-clinical-cases.md",
+      "q": "What does this case show for your project?",
+      "options": [
+        "That SBP and single scans miss early bleeding",
+        "That FAST is useless"
+      ],
+      "answer": 0,
+      "explain": "Exactly the gap. Serial robotic scans plus a falling reserve trend could have flagged this patient earlier, ahead of the blood pressure. Management now: CT, as the patient is stable."
+    }
+  ]
+}
