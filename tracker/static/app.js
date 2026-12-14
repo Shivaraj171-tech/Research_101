@@ -1578,6 +1578,16 @@ const fmtDay = (d, o = { day: "numeric", month: "short" }) => new Date(d + "T12:
 async function loadWeek() {
   const w = wkData = await api(`/api/week?offset=${wkOffset}`);
   $("#wk-title").textContent = wkOffset === 0 ? "This week" : `Week of ${fmtDay(w.start)}`;
+  const tr = w.trend || [];
+  const spark = (key, label, unit) => {
+    const max = Math.max(1, ...tr.map((x) => x[key]));
+    const last = tr.length ? tr[tr.length - 1][key] : 0;
+    return `<div class="wk-sp"><div class="wk-sp-head"><span>${label}</span><b>${last}${unit}</b></div>
+      <div class="wk-bars">${tr.map((x, i) => `<i class="${i === tr.length - 1 ? "now" : ""}" style="height:${Math.max(3, Math.round(100 * x[key] / max))}%"
+        title="Week of ${fmtDay(x.week)}: ${x[key]}${unit}"></i>`).join("")}</div></div>`;
+  };
+  $("#wk-trend").innerHTML = spark("hours", "Study hours", " h") + spark("cards", "Cards reviewed", "") +
+    spark("words", "Thesis words", "") + spark("runs", "Experiment runs", "");
   $("#wk-next").disabled = wkOffset >= 0;
   const diff = w.minutes - w.prev_minutes;
   $("#wk-stats").innerHTML = [

@@ -123,7 +123,25 @@ def week(con, offset: int = 0) -> dict:
         "open_actions": [a | {"meeting": m["day"]} for m in meetings(con)[:6] for a in m["actions"]
                      if not a["done"] and not a["due"]],  # dated ones are already deadlines
         "reflection": json.loads(row["v"]) if row else {"well": "", "stuck": "", "next": ""},
+        "trend": trend(con, start),
     }
+
+
+def trend(con, start: dt.date, weeks: int = 8) -> list[dict]:
+    """The last 8 weeks up to this one: study hours, cards reviewed, words written, experiment runs."""
+    out = []
+    has = lambda tbl: con.execute("SELECT 1 FROM sqlite_master WHERE name=?", (tbl,)).fetchone()  # noqa: E731
+    for i in range(weeks - 1, -1, -1):
+        s = start - dt.timedelta(weeks=i)
+        e = s + dt.timedelta(days=6)
+        a = (s.isoformat(), e.isoformat())
+        one = lambda sql: con.execute(sql, a).fetchone()[0] or 0  # noqa: E731
+        out.append({"week": a[0],
+                    "hours": round(one("SELECT SUM(minutes) FROM log WHERE day BETWEEN ? AND ?") / 60, 1),
+                    "cards": one("SELECT COUNT(*) FROM reviews WHERE day BETWEEN ? AND ?"),
+                    "words": one("SELECT SUM(words) FROM writing_days WHERE day BETWEEN ? AND ?") if has("writing_days") else 0,
+                    "runs": one("SELECT COUNT(*) FROM exp_runs WHERE day BETWEEN ? AND ?") if has("exp_runs") else 0})
+    return out
 
 
 def save_reflection(con, b: dict) -> None:
