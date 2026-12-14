@@ -55,10 +55,12 @@ def lan_ip() -> str:
 
 def share(on: bool, static: Path, image_roots: dict[str, Path]) -> dict:
     """Start or stop the read-only share server. Returns {url, code} when on."""
+    ip = lan_ip()
+    if on and _share.get("srv") and time.time() < _share["until"] and ip:
+        return {"url": f"http://{ip}:{SHARE_PORT}/?c={_share['code']}", "code": _share["code"]}   # already sharing
     stop()
     if not on:
         return {"ok": True}
-    ip = lan_ip()
     if not ip:
         raise ValueError("The tablet isn't on a Wi-Fi network")
     code = f"{secrets.randbelow(10**6):06d}"
@@ -111,7 +113,7 @@ def share(on: bool, static: Path, image_roots: dict[str, Path]) -> dict:
     srv.daemon_threads = True
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     _share.update(srv=srv, code=code, until=time.time() + MAX_SHARE_S)
-    threading.Timer(MAX_SHARE_S + 5, stop).start()
+    threading.Timer(MAX_SHARE_S + 5, lambda: _share.get("srv") is srv and stop()).start()
     return {"url": f"http://{ip}:{SHARE_PORT}/?c={code}", "code": code}
 
 
@@ -119,7 +121,8 @@ def stop() -> None:
     srv = _share.get("srv")
     _share.update(srv=None, code="", until=0.0)
     if srv:
-        threading.Thread(target=lambda: (srv.shutdown(), srv.server_close()), daemon=True).start()
+        srv.shutdown()          # serve_forever runs in its own thread, so this returns promptly
+        srv.server_close()
 
 
 def sharing() -> bool:
