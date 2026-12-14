@@ -210,6 +210,7 @@ def laptop() -> str | None:
             ids = [m.get("id", "") for m in json.load(r).get("data", [])]
         chosen = LAPTOP_MODEL_FILE.read_text().strip() if LAPTOP_MODEL_FILE.exists() else ""
         name = chosen or (Path(ids[0]).name if ids else "laptop model")
+        name = re.sub(r"(?i)(\.gguf|[-_.](q\d\w*|iq\d\w*|f16|bf16))+$", "", name).split("_", 1)[-1] if name.endswith(".gguf") else name
     except Exception:  # noqa: BLE001
         pass
     _lap.update(at=time.time(), name=name)
